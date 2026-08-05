@@ -10,6 +10,8 @@ import { CreateDocumentDto } from '../../documents/dto/create-document.dto';
 import { UserRole, AccountStatus, VerificationStatus } from '../../common/entities/base.entity';
 import * as bcrypt from 'bcrypt';
 import { AthleteAlreadyExistsException } from '../../common/exceptions/domain.exceptions';
+import { PaginationDto, PaginatedResultDto } from '../../common/utils/helpers.util';
+import { AthleteProfile } from '../entities/athlete-profile.entity';
 
 @Injectable()
 export class AthletesService {
@@ -20,6 +22,34 @@ export class AthletesService {
         private readonly adminProfileRepository: AdminProfileRepository,
         private readonly dataSource: DataSource,
     ) {}
+
+    async findAll(paginationDto: PaginationDto): Promise<PaginatedResultDto<AthleteProfile>> {
+        const { limit = 10, offset = 0, search } = paginationDto;
+        const repo = this.athleteProfileRepository.getRepository();
+        const query = repo.createQueryBuilder('athlete')
+            .leftJoinAndSelect('athlete.user', 'user')
+            .leftJoinAndSelect('athlete.faculty', 'faculty')
+            .leftJoinAndSelect('athlete.department', 'department')
+            .where('athlete.deletedAt IS NULL');
+
+        if (search) {
+            query.andWhere(
+                '(athlete.matricNumber ILIKE :search OR user.firstName ILIKE :search OR user.lastName ILIKE :search)',
+                { search: `%${search}%` }
+            );
+        }
+
+        const [data, total] = await query
+            .skip(offset)
+            .take(limit)
+            .orderBy('athlete.createdAt', 'DESC')
+            .getManyAndCount();
+
+        return {
+            data,
+            meta: { total, limit, offset },
+        };
+    }
 
     async registerAthlete(dto: CreateAthleteRequestDto) {
         return this.dataSource.transaction(async (manager: EntityManager) => {

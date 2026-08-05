@@ -1,11 +1,22 @@
-export class DepartmentResponseDto {
-    id: string;
-    createdAt: string;
-    updatedAt: string;
-    deletedAt: string | null;
+import { ApiProperty } from '@nestjs/swagger';
+import { FacultyResponseDto } from '../../faculties/dto/faculty-response.dto';
 
-    facultyId: string;
+export class DepartmentResponseDto {
+    @ApiProperty()
+    id: string;
+
+    @ApiProperty()
     name: string;
+
+    @ApiProperty()
     code: string;
-    description: string | null;
+
+    @ApiProperty()
+    description?: string;
+
+    @ApiProperty()
+    isActive: boolean;
+
+    @ApiProperty({ type: () => FacultyResponseDto })
+    faculty?: FacultyResponseDto;
 }

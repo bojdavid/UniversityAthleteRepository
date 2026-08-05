@@ -5,6 +5,8 @@ import { CreateCompetitionDto } from '../dto/create-competition.dto';
 import { UpdateCompetitionDto } from '../dto/update-competition.dto';
 import { ReviewStatus } from '../../common/entities/base.entity';
 import { UserRepository } from '../../users/repositories/user.repository';
+import { PaginationDto, PaginatedResultDto } from '../../common/utils/helpers.util';
+import { Competition } from '../entities/competition.entity';
 
 @Injectable()
 export class CompetitionsService {
@@ -13,6 +15,30 @@ export class CompetitionsService {
         private readonly userRepository: UserRepository,
         private readonly dataSource: DataSource,
     ) {}
+
+    async findAll(paginationDto: PaginationDto): Promise<PaginatedResultDto<Competition>> {
+        const { limit = 10, offset = 0, search } = paginationDto;
+        const repo = this.competitionRepository.getRepository();
+        const query = repo.createQueryBuilder('competition')
+            .leftJoinAndSelect('competition.athleteProfile', 'athleteProfile')
+            .leftJoinAndSelect('competition.sport', 'sport')
+            .where('competition.deletedAt IS NULL');
+
+        if (search) {
+            query.andWhere('competition.name ILIKE :search', { search: `%${search}%` });
+        }
+
+        const [data, total] = await query
+            .skip(offset)
+            .take(limit)
+            .orderBy('competition.eventDate', 'DESC')
+            .getManyAndCount();
+
+        return {
+            data,
+            meta: { total, limit, offset },
+        };
+    }
 
     async createCompetition(dto: CreateCompetitionDto, userId: string) {
         return this.dataSource.transaction(async (manager: EntityManager) => {

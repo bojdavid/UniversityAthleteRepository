@@ -8,6 +8,8 @@ import { DocumentsModule } from './documents/documents.module';
 import { SportsModule } from './sports/sports.module';
 import { CompetitionsModule } from './competitions/competitions.module';
 import { RegistrationFormsModule } from './registration-forms/registration-forms.module';
+import { FacultiesModule } from './faculties/faculties.module';
+import { DepartmentsModule } from './departments/departments.module';
 @Module({
   imports: [
     // Load .env globally — every module can now inject ConfigService
@@ -33,6 +35,8 @@ import { RegistrationFormsModule } from './registration-forms/registration-forms
     SportsModule,
     CompetitionsModule,
     RegistrationFormsModule,
+    FacultiesModule,
+    DepartmentsModule,
   ],
 })
 export class AppModule { }

@@ -6,6 +6,8 @@ import { CreateAdminRequestDto } from '../dto/create-admin-request.dto';
 import { UserRole, AccountStatus } from '../../common/entities/base.entity';
 import * as bcrypt from 'bcrypt';
 import { UpdateUserDto } from '../dto/update-user.dto';
+import { PaginationDto, PaginatedResultDto } from '../../common/utils/helpers.util';
+import { User } from '../entities/user.entity';
 
 @Injectable()
 export class UsersService {
@@ -14,6 +16,31 @@ export class UsersService {
         private readonly adminProfileRepository: AdminProfileRepository,
         private readonly dataSource: DataSource,
     ) {}
+
+    async findAll(paginationDto: PaginationDto): Promise<PaginatedResultDto<User>> {
+        const { limit = 10, offset = 0, search } = paginationDto;
+        const repo = this.userRepository.getRepository();
+        const query = repo.createQueryBuilder('user')
+            .where('user.deletedAt IS NULL');
+
+        if (search) {
+            query.andWhere(
+                '(user.firstName ILIKE :search OR user.lastName ILIKE :search OR user.email ILIKE :search)',
+                { search: `%${search}%` }
+            );
+        }
+
+        const [data, total] = await query
+            .skip(offset)
+            .take(limit)
+            .orderBy('user.createdAt', 'DESC')
+            .getManyAndCount();
+
+        return {
+            data,
+            meta: { total, limit, offset },
+        };
+    }
 
     async createAdmin(dto: CreateAdminRequestDto) {
         return this.dataSource.transaction(async (manager: EntityManager) => {

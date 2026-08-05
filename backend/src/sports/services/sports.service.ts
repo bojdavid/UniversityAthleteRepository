@@ -3,6 +3,8 @@ import { DataSource, EntityManager } from 'typeorm';
 import { SportRepository } from '../repositories/sport.repository';
 import { CreateSportDto } from '../dto/create-sport.dto';
 import { UpdateSportDto } from '../dto/update-sport.dto';
+import { PaginationDto, PaginatedResultDto } from '../../common/utils/helpers.util';
+import { Sport } from '../entities/sport.entity';
 
 @Injectable()
 export class SportsService {
@@ -10,6 +12,28 @@ export class SportsService {
         private readonly sportRepository: SportRepository,
         private readonly dataSource: DataSource,
     ) {}
+
+    async findAll(paginationDto: PaginationDto): Promise<PaginatedResultDto<Sport>> {
+        const { limit = 10, offset = 0, search } = paginationDto;
+        const repo = this.sportRepository.getRepository();
+        const query = repo.createQueryBuilder('sport')
+            .where('sport.deletedAt IS NULL');
+
+        if (search) {
+            query.andWhere('sport.name ILIKE :search', { search: `%${search}%` });
+        }
+
+        const [data, total] = await query
+            .skip(offset)
+            .take(limit)
+            .orderBy('sport.name', 'ASC')
+            .getManyAndCount();
+
+        return {
+            data,
+            meta: { total, limit, offset },
+        };
+    }
 
     async createSport(dto: CreateSportDto) {
         return this.dataSource.transaction(async (manager: EntityManager) => {

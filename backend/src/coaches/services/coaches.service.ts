@@ -8,6 +8,8 @@ import { UpdateCoachProfileDto } from '../dto/update-coach-profile.dto';
 import { CreateCoachSportDto } from '../dto/create-coach-sport.dto';
 import { UserRole, AccountStatus } from '../../common/entities/base.entity';
 import * as bcrypt from 'bcrypt';
+import { PaginationDto, PaginatedResultDto } from '../../common/utils/helpers.util';
+import { CoachProfile } from '../entities/coach-profile.entity';
 
 @Injectable()
 export class CoachesService {
@@ -17,6 +19,32 @@ export class CoachesService {
         private readonly userRepository: UserRepository,
         private readonly dataSource: DataSource,
     ) {}
+
+    async findAll(paginationDto: PaginationDto): Promise<PaginatedResultDto<CoachProfile>> {
+        const { limit = 10, offset = 0, search } = paginationDto;
+        const repo = this.coachProfileRepository.getRepository();
+        const query = repo.createQueryBuilder('coach')
+            .leftJoinAndSelect('coach.user', 'user')
+            .where('coach.deletedAt IS NULL');
+
+        if (search) {
+            query.andWhere(
+                '(coach.staffId ILIKE :search OR user.firstName ILIKE :search OR user.lastName ILIKE :search)',
+                { search: `%${search}%` }
+            );
+        }
+
+        const [data, total] = await query
+            .skip(offset)
+            .take(limit)
+            .orderBy('coach.createdAt', 'DESC')
+            .getManyAndCount();
+
+        return {
+            data,
+            meta: { total, limit, offset },
+        };
+    }
 
     async registerCoach(dto: CreateCoachRequestDto) {
         return this.dataSource.transaction(async (manager: EntityManager) => {
