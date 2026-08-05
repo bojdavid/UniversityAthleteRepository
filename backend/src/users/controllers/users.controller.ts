@@ -1,4 +1,4 @@
-import { Controller, Post, Body, Patch, Param, UseGuards } from '@nestjs/common';
+import { Controller, Post, Body, Patch, Param, UseGuards, Delete } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { UsersService } from '../services/users.service';
 import { CreateAdminRequestDto } from '../dto/create-admin-request.dto';
@@ -80,6 +80,18 @@ export class UsersController {
         @Body('role') role: UserRole,
     ) {
         const data = await this.usersService.changeRole(id, role);
+        return {
+            success: true,
+            message: data.message,
+            data: {},
+        };
+    }
+
+    @Delete(':id')
+    @ApiOperation({ summary: 'Soft delete a user' })
+    @ApiResponse({ status: 200, description: 'User deleted successfully' })
+    async softDeleteUser(@Param('id') id: string) {
+        const data = await this.usersService.softDeleteUser(id);
         return {
             success: true,
             message: data.message,

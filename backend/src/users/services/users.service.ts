@@ -100,4 +100,14 @@ export class UsersService {
 
         return { success: true, message: `Role changed to ${newRole}` };
     }
+
+    async softDeleteUser(userId: string) {
+        const user = await this.userRepository.findById(userId);
+        if (!user) {
+            throw new NotFoundException('User not found');
+        }
+
+        await this.userRepository.softDelete(userId);
+        return { success: true, message: 'User deleted successfully' };
+    }
 }

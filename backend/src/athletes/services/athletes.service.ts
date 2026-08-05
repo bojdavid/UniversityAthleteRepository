@@ -5,6 +5,7 @@ import { UserRepository } from '../../users/repositories/user.repository';
 import { DocumentRepository } from '../../documents/repositories/document.repository';
 import { CreateAthleteRequestDto } from '../dto/create-athlete-request.dto';
 import { UpdateAthleteProfileDto } from '../dto/update-athlete-profile.dto';
+import { AdminProfileRepository } from '../../sports-administrators/repositories/admin-profile.repository';
 import { CreateDocumentDto } from '../../documents/dto/create-document.dto';
 import { UserRole, AccountStatus, VerificationStatus } from '../../common/entities/base.entity';
 import * as bcrypt from 'bcrypt';
@@ -15,6 +16,7 @@ export class AthletesService {
         private readonly athleteProfileRepository: AthleteProfileRepository,
         private readonly userRepository: UserRepository,
         private readonly documentRepository: DocumentRepository,
+        private readonly adminProfileRepository: AdminProfileRepository,
         private readonly dataSource: DataSource,
     ) {}
 
@@ -146,6 +148,38 @@ export class AthletesService {
             }
             
             return { message: 'Athlete deleted successfully' };
+        });
+    }
+
+    async reviewAthleteVerification(athleteProfileId: string, status: VerificationStatus, notes: string | null, reviewerUserId: string) {
+        return this.dataSource.transaction(async (manager: EntityManager) => {
+            const athleteRepo = this.athleteProfileRepository.getRepository(manager);
+            const adminRepo = this.adminProfileRepository.getRepository(manager);
+
+            const profile = await athleteRepo.findOne({ where: { id: athleteProfileId }, relations: { user: true, verifiedBy: true } });
+            if (!profile) throw new NotFoundException('Athlete profile not found');
+
+            const admin = await adminRepo.findOne({ where: { user: { id: reviewerUserId } } });
+            if (!admin) throw new NotFoundException('Reviewer admin profile not found');
+
+            profile.verificationStatus = status;
+            profile.verificationNotes = notes || null;
+            profile.verifiedBy = admin;
+            profile.verifiedAt = new Date();
+
+            if (status === VerificationStatus.APPROVED) {
+                profile.user.accountStatus = AccountStatus.ACTIVE;
+            } else if (status === VerificationStatus.REJECTED) {
+                // Keep the current accountStatus, or set to a specific state. 
+                // Typically stays PENDING_VERIFICATION until they fix it.
+            }
+
+            if (status === VerificationStatus.APPROVED) {
+                const userRepo = this.userRepository.getRepository(manager);
+                await userRepo.save(profile.user);
+            }
+
+            return athleteRepo.save(profile);
         });
     }
 }

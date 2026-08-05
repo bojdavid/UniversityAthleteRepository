@@ -1,6 +1,13 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AthletesModule } from './athletes/athletes.module';
+import { CoachesModule } from './coaches/coaches.module';
+import { UsersModule } from './users/users.module';
+import { DocumentsModule } from './documents/documents.module';
+import { SportsModule } from './sports/sports.module';
+import { CompetitionsModule } from './competitions/competitions.module';
+import { RegistrationFormsModule } from './registration-forms/registration-forms.module';
 @Module({
   imports: [
     // Load .env globally — every module can now inject ConfigService
@@ -19,6 +26,13 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         synchronize: true, // AUTO-CREATES tables in dev — disable in prod!
       }),
     }),
+    UsersModule,
+    AthletesModule,
+    CoachesModule,
+    DocumentsModule,
+    SportsModule,
+    CompetitionsModule,
+    RegistrationFormsModule,
   ],
 })
 export class AppModule { }

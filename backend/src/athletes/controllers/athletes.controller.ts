@@ -1,5 +1,5 @@
-import { Controller, Post, Body, Patch, Param, UseGuards, Delete } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import { Controller, Post, Body, Patch, Param, UseGuards, Delete, Request } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
 import { AthletesService } from '../services/athletes.service';
 import { CreateAthleteRequestDto } from '../dto/create-athlete-request.dto';
 import { UpdateAthleteProfileDto } from '../dto/update-athlete-profile.dto';
@@ -7,7 +7,7 @@ import { CreateDocumentDto } from '../../documents/dto/create-document.dto';
 import { MockAuthGuard } from '../../common/guards/mock-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
-import { UserRole } from '../../common/entities/base.entity';
+import { UserRole, VerificationStatus } from '../../common/entities/base.entity';
 
 @ApiTags('Athletes')
 @Controller('athletes')
@@ -117,5 +117,27 @@ export class AthletesController {
             message: 'Athlete deleted successfully',
             data,
         };
+    }
+
+    @Patch(':id/review')
+    @Roles(UserRole.SPORTS_ADMIN)
+    @ApiOperation({ summary: 'Review athlete verification (Approve/Reject)' })
+    @ApiBody({
+        schema: {
+            type: 'object',
+            properties: {
+                status: { type: 'string', enum: Object.values(VerificationStatus) },
+                notes: { type: 'string', nullable: true },
+            },
+            required: ['status'],
+        },
+    })
+    async reviewAthlete(
+        @Param('id') id: string,
+        @Body('status') status: VerificationStatus,
+        @Body('notes') notes: string | null,
+        @Request() req: any
+    ) {
+        return this.athletesService.reviewAthleteVerification(id, status, notes, req.user.sub);
     }
 }
