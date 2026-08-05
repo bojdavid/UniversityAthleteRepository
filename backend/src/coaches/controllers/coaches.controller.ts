@@ -1,116 +1,92 @@
-import { Controller, Post, Body, Patch, Param, UseGuards, Delete } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import { Controller, Post, Get, Patch, Delete, Param, Body, UseGuards, Query } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiBearerAuth, ApiOkResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNotFoundResponse } from '@nestjs/swagger';
 import { CoachesService } from '../services/coaches.service';
 import { CreateCoachRequestDto } from '../dto/create-coach-request.dto';
 import { UpdateCoachProfileDto } from '../dto/update-coach-profile.dto';
-import { CreateCoachSportDto } from '../dto/create-coach-sport.dto';
-import { MockAuthGuard } from '../../common/guards/mock-auth.guard';
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { UserRole } from '../../common/entities/base.entity';
+import { PaginationDto } from '../../common/utils/helpers.util';
 
 @ApiTags('Coaches')
 @Controller('coaches')
-@UseGuards(MockAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
 @ApiBearerAuth()
 export class CoachesController {
     constructor(private readonly coachesService: CoachesService) {}
 
-    @Post('register')
-    @Roles(UserRole.SPORTS_ADMIN) // Assuming only admins can register coaches
-    @ApiOperation({ summary: 'Register a new coach' })
-    @ApiResponse({ status: 201, description: 'Coach registered successfully' })
-    @ApiResponse({ status: 409, description: 'Email or staff ID already exists' })
-    async registerCoach(@Body() createCoachDto: CreateCoachRequestDto) {
-        const data = await this.coachesService.registerCoach(createCoachDto);
-        return {
-            success: true,
-            message: 'Coach registered successfully',
-            data,
-        };
-    }
-
-    @Patch(':id/profile')
-    @Roles(UserRole.COACH, UserRole.SPORTS_ADMIN)
-    @ApiOperation({ summary: 'Update coach profile' })
-    @ApiResponse({ status: 200, description: 'Profile updated successfully' })
-    async updateProfile(
-        @Param('id') id: string,
-        @Body() updateDto: UpdateCoachProfileDto,
-    ) {
-        const data = await this.coachesService.updateCoachProfile(id, updateDto);
-        return {
-            success: true,
-            message: 'Coach profile updated successfully',
-            data,
-        };
-    }
-
-    @Post('sports')
+    @Post()
     @Roles(UserRole.SPORTS_ADMIN)
-    @ApiOperation({ summary: 'Assign a coach to a sport' })
-    @ApiResponse({ status: 201, description: 'Coach assigned to sport successfully' })
-    async assignCoachToSport(@Body() dto: CreateCoachSportDto) {
-        const data = await this.coachesService.assignCoachToSport(dto);
-        return {
-            success: true,
-            message: 'Coach assigned to sport successfully',
-            data,
-        };
+    @ApiOperation({ summary: 'Register a new coach (Admin only)' })
+    @ApiCreatedResponse({ description: 'Coach registered successfully' })
+    @ApiForbiddenResponse({ description: 'Forbidden' })
+    async register(@Body() dto: CreateCoachRequestDto) {
+        return this.coachesService.registerCoach(dto);
     }
 
-    @Delete(':id/sports/:sportId')
+    @Get()
     @Roles(UserRole.SPORTS_ADMIN)
-    @ApiOperation({ summary: 'Remove a coach from a sport' })
-    @ApiResponse({ status: 200, description: 'Coach removed from sport successfully' })
-    async removeCoachFromSport(
-        @Param('id') id: string,
-        @Param('sportId') sportId: string,
-    ) {
-        const data = await this.coachesService.removeCoachFromSport(id, sportId);
-        return {
-            success: true,
-            message: 'Coach removed from sport successfully',
-            data,
-        };
+    @ApiOperation({ summary: 'Get all coaches (Admin only)' })
+    @ApiOkResponse({ description: 'Returns a list of coaches' })
+    async findAll(@Query() query: PaginationDto) {
+        return this.coachesService.findAll(query);
     }
 
-    @Patch(':id/suspend')
-    @Roles(UserRole.SPORTS_ADMIN)
-    @ApiOperation({ summary: 'Suspend a coach' })
-    @ApiResponse({ status: 200, description: 'Coach suspended successfully' })
-    async suspendCoach(@Param('id') id: string) {
-        const data = await this.coachesService.suspendCoach(id);
-        return {
-            success: true,
-            message: 'Coach suspended successfully',
-            data,
-        };
+    @Get(':id')
+    @Roles(UserRole.SPORTS_ADMIN, UserRole.COACH)
+    @ApiOperation({ summary: 'Get a coach by ID (Admin, Coach)' })
+    @ApiOkResponse({ description: 'Returns a coach profile' })
+    @ApiNotFoundResponse({ description: 'Coach not found' })
+    async findOne(@Param('id') id: string) {
+        return this.coachesService.findById(id);
     }
 
-    @Patch(':id/activate')
-    @Roles(UserRole.SPORTS_ADMIN)
-    @ApiOperation({ summary: 'Activate a coach' })
-    @ApiResponse({ status: 200, description: 'Coach activated successfully' })
-    async activateCoach(@Param('id') id: string) {
-        const data = await this.coachesService.activateCoach(id);
-        return {
-            success: true,
-            message: 'Coach activated successfully',
-            data,
-        };
+    @Patch(':id')
+    @Roles(UserRole.SPORTS_ADMIN, UserRole.COACH)
+    @ApiOperation({ summary: 'Update a coach profile (Admin, Self)' })
+    @ApiOkResponse({ description: 'Coach updated successfully' })
+    @ApiNotFoundResponse({ description: 'Coach not found' })
+    async update(@Param('id') id: string, @Body() dto: UpdateCoachProfileDto) {
+        return this.coachesService.updateCoachProfile(id, dto);
     }
 
     @Delete(':id')
     @Roles(UserRole.SPORTS_ADMIN)
-    @ApiOperation({ summary: 'Soft delete a coach' })
-    @ApiResponse({ status: 200, description: 'Coach deleted successfully' })
-    async softDeleteCoach(@Param('id') id: string) {
-        const data = await this.coachesService.softDeleteCoach(id);
-        return {
-            success: true,
-            message: 'Coach deleted successfully',
-            data,
-        };
+    @ApiOperation({ summary: 'Delete a coach (Admin only)' })
+    @ApiOkResponse({ description: 'Coach deleted successfully' })
+    @ApiNotFoundResponse({ description: 'Coach not found' })
+    async remove(@Param('id') id: string) {
+        return this.coachesService.softDeleteCoach(id);
+    }
+
+    @Post(':coachId/captain/:athleteId/sport/:sportId')
+    @Roles(UserRole.COACH)
+    @ApiOperation({ summary: 'Assign a captain to a sport (Coach only)' })
+    @ApiCreatedResponse({ description: 'Captain assigned successfully' })
+    @ApiForbiddenResponse({ description: 'Forbidden' })
+    async assignCaptain(
+        @Param('coachId') coachId: string, // Could also use CurrentUser instead of URL param if desired
+        @Param('athleteId') athleteId: string,
+        @Param('sportId') sportId: string,
+        @CurrentUser() user: any
+    ) {
+        // Here we use the CurrentUser to ensure the Coach is assigning as themselves
+        return this.coachesService.assignCaptain(user.id, athleteId, sportId);
+    }
+
+    @Delete(':coachId/captain/:athleteId/sport/:sportId')
+    @Roles(UserRole.COACH)
+    @ApiOperation({ summary: 'Revoke a captain from a sport (Coach only)' })
+    @ApiOkResponse({ description: 'Captain revoked successfully' })
+    @ApiForbiddenResponse({ description: 'Forbidden' })
+    async revokeCaptain(
+        @Param('coachId') coachId: string,
+        @Param('athleteId') athleteId: string,
+        @Param('sportId') sportId: string,
+        @CurrentUser() user: any
+    ) {
+        return this.coachesService.revokeCaptain(user.id, athleteId, sportId);
     }
 }

@@ -51,6 +51,17 @@ export class AthletesService {
         };
     }
 
+    async findById(id: string): Promise<AthleteProfile> {
+        const repo = this.athleteProfileRepository.getRepository();
+        const profile = await repo.findOne({ 
+            where: { id },
+            relations: { user: true, faculty: true, department: true }
+        });
+        
+        if (!profile) throw new NotFoundException('Athlete not found');
+        return profile;
+    }
+
     async registerAthlete(dto: CreateAthleteRequestDto) {
         return this.dataSource.transaction(async (manager: EntityManager) => {
             const userRepo = this.userRepository.getRepository(manager);
@@ -82,6 +93,55 @@ export class AthletesService {
                 ...dto.profile,
                 user: savedUser,
                 verificationStatus: VerificationStatus.PENDING,
+            });
+
+            await athleteRepo.save(athleteProfile);
+
+            (savedUser as any).passwordHash = undefined;
+            return savedUser;
+        });
+    }
+
+    async registerLegacyAthlete(dto: CreateAthleteRequestDto, adminId: string) {
+        return this.dataSource.transaction(async (manager: EntityManager) => {
+            const userRepo = this.userRepository.getRepository(manager);
+            const athleteRepo = this.athleteProfileRepository.getRepository(manager);
+            const adminRepo = this.adminProfileRepository.getRepository(manager);
+
+            const existingUser = await userRepo.findOne({ where: { email: dto.user.email } });
+            if (existingUser) {
+                throw new AthleteAlreadyExistsException(dto.user.email);
+            }
+
+            const existingMatric = await athleteRepo.findOne({ where: { matricNumber: dto.profile.matricNumber } });
+            if (existingMatric) {
+                throw new AthleteAlreadyExistsException(dto.profile.matricNumber);
+            }
+
+            const adminProfile = await adminRepo.findOne({ where: { user: { id: adminId } } });
+            if (!adminProfile) {
+                throw new NotFoundException('Admin profile not found');
+            }
+
+            const salt = await bcrypt.genSalt(10);
+            const hashedPassword = await bcrypt.hash(dto.user.passwordHash, salt);
+
+            const user = userRepo.create({
+                ...dto.user,
+                passwordHash: hashedPassword,
+                role: UserRole.ATHLETE,
+                accountStatus: AccountStatus.ACTIVE,
+            });
+
+            const savedUser = await userRepo.save(user);
+
+            const athleteProfile = athleteRepo.create({
+                ...dto.profile,
+                user: savedUser,
+                verificationStatus: VerificationStatus.APPROVED,
+                verifiedBy: adminProfile,
+                verifiedAt: new Date(),
+                verificationNotes: 'Legacy athlete registered by administrator',
             });
 
             await athleteRepo.save(athleteProfile);

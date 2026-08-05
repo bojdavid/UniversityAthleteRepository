@@ -1,48 +1,65 @@
-import { Controller, Post, Body, Patch, Param, UseGuards, Delete } from '@nestjs/common';
+import { Controller, Post, Get, Patch, Delete, Param, Body, UseGuards, Query } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiBearerAuth, ApiOkResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNotFoundResponse } from '@nestjs/swagger';
 import { SportsService } from '../services/sports.service';
-import { MockAuthGuard } from '../../common/guards/mock-auth.guard';
+import { CreateSportDto } from '../dto/create-sport.dto';
+import { UpdateSportDto } from '../dto/update-sport.dto';
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { UserRole } from '../../common/entities/base.entity';
-import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
-import { CreateSportDto } from '../dto/create-sport.dto';
-import { UpdateSportDto } from '../dto/update-sport.dto';
+import { PaginationDto } from '../../common/utils/helpers.util';
 
-@ApiTags('sports')
-@ApiBearerAuth()
+@ApiTags('Sports')
 @Controller('sports')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@ApiBearerAuth()
 export class SportsController {
     constructor(private readonly sportsService: SportsService) {}
 
     @Post()
-    @UseGuards(MockAuthGuard, RolesGuard)
     @Roles(UserRole.SPORTS_ADMIN)
-    @ApiOperation({ summary: 'Create a new sport' })
-    async createSport(@Body() dto: CreateSportDto) {
+    @ApiOperation({ summary: 'Create a new sport (Admin only)' })
+    @ApiCreatedResponse({ description: 'Sport created successfully' })
+    @ApiForbiddenResponse({ description: 'Forbidden' })
+    async create(@Body() dto: CreateSportDto) {
         return this.sportsService.createSport(dto);
     }
 
+    @Get()
+    @Roles(UserRole.SPORTS_ADMIN, UserRole.COACH, UserRole.ATHLETE)
+    @ApiOperation({ summary: 'Get all sports' })
+    @ApiOkResponse({ description: 'Returns a list of sports' })
+    async findAll(@Query() query: PaginationDto) {
+        return this.sportsService.findAll(query);
+    }
+
+    @Get(':id')
+    @Roles(UserRole.SPORTS_ADMIN, UserRole.COACH, UserRole.ATHLETE)
+    @ApiOperation({ summary: 'Get a sport by ID' })
+    @ApiOkResponse({ description: 'Returns a sport' })
+    @ApiNotFoundResponse({ description: 'Sport not found' })
+    async findOne(@Param('id') id: string) {
+        return this.sportsService.findById(id);
+    }
+
     @Patch(':id')
-    @UseGuards(MockAuthGuard, RolesGuard)
     @Roles(UserRole.SPORTS_ADMIN)
-    @ApiOperation({ summary: 'Update a sport' })
-    async updateSport(@Param('id') id: string, @Body() dto: UpdateSportDto) {
+    @ApiOperation({ summary: 'Update a sport (Admin only)' })
+    @ApiOkResponse({ description: 'Sport updated successfully' })
+    @ApiNotFoundResponse({ description: 'Sport not found' })
+    async update(
+        @Param('id') id: string, 
+        @Body() dto: UpdateSportDto, 
+    ) {
         return this.sportsService.updateSport(id, dto);
     }
 
-    @Patch(':id/activate')
-    @UseGuards(MockAuthGuard, RolesGuard)
-    @Roles(UserRole.SPORTS_ADMIN)
-    @ApiOperation({ summary: 'Activate or deactivate a sport' })
-    async activateSport(@Param('id') id: string, @Body('isActive') isActive: boolean) {
-        return this.sportsService.activateSport(id, isActive);
-    }
-
     @Delete(':id')
-    @UseGuards(MockAuthGuard, RolesGuard)
     @Roles(UserRole.SPORTS_ADMIN)
-    @ApiOperation({ summary: 'Soft delete a sport' })
-    async softDeleteSport(@Param('id') id: string) {
+    @ApiOperation({ summary: 'Delete a sport (Admin only)' })
+    @ApiOkResponse({ description: 'Sport deleted successfully' })
+    @ApiNotFoundResponse({ description: 'Sport not found' })
+    async remove(@Param('id') id: string) {
         return this.sportsService.softDeleteSport(id);
     }
 }

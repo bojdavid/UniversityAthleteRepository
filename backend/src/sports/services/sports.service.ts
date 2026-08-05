@@ -35,6 +35,14 @@ export class SportsService {
         };
     }
 
+    async findById(id: string): Promise<Sport> {
+        const repo = this.sportRepository.getRepository();
+        const sport = await repo.findOne({ where: { id } });
+        
+        if (!sport) throw new NotFoundException('Sport not found');
+        return sport;
+    }
+
     async createSport(dto: CreateSportDto) {
         return this.dataSource.transaction(async (manager: EntityManager) => {
             const repo = this.sportRepository.getRepository(manager);

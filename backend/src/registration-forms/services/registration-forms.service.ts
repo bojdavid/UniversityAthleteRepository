@@ -1,8 +1,14 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 import { RegistrationFormRepository } from '../repositories/registration-form.repository';
+import { FormResponseRepository } from '../repositories/form-response.repository';
+import { AthleteProfileRepository } from '../../athletes/repositories/athlete-profile.repository';
 import { CreateRegistrationFormDto } from '../dto/create-registration-form.dto';
 import { UpdateRegistrationFormDto } from '../dto/update-registration-form.dto';
+import { SubmitFormDto } from '../dto/submit-form.dto';
+import { FormResponse } from '../entities/form-response.entity';
+import { PaginationDto, PaginatedResultDto } from '../../common/utils/helpers.util';
+import { RegistrationForm } from '../entities/registration-form.entity';
 import { RegistrationFormStatus } from '../../common/entities/base.entity';
 import { CoachProfileRepository } from '../../coaches/repositories/coach-profile.repository';
 import { UserRepository } from '../../users/repositories/user.repository';
@@ -11,10 +17,47 @@ import { UserRepository } from '../../users/repositories/user.repository';
 export class RegistrationFormsService {
     constructor(
         private readonly registrationFormRepository: RegistrationFormRepository,
+        private readonly formResponseRepository: FormResponseRepository,
+        private readonly athleteProfileRepository: AthleteProfileRepository,
         private readonly coachProfileRepository: CoachProfileRepository,
         private readonly userRepository: UserRepository,
         private readonly dataSource: DataSource,
     ) {}
+
+    async findAll(paginationDto: PaginationDto): Promise<PaginatedResultDto<RegistrationForm>> {
+        const { limit = 10, offset = 0, search } = paginationDto;
+        const repo = this.registrationFormRepository.getRepository();
+        const query = repo.createQueryBuilder('form')
+            .leftJoinAndSelect('form.sport', 'sport')
+            .leftJoinAndSelect('form.coachProfile', 'coachProfile')
+            .where('form.deletedAt IS NULL');
+
+        if (search) {
+            query.andWhere('form.title ILIKE :search', { search: `%${search}%` });
+        }
+
+        const [data, total] = await query
+            .skip(offset)
+            .take(limit)
+            .orderBy('form.createdAt', 'DESC')
+            .getManyAndCount();
+
+        return {
+            data,
+            meta: { total, limit, offset },
+        };
+    }
+
+    async findById(id: string): Promise<RegistrationForm> {
+        const repo = this.registrationFormRepository.getRepository();
+        const form = await repo.findOne({ 
+            where: { id },
+            relations: { sport: true, coachProfile: true, fields: true }
+        });
+        
+        if (!form) throw new NotFoundException('Registration form not found');
+        return form;
+    }
 
     async createForm(dto: CreateRegistrationFormDto, userId: string) {
         return this.dataSource.transaction(async (manager: EntityManager) => {
@@ -90,6 +133,33 @@ export class RegistrationFormsService {
             if (!form) throw new NotFoundException('Registration form not found');
             await repo.softDelete(id);
             return { message: 'Registration form deleted' };
+        });
+    }
+
+    async submitForm(formId: string, athleteUserId: string, dto: SubmitFormDto) {
+        return this.dataSource.transaction(async (manager: EntityManager) => {
+            const formRepo = this.registrationFormRepository.getRepository(manager);
+            const responseRepo = this.formResponseRepository.getRepository(manager);
+            const athleteRepo = this.athleteProfileRepository.getRepository(manager);
+
+            const form = await formRepo.findOne({ where: { id: formId } });
+            if (!form) throw new NotFoundException('Registration form not found');
+            
+            const athlete = await athleteRepo.findOne({ where: { user: { id: athleteUserId } } });
+            if (!athlete) throw new NotFoundException('Athlete profile not found');
+
+            const responses: FormResponse[] = [];
+            for (const [fieldId, value] of Object.entries(dto.responses)) {
+                responses.push(
+                    responseRepo.create({
+                        athleteProfile: athlete,
+                        formField: { id: fieldId } as any,
+                        value: typeof value === 'string' ? value : JSON.stringify(value),
+                    })
+                );
+            }
+
+            return responseRepo.save(responses);
         });
     }
 }

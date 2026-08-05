@@ -7,7 +7,12 @@ import { UsersModule } from './users/users.module';
 import { DocumentsModule } from './documents/documents.module';
 import { SportsModule } from './sports/sports.module';
 import { CompetitionsModule } from './competitions/competitions.module';
+import { AchievementsModule } from './achievements/achievements.module';
+import { AuthModule } from './auth/auth.module';
 import { RegistrationFormsModule } from './registration-forms/registration-forms.module';
+import { AcademicsModule } from './academics/academics.module';
+import { AuditModule } from './audit/audit.module';
+import { SettingsModule } from './settings/settings.module';
 import { FacultiesModule } from './faculties/faculties.module';
 import { DepartmentsModule } from './departments/departments.module';
 @Module({
@@ -34,7 +39,12 @@ import { DepartmentsModule } from './departments/departments.module';
     DocumentsModule,
     SportsModule,
     CompetitionsModule,
+    AchievementsModule,
+    AuthModule,
     RegistrationFormsModule,
+    AcademicsModule,
+    AuditModule,
+    SettingsModule,
     FacultiesModule,
     DepartmentsModule,
   ],

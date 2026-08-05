@@ -10,12 +10,14 @@ import { RegistrationForm } from './entities/registration-form.entity';
 import { CoachProfile } from '../coaches/entities/coach-profile.entity';
 import { User } from '../users/entities/user.entity';
 import { FormResponse } from './entities/form-response.entity';
+import { FormField } from './entities/form-field.entity';
+import { FormFieldType } from './entities/form-field-type.entity';
 import { AthleteProfile } from '../athletes/entities/athlete-profile.entity';
 import { AthletesModule } from '../athletes/athletes.module';
 
 @Module({
     imports: [
-        TypeOrmModule.forFeature([RegistrationForm, CoachProfile, User, FormResponse, AthleteProfile]),
+        TypeOrmModule.forFeature([RegistrationForm, FormField, FormFieldType, CoachProfile, User, FormResponse, AthleteProfile]),
         AthletesModule
     ],
     controllers: [RegistrationFormsController],

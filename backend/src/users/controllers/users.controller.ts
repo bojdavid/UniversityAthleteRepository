@@ -1,101 +1,70 @@
-import { Controller, Post, Body, Patch, Param, UseGuards, Delete } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import { Controller, Post, Get, Patch, Delete, Param, Body, UseGuards, Query } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiBearerAuth, ApiOkResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNotFoundResponse } from '@nestjs/swagger';
 import { UsersService } from '../services/users.service';
 import { CreateAdminRequestDto } from '../dto/create-admin-request.dto';
-import { AccountStatus, UserRole } from '../../common/entities/base.entity';
-import { MockAuthGuard } from '../../common/guards/mock-auth.guard';
-import { UpdateAdminProfileDto } from '../../sports-administrators/dto/update-admin-profile.dto';
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { RolesGuard } from '../../common/guards/roles.guard';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { UserRole, AccountStatus } from '../../common/entities/base.entity';
+import { PaginationDto } from '../../common/utils/helpers.util';
+import { UpdateUserDto } from '../dto/update-user.dto';
 
-@ApiTags('Users Administration')
+@ApiTags('Users')
 @Controller('users')
-@UseGuards(MockAuthGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
 @ApiBearerAuth()
 export class UsersController {
     constructor(private readonly usersService: UsersService) {}
 
     @Post('admin')
-    @ApiOperation({ summary: 'Create a new admin user' })
-    @ApiResponse({ status: 201, description: 'Admin created successfully' })
-    @ApiResponse({ status: 409, description: 'Email already exists' })
-    async createAdmin(@Body() createAdminDto: CreateAdminRequestDto) {
-        const data = await this.usersService.createAdmin(createAdminDto);
-        return {
-            success: true,
-            message: 'Admin created successfully',
-            data,
-        };
+    @Roles(UserRole.SPORTS_ADMIN)
+    @ApiOperation({ summary: 'Create a new Admin user (Admin only)' })
+    @ApiCreatedResponse({ description: 'Admin user created successfully' })
+    @ApiForbiddenResponse({ description: 'Forbidden' })
+    async createAdmin(@Body() dto: CreateAdminRequestDto) {
+        return this.usersService.createAdmin(dto);
     }
 
-    @Patch('admin/:id')
-    @ApiOperation({ summary: 'Update admin profile' })
-    @ApiResponse({ status: 200, description: 'Admin updated successfully' })
-    @ApiResponse({ status: 404, description: 'Admin profile not found' })
-    async updateAdmin(
-        @Param('id') id: string,
-        @Body() updateAdminDto: UpdateAdminProfileDto,
-    ) {
-        const data = await this.usersService.updateAdmin(id, updateAdminDto);
-        return {
-            success: true,
-            message: 'Admin updated successfully',
-            data,
-        };
+    @Get()
+    @Roles(UserRole.SPORTS_ADMIN)
+    @ApiOperation({ summary: 'Get all users (Admin only)' })
+    @ApiOkResponse({ description: 'Returns a list of users' })
+    async findAll(@Query() query: PaginationDto) {
+        return this.usersService.findAll(query);
+    }
+
+    @Get(':id')
+    @Roles(UserRole.SPORTS_ADMIN)
+    @ApiOperation({ summary: 'Get a user by ID' })
+    @ApiOkResponse({ description: 'Returns a user' })
+    @ApiNotFoundResponse({ description: 'User not found' })
+    async findOne(@Param('id') id: string) {
+        return this.usersService.findById(id);
+    }
+
+    @Patch(':id/admin-profile')
+    @Roles(UserRole.SPORTS_ADMIN)
+    @ApiOperation({ summary: 'Update an admin profile' })
+    @ApiOkResponse({ description: 'Admin profile updated successfully' })
+    @ApiNotFoundResponse({ description: 'Admin profile not found' })
+    async updateAdmin(@Param('id') id: string, @Body() dto: any) {
+        return this.usersService.updateAdmin(id, dto);
     }
 
     @Patch(':id/status')
-    @ApiOperation({ summary: 'Change user account status (Activate/Suspend)' })
-    @ApiResponse({ status: 200, description: 'Status changed successfully' })
-    async changeStatus(
-        @Param('id') id: string,
-        @Body('status') status: AccountStatus,
-    ) {
-        const data = await this.usersService.changeAccountStatus(id, status);
-        return {
-            success: true,
-            message: data.message,
-            data: {},
-        };
-    }
-
-    @Patch(':id/password')
-    @ApiOperation({ summary: 'Reset user password' })
-    @ApiResponse({ status: 200, description: 'Password reset successfully' })
-    async resetPassword(
-        @Param('id') id: string,
-        @Body('newPassword') newPassword: string,
-    ) {
-        const data = await this.usersService.resetPassword(id, newPassword);
-        return {
-            success: true,
-            message: data.message,
-            data: {},
-        };
-    }
-
-    @Patch(':id/role')
-    @ApiOperation({ summary: 'Change user role' })
-    @ApiResponse({ status: 200, description: 'Role changed successfully' })
-    async changeRole(
-        @Param('id') id: string,
-        @Body('role') role: UserRole,
-    ) {
-        const data = await this.usersService.changeRole(id, role);
-        return {
-            success: true,
-            message: data.message,
-            data: {},
-        };
+    @Roles(UserRole.SPORTS_ADMIN)
+    @ApiOperation({ summary: 'Change user account status (Admin only)' })
+    @ApiOkResponse({ description: 'Account status updated successfully' })
+    async changeStatus(@Param('id') id: string, @Body('status') status: AccountStatus) {
+        return this.usersService.changeAccountStatus(id, status);
     }
 
     @Delete(':id')
-    @ApiOperation({ summary: 'Soft delete a user' })
-    @ApiResponse({ status: 200, description: 'User deleted successfully' })
-    async softDeleteUser(@Param('id') id: string) {
-        const data = await this.usersService.softDeleteUser(id);
-        return {
-            success: true,
-            message: data.message,
-            data: {},
-        };
+    @Roles(UserRole.SPORTS_ADMIN)
+    @ApiOperation({ summary: 'Delete a user (Admin only)' })
+    @ApiOkResponse({ description: 'User deleted successfully' })
+    @ApiNotFoundResponse({ description: 'User not found' })
+    async remove(@Param('id') id: string) {
+        return this.usersService.softDeleteUser(id);
     }
 }

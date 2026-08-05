@@ -2,6 +2,7 @@ import { Injectable, ConflictException, NotFoundException } from '@nestjs/common
 import { DataSource, EntityManager } from 'typeorm';
 import { CoachProfileRepository } from '../repositories/coach-profile.repository';
 import { CoachSportRepository } from '../repositories/coach-sport.repository';
+import { CaptainHistoryRepository } from '../../athletes/repositories/captain-history.repository';
 import { UserRepository } from '../../users/repositories/user.repository';
 import { CreateCoachRequestDto } from '../dto/create-coach-request.dto';
 import { UpdateCoachProfileDto } from '../dto/update-coach-profile.dto';
@@ -16,6 +17,7 @@ export class CoachesService {
     constructor(
         private readonly coachProfileRepository: CoachProfileRepository,
         private readonly coachSportRepository: CoachSportRepository,
+        private readonly captainHistoryRepository: CaptainHistoryRepository,
         private readonly userRepository: UserRepository,
         private readonly dataSource: DataSource,
     ) {}
@@ -44,6 +46,17 @@ export class CoachesService {
             data,
             meta: { total, limit, offset },
         };
+    }
+
+    async findById(id: string): Promise<CoachProfile> {
+        const repo = this.coachProfileRepository.getRepository();
+        const profile = await repo.findOne({ 
+            where: { id },
+            relations: { user: true }
+        });
+        
+        if (!profile) throw new NotFoundException('Coach not found');
+        return profile;
     }
 
     async registerCoach(dto: CreateCoachRequestDto) {
@@ -133,6 +146,64 @@ export class CoachesService {
 
             assignment.removedAt = new Date();
             return coachSportRepo.save(assignment);
+        });
+    }
+
+    async assignCaptain(coachUserId: string, athleteProfileId: string, sportId: string) {
+        return this.dataSource.transaction(async (manager: EntityManager) => {
+            const captainRepo = this.captainHistoryRepository.getRepository(manager);
+            const coachRepo = this.coachProfileRepository.getRepository(manager);
+            
+            const coach = await coachRepo.findOne({ where: { user: { id: coachUserId } } });
+            if (!coach) throw new NotFoundException('Coach profile not found for the given user');
+
+            // Find current captain if exists and end their tenure
+            const currentCaptain = await captainRepo.findOne({
+                where: { sport: { id: sportId } as any, isCurrent: true }
+            });
+
+            if (currentCaptain) {
+                currentCaptain.isCurrent = false;
+                currentCaptain.endDate = new Date();
+                await captainRepo.save(currentCaptain);
+            }
+
+            const newCaptain = captainRepo.create({
+                athleteProfile: { id: athleteProfileId } as any,
+                sport: { id: sportId } as any,
+                assignedBy: coach,
+                startDate: new Date(),
+                isCurrent: true,
+            });
+
+            return captainRepo.save(newCaptain);
+        });
+    }
+
+    async revokeCaptain(coachUserId: string, athleteProfileId: string, sportId: string) {
+        return this.dataSource.transaction(async (manager: EntityManager) => {
+            const captainRepo = this.captainHistoryRepository.getRepository(manager);
+            const coachRepo = this.coachProfileRepository.getRepository(manager);
+            
+            const coach = await coachRepo.findOne({ where: { user: { id: coachUserId } } });
+            if (!coach) throw new NotFoundException('Coach profile not found');
+
+            const currentCaptain = await captainRepo.findOne({
+                where: { 
+                    athleteProfile: { id: athleteProfileId } as any,
+                    sport: { id: sportId } as any,
+                    isCurrent: true 
+                }
+            });
+
+            if (!currentCaptain) {
+                throw new NotFoundException('This athlete is not currently a captain for this sport');
+            }
+
+            currentCaptain.isCurrent = false;
+            currentCaptain.endDate = new Date();
+            
+            return captainRepo.save(currentCaptain);
         });
     }
 

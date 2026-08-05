@@ -9,11 +9,13 @@ import { CoachSportRepository } from './repositories/coach-sport.repository';
 import { UserRepository } from '../users/repositories/user.repository';
 import { User } from '../users/entities/user.entity';
 import { Sport } from '../sports/entities/sport.entity';
+import { CaptainHistory } from '../athletes/entities/captain-history.entity';
+import { CaptainHistoryRepository } from '../athletes/repositories/captain-history.repository';
 
 @Module({
-    imports: [TypeOrmModule.forFeature([CoachProfile, CoachSport, User, Sport])],
+    imports: [TypeOrmModule.forFeature([CoachProfile, CoachSport, User, Sport, CaptainHistory])],
     controllers: [CoachesController],
-    providers: [CoachesService, CoachProfileRepository, CoachSportRepository, UserRepository],
-    exports: [CoachesService, CoachProfileRepository, CoachSportRepository],
+    providers: [CoachesService, CoachProfileRepository, CoachSportRepository, UserRepository, CaptainHistoryRepository],
+    exports: [CoachesService, CoachProfileRepository, CoachSportRepository, CaptainHistoryRepository],
 })
 export class CoachesModule {}

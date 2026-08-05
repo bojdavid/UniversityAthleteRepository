@@ -42,6 +42,15 @@ export class UsersService {
         };
     }
 
+    async findById(id: string): Promise<User> {
+        const user = await this.userRepository.findById(id);
+        if (!user) {
+            throw new NotFoundException('User not found');
+        }
+        (user as any).passwordHash = undefined;
+        return user;
+    }
+
     async createAdmin(dto: CreateAdminRequestDto) {
         return this.dataSource.transaction(async (manager: EntityManager) => {
             const userRepo = this.userRepository.getRepository(manager);

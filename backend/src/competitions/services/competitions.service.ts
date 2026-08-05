@@ -40,6 +40,17 @@ export class CompetitionsService {
         };
     }
 
+    async findById(id: string): Promise<Competition> {
+        const repo = this.competitionRepository.getRepository();
+        const comp = await repo.findOne({ 
+            where: { id },
+            relations: { athleteProfile: true, sport: true, competitionLevel: true, competitionCategory: true }
+        });
+        
+        if (!comp) throw new NotFoundException('Competition not found');
+        return comp;
+    }
+
     async createCompetition(dto: CreateCompetitionDto, userId: string) {
         return this.dataSource.transaction(async (manager: EntityManager) => {
             const repo = this.competitionRepository.getRepository(manager);
