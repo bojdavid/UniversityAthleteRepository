@@ -1,4 +1,103 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, ConflictException, NotFoundException, BadRequestException } from '@nestjs/common';
+import { DataSource, EntityManager } from 'typeorm';
+import { UserRepository } from '../repositories/user.repository';
+import { AdminProfileRepository } from '../../sports-administrators/repositories/admin-profile.repository';
+import { CreateAdminRequestDto } from '../dto/create-admin-request.dto';
+import { UserRole, AccountStatus } from '../../common/entities/base.entity';
+import * as bcrypt from 'bcrypt';
+import { UpdateUserDto } from '../dto/update-user.dto';
 
 @Injectable()
-export class usersService {}
+export class UsersService {
+    constructor(
+        private readonly userRepository: UserRepository,
+        private readonly adminProfileRepository: AdminProfileRepository,
+        private readonly dataSource: DataSource,
+    ) {}
+
+    async createAdmin(dto: CreateAdminRequestDto) {
+        return this.dataSource.transaction(async (manager: EntityManager) => {
+            const userRepo = this.userRepository.getRepository(manager);
+            const adminRepo = this.adminProfileRepository.getRepository(manager);
+
+            const existingUser = await userRepo.findOne({ where: { email: dto.user.email } });
+            if (existingUser) {
+                throw new ConflictException('User with this email already exists');
+            }
+
+            const salt = await bcrypt.genSalt(10);
+            const hashedPassword = await bcrypt.hash(dto.user.passwordHash, salt);
+
+            const user = userRepo.create({
+                ...dto.user,
+                passwordHash: hashedPassword,
+                role: dto.user.role || UserRole.SPORTS_ADMIN,
+                accountStatus: dto.user.accountStatus || AccountStatus.ACTIVE,
+            });
+
+            const savedUser = await userRepo.save(user);
+
+            const adminProfile = adminRepo.create({
+                ...dto.profile,
+                user: savedUser,
+                isActive: true,
+            });
+
+            await adminRepo.save(adminProfile);
+
+            (savedUser as any).passwordHash = undefined;
+            return savedUser;
+        });
+    }
+
+    async updateAdmin(id: string, updateAdminDto: any) {
+        return this.dataSource.transaction(async (manager: EntityManager) => {
+            const adminRepo = this.adminProfileRepository.getRepository(manager);
+            const adminProfile = await adminRepo.findOne({ where: { id }, relations: { user: true } });
+            
+            if (!adminProfile) {
+                throw new NotFoundException('Admin profile not found');
+            }
+
+            Object.assign(adminProfile, updateAdminDto);
+            return adminRepo.save(adminProfile);
+        });
+    }
+
+    async changeAccountStatus(userId: string, status: AccountStatus) {
+        const user = await this.userRepository.findById(userId);
+        if (!user) {
+            throw new NotFoundException('User not found');
+        }
+
+        user.accountStatus = status;
+        await this.userRepository.save(user);
+        
+        return { success: true, message: `Account status changed to ${status}` };
+    }
+
+    async resetPassword(userId: string, newPasswordPlain: string) {
+        const user = await this.userRepository.findById(userId);
+        if (!user) {
+            throw new NotFoundException('User not found');
+        }
+
+        const salt = await bcrypt.genSalt(10);
+        user.passwordHash = await bcrypt.hash(newPasswordPlain, salt);
+        await this.userRepository.save(user);
+
+        return { success: true, message: 'Password reset successfully' };
+    }
+
+    async changeRole(userId: string, newRole: UserRole) {
+        const user = await this.userRepository.findById(userId);
+        if (!user) {
+            throw new NotFoundException('User not found');
+        }
+
+        user.role = newRole;
+        await this.userRepository.save(user);
+
+        return { success: true, message: `Role changed to ${newRole}` };
+    }
+}
