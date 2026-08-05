@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AthletesController } from './controllers/athletes.controller';
 import { AthletesService } from './services/athletes.service';
+import { VerificationService } from './services/verification.service';
 import { AthleteProfile } from './entities/athlete-profile.entity';
 import { AthleteProfileRepository } from './repositories/athlete-profile.repository';
 import { UserRepository } from '../users/repositories/user.repository';
@@ -14,7 +15,7 @@ import { AdminProfileRepository } from '../sports-administrators/repositories/ad
 @Module({
     imports: [TypeOrmModule.forFeature([AthleteProfile, User, Document, AdminProfile])],
     controllers: [AthletesController],
-    providers: [AthletesService, AthleteProfileRepository, UserRepository, DocumentRepository, AdminProfileRepository],
-    exports: [AthletesService, AthleteProfileRepository],
+    providers: [AthletesService, VerificationService, AthleteProfileRepository, UserRepository, DocumentRepository, AdminProfileRepository],
+    exports: [AthletesService, VerificationService, AthleteProfileRepository],
 })
 export class AthletesModule {}

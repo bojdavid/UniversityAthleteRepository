@@ -1,9 +1,10 @@
-import { Controller, Post, Body, Patch, Param, UseGuards, Delete, Request } from '@nestjs/common';
+import { Controller, Post, Body, Patch, Param, UseGuards, Delete, Request, Req } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
 import { AthletesService } from '../services/athletes.service';
 import { CreateAthleteRequestDto } from '../dto/create-athlete-request.dto';
 import { UpdateAthleteProfileDto } from '../dto/update-athlete-profile.dto';
 import { CreateDocumentDto } from '../../documents/dto/create-document.dto';
+import { VerificationService } from '../services/verification.service';
 import { MockAuthGuard } from '../../common/guards/mock-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -14,7 +15,10 @@ import { UserRole, VerificationStatus } from '../../common/entities/base.entity'
 @UseGuards(MockAuthGuard, RolesGuard)
 @ApiBearerAuth()
 export class AthletesController {
-    constructor(private readonly athletesService: AthletesService) {}
+    constructor(
+        private readonly athletesService: AthletesService,
+        private readonly verificationService: VerificationService
+    ) {}
 
     @Post('register')
     // Registration might be public, or requires no specific role.
@@ -136,8 +140,8 @@ export class AthletesController {
         @Param('id') id: string,
         @Body('status') status: VerificationStatus,
         @Body('notes') notes: string | null,
-        @Request() req: any
+        @Req() req: any
     ) {
-        return this.athletesService.reviewAthleteVerification(id, status, notes, req.user.sub);
+        return this.verificationService.verifyAthlete(id, status, notes, req.user.sub);
     }
 }

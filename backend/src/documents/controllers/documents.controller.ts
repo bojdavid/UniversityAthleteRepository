@@ -1,5 +1,7 @@
 import { Controller, Patch, Param, Body, UseGuards, Request } from '@nestjs/common';
 import { DocumentsService } from '../services/documents.service';
+import { MedicalService } from '../services/medical.service';
+import { VerificationService } from '../../athletes/services/verification.service';
 import { MockAuthGuard } from '../../common/guards/mock-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -10,7 +12,11 @@ import { ApiTags, ApiOperation, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
 @ApiBearerAuth()
 @Controller('documents')
 export class DocumentsController {
-    constructor(private readonly documentsService: DocumentsService) {}
+    constructor(
+        private readonly documentsService: DocumentsService,
+        private readonly verificationService: VerificationService,
+        private readonly medicalService: MedicalService
+    ) {}
 
     @Patch(':id/review')
     @UseGuards(MockAuthGuard, RolesGuard)
@@ -32,7 +38,7 @@ export class DocumentsController {
         @Body('comments') comments: string | null,
         @Request() req: any
     ) {
-        return this.documentsService.reviewDocument(id, status, comments, req.user.sub);
+        return this.verificationService.verifyUploadedDocument(id, status, comments, req.user.sub);
     }
 
     @Patch(':id/expire-medical')
@@ -43,6 +49,6 @@ export class DocumentsController {
         @Param('id') id: string,
         @Request() req: any
     ) {
-        return this.documentsService.expireMedicalClearance(id, req.user.sub);
+        return this.medicalService.expireMedicalClearance(id, req.user.sub);
     }
 }

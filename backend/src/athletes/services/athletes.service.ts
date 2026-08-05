@@ -9,6 +9,7 @@ import { AdminProfileRepository } from '../../sports-administrators/repositories
 import { CreateDocumentDto } from '../../documents/dto/create-document.dto';
 import { UserRole, AccountStatus, VerificationStatus } from '../../common/entities/base.entity';
 import * as bcrypt from 'bcrypt';
+import { AthleteAlreadyExistsException } from '../../common/exceptions/domain.exceptions';
 
 @Injectable()
 export class AthletesService {
@@ -27,12 +28,12 @@ export class AthletesService {
 
             const existingUser = await userRepo.findOne({ where: { email: dto.user.email } });
             if (existingUser) {
-                throw new ConflictException('User with this email already exists');
+                throw new AthleteAlreadyExistsException(dto.user.email);
             }
 
             const existingMatric = await athleteRepo.findOne({ where: { matricNumber: dto.profile.matricNumber } });
             if (existingMatric) {
-                throw new ConflictException('Athlete with this matric number already exists');
+                throw new AthleteAlreadyExistsException(dto.profile.matricNumber);
             }
 
             const salt = await bcrypt.genSalt(10);
@@ -148,38 +149,6 @@ export class AthletesService {
             }
             
             return { message: 'Athlete deleted successfully' };
-        });
-    }
-
-    async reviewAthleteVerification(athleteProfileId: string, status: VerificationStatus, notes: string | null, reviewerUserId: string) {
-        return this.dataSource.transaction(async (manager: EntityManager) => {
-            const athleteRepo = this.athleteProfileRepository.getRepository(manager);
-            const adminRepo = this.adminProfileRepository.getRepository(manager);
-
-            const profile = await athleteRepo.findOne({ where: { id: athleteProfileId }, relations: { user: true, verifiedBy: true } });
-            if (!profile) throw new NotFoundException('Athlete profile not found');
-
-            const admin = await adminRepo.findOne({ where: { user: { id: reviewerUserId } } });
-            if (!admin) throw new NotFoundException('Reviewer admin profile not found');
-
-            profile.verificationStatus = status;
-            profile.verificationNotes = notes || null;
-            profile.verifiedBy = admin;
-            profile.verifiedAt = new Date();
-
-            if (status === VerificationStatus.APPROVED) {
-                profile.user.accountStatus = AccountStatus.ACTIVE;
-            } else if (status === VerificationStatus.REJECTED) {
-                // Keep the current accountStatus, or set to a specific state. 
-                // Typically stays PENDING_VERIFICATION until they fix it.
-            }
-
-            if (status === VerificationStatus.APPROVED) {
-                const userRepo = this.userRepository.getRepository(manager);
-                await userRepo.save(profile.user);
-            }
-
-            return athleteRepo.save(profile);
         });
     }
 }
