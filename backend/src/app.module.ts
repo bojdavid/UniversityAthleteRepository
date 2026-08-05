@@ -22,8 +22,8 @@ import { RegistrationFormsModule } from './registration-forms/registration-forms
         username: cfg.get('DB_USER'),
         password: cfg.get('DB_PASS'),
         database: cfg.get('DB_NAME'),
-        autoLoadEntities: true, // picks up entities registered in feature modules
-        synchronize: true, // AUTO-CREATES tables in dev — disable in prod!
+        autoLoadEntities: true, 
+        synchronize: false, // Disabled for production safety. Use migrations!
       }),
     }),
     UsersModule,
