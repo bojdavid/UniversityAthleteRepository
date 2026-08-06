@@ -13,6 +13,10 @@ export class SportsService {
         private readonly dataSource: DataSource,
     ) {}
 
+    private generateSlug(name: string): string {
+        return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    }
+
     async findAll(paginationDto: PaginationDto): Promise<PaginatedResultDto<Sport>> {
         const { limit = 10, offset = 0, search } = paginationDto;
         const repo = this.sportRepository.getRepository();
@@ -48,7 +52,8 @@ export class SportsService {
             const repo = this.sportRepository.getRepository(manager);
             const existing = await repo.findOne({ where: { name: dto.name } });
             if (existing) throw new ConflictException('Sport already exists');
-            const sport = repo.create(dto);
+            const slug = this.generateSlug(dto.name);
+            const sport = repo.create({ ...dto, slug });
             return repo.save(sport);
         });
     }
@@ -62,6 +67,7 @@ export class SportsService {
             if (dto.name && dto.name !== sport.name) {
                 const existing = await repo.findOne({ where: { name: dto.name } });
                 if (existing) throw new ConflictException('Sport with this name already exists');
+                sport.slug = this.generateSlug(dto.name);
             }
             Object.assign(sport, dto);
             return repo.save(sport);

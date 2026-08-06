@@ -1,5 +1,5 @@
 import { Entity, Column, ManyToOne, JoinColumn, Index, Unique } from 'typeorm';
-import { BaseEntity } from '../../common/entities/base.entity';
+import { BaseEntity, AthleteSportStatus } from '../../common/entities/base.entity';
 import { Sport } from '../../sports/entities/sport.entity';
 import { AthleteProfile } from './athlete-profile.entity';
 
@@ -37,8 +37,8 @@ export class AthleteSport extends BaseEntity {
     @Column({ type: 'timestamptz', nullable: true, name: 'left_at' })
     leftAt: Date | null;
 
-    @Column({ type: 'varchar', length: 50, nullable: true, name: 'jersey_number' })
-    jerseyNumber: string | null;
+    @Column({ type: 'enum', enum: AthleteSportStatus, default: AthleteSportStatus.ACTIVE })
+    status: AthleteSportStatus;
 }
 
 // ============================================================================

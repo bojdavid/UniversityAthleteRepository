@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD, APP_INTERCEPTOR, Reflector } from '@nestjs/core';
+import { ClassSerializerInterceptor } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AthletesModule } from './athletes/athletes.module';
@@ -15,6 +17,7 @@ import { AuditModule } from './audit/audit.module';
 import { SettingsModule } from './settings/settings.module';
 import { FacultiesModule } from './faculties/faculties.module';
 import { DepartmentsModule } from './departments/departments.module';
+import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 @Module({
   imports: [
     // Load .env globally — every module can now inject ConfigService
@@ -47,6 +50,17 @@ import { DepartmentsModule } from './departments/departments.module';
     SettingsModule,
     FacultiesModule,
     DepartmentsModule,
+  ],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: ClassSerializerInterceptor,
+    },
+    Reflector,
   ],
 })
 export class AppModule { }

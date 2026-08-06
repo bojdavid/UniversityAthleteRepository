@@ -1,4 +1,5 @@
 import dataSource from '../../../data-source';
+import { seedAdmin } from './admin.seeder';
 import { seedFaculties } from './faculty.seeder';
 import { seedDepartments } from './department.seeder';
 import { seedSports } from './sport.seeder';
@@ -17,6 +18,10 @@ const runSeeders = async (): Promise<void> => {
     await queryRunner.startTransaction();
 
     try {
+        console.log('🌱 Seeding Default Admin...');
+        await seedAdmin(dataSource);
+        console.log('✅ Admin seeded');
+
         console.log('🌱 Seeding Faculties...');
         await seedFaculties(dataSource);
         console.log('✅ Faculties seeded');

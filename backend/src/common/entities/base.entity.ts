@@ -109,5 +109,11 @@ export enum RegistrationFormStatus {
     ARCHIVED = 'archived',
 }
 
+export enum AthleteSportStatus {
+    ACTIVE = 'active',
+    LEFT = 'left',
+    SUSPENDED = 'suspended',
+}
+
 // ============================================================================
 // 1. USER ENTITY

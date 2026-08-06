@@ -20,7 +20,7 @@ export class CoachSportRepository extends BaseRepository<CoachSport> {
         return this.findAll({
             where: { coachProfile: { id: coachProfileId } } as any,
             relations: relations as any,
-            order: { assignedAt: 'DESC' } as any,
+            order: { startDate: 'DESC' } as any,
         });
     }
 
@@ -31,7 +31,7 @@ export class CoachSportRepository extends BaseRepository<CoachSport> {
         return this.findAll({
             where: { sport: { id: sportId } } as any,
             relations: relations as any,
-            order: { assignedAt: 'DESC' } as any,
+            order: { startDate: 'DESC' } as any,
         });
     }
 
@@ -42,8 +42,8 @@ export class CoachSportRepository extends BaseRepository<CoachSport> {
         return this.repository
             .createQueryBuilder('coachSport')
             .where('coachSport.coachProfile.id = :coachProfileId', { coachProfileId })
-            .andWhere('coachSport.removedAt IS NULL')
-            .orderBy('coachSport.assignedAt', 'DESC')
+            .andWhere('coachSport.isActive = true')
+            .orderBy('coachSport.startDate', 'DESC')
             .getMany();
     }
 
@@ -54,8 +54,8 @@ export class CoachSportRepository extends BaseRepository<CoachSport> {
         return this.repository
             .createQueryBuilder('coachSport')
             .where('coachSport.sport.id = :sportId', { sportId })
-            .andWhere('coachSport.removedAt IS NULL')
-            .orderBy('coachSport.assignedAt', 'DESC')
+            .andWhere('coachSport.isActive = true')
+            .orderBy('coachSport.startDate', 'DESC')
             .getMany();
     }
 
@@ -67,7 +67,7 @@ export class CoachSportRepository extends BaseRepository<CoachSport> {
             where: {
                 coachProfile: { id: coachProfileId } as any,
                 isPrimary: true,
-                removedAt: null as any,
+                isActive: true,
             },
             relations: relations as any,
         });
@@ -93,8 +93,8 @@ export class CoachSportRepository extends BaseRepository<CoachSport> {
         return this.repository
             .createQueryBuilder('coachSport')
             .where('coachSport.coachProfile.id = :coachProfileId', { coachProfileId })
-            .andWhere('coachSport.removedAt IS NOT NULL')
-            .orderBy('coachSport.removedAt', 'DESC')
+            .andWhere('coachSport.isActive = false')
+            .orderBy('coachSport.endDate', 'DESC')
             .getMany();
     }
 
@@ -105,7 +105,7 @@ export class CoachSportRepository extends BaseRepository<CoachSport> {
         return this.findAll({
             where: { assignedBy: { id: adminProfileId } } as any,
             relations: relations as any,
-            order: { assignedAt: 'DESC' } as any,
+            order: { startDate: 'DESC' } as any,
         });
     }
 
@@ -116,7 +116,7 @@ export class CoachSportRepository extends BaseRepository<CoachSport> {
         return this.repository
             .createQueryBuilder('coachSport')
             .where('coachSport.coachProfile.id = :coachProfileId', { coachProfileId })
-            .andWhere('coachSport.removedAt IS NULL')
+            .andWhere('coachSport.isActive = true')
             .getCount();
     }
 
@@ -127,7 +127,7 @@ export class CoachSportRepository extends BaseRepository<CoachSport> {
         return this.repository
             .createQueryBuilder('coachSport')
             .where('coachSport.sport.id = :sportId', { sportId })
-            .andWhere('coachSport.removedAt IS NULL')
+            .andWhere('coachSport.isActive = true')
             .getCount();
     }
 
@@ -139,7 +139,7 @@ export class CoachSportRepository extends BaseRepository<CoachSport> {
             .createQueryBuilder('coachSport')
             .where('coachSport.coachProfile.id = :coachProfileId', { coachProfileId })
             .andWhere('coachSport.sport.id = :sportId', { sportId })
-            .andWhere('coachSport.removedAt IS NULL')
+            .andWhere('coachSport.isActive = true')
             .getCount();
         
         return count > 0;
@@ -153,10 +153,10 @@ export class CoachSportRepository extends BaseRepository<CoachSport> {
             where: {
                 sport: { id: sportId } as any,
                 isPrimary: true,
-                removedAt: null as any,
+                isActive: true,
             },
             relations: relations as any,
-            order: { assignedAt: 'DESC' },
+            order: { startDate: 'DESC' },
         });
     }
 }

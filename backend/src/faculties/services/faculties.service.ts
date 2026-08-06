@@ -3,6 +3,7 @@ import { FacultyRepository } from '../repositories/faculty.repository';
 import { FacultyResponseDto } from '../dto/faculty-response.dto';
 import { PaginationDto } from '../../common/utils/helpers.util';
 import { PaginatedResultDto } from '../../common/utils/helpers.util';
+import { FacultyWithDepartmentsResponseDto } from '../dto/faculty-with-departments.dto';
 
 @Injectable()
 export class FacultiesService {
@@ -30,6 +31,32 @@ export class FacultiesService {
             data,
             meta: { total, limit, offset },
         };
+    }
+
+    async findAllWithDepartments(): Promise<FacultyWithDepartmentsResponseDto[]> {
+        const repo = this.facultyRepository.getRepository();
+        const query = repo.createQueryBuilder('faculty')
+            .leftJoinAndSelect(
+                'faculty.departments',
+                'department',
+                'department.deletedAt IS NULL'
+            )
+            .where('faculty.deletedAt IS NULL')
+            .orderBy('faculty.name', 'ASC')
+            .addOrderBy('department.name', 'ASC');
+
+        const faculties = await query.getMany();
+
+        return faculties.map(f => ({
+            id: f.id,
+            name: f.name,
+            code: f.code,
+            departments: f.departments?.map(d => ({
+                id: d.id,
+                name: d.name,
+                code: d.code
+            })) || []
+        }));
     }
 
     async findById(id: string): Promise<FacultyResponseDto> {

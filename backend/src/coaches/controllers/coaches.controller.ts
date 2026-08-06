@@ -1,61 +1,67 @@
 import { Controller, Post, Get, Patch, Delete, Param, Body, UseGuards, Query } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiBearerAuth, ApiOkResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNotFoundResponse } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiBearerAuth, ApiOkResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiBadRequestResponse, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import { CoachesService } from '../services/coaches.service';
 import { CreateCoachRequestDto } from '../dto/create-coach-request.dto';
 import { UpdateCoachProfileDto } from '../dto/update-coach-profile.dto';
-import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { UserRole } from '../../common/entities/base.entity';
 import { PaginationDto } from '../../common/utils/helpers.util';
+import { Public } from '../../common/decorators/public.decorator';
+import { CreateCoachSportDto } from '../dto/create-coach-sport.dto';
 
 @ApiTags('Coaches')
 @Controller('coaches')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(RolesGuard)
 @ApiBearerAuth()
 export class CoachesController {
     constructor(private readonly coachesService: CoachesService) {}
 
     @Post()
-    @Roles(UserRole.SPORTS_ADMIN)
-    @ApiOperation({ summary: 'Register a new coach (Admin only)' })
+    @Public()
+    @ApiOperation({ summary: 'Register a new coach', description: '[Public] Self-register as a coach. No authentication required.' })
     @ApiCreatedResponse({ description: 'Coach registered successfully' })
-    @ApiForbiddenResponse({ description: 'Forbidden' })
+    @ApiBadRequestResponse({ description: 'Validation failed' })
     async register(@Body() dto: CreateCoachRequestDto) {
         return this.coachesService.registerCoach(dto);
     }
 
     @Get()
-    @Roles(UserRole.SPORTS_ADMIN)
-    @ApiOperation({ summary: 'Get all coaches (Admin only)' })
+    @Public()
+    @ApiOperation({ summary: 'Get all coaches', description: '[Public] Retrieve a paginated list of coaches. Sensitive data (phone, email, DOB) is not included.' })
     @ApiOkResponse({ description: 'Returns a list of coaches' })
     async findAll(@Query() query: PaginationDto) {
-        return this.coachesService.findAll(query);
+        return this.coachesService.findAllPublic(query);
     }
 
     @Get(':id')
-    @Roles(UserRole.SPORTS_ADMIN, UserRole.COACH)
-    @ApiOperation({ summary: 'Get a coach by ID (Admin, Coach)' })
+    @Public()
+    @ApiOperation({ summary: 'Get a coach by ID', description: '[Public] Fetch a specific coach profile. Sensitive data is not included.' })
     @ApiOkResponse({ description: 'Returns a coach profile' })
     @ApiNotFoundResponse({ description: 'Coach not found' })
     async findOne(@Param('id') id: string) {
-        return this.coachesService.findById(id);
+        return this.coachesService.findByIdPublic(id);
     }
 
     @Patch(':id')
     @Roles(UserRole.SPORTS_ADMIN, UserRole.COACH)
-    @ApiOperation({ summary: 'Update a coach profile (Admin, Self)' })
+    @ApiOperation({ summary: 'Update a coach profile', description: '[Admin, Self] Update coach details.' })
     @ApiOkResponse({ description: 'Coach updated successfully' })
+    @ApiBadRequestResponse({ description: 'Validation failed' })
+    @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+    @ApiForbiddenResponse({ description: 'Forbidden - Requires correct role or ownership' })
     @ApiNotFoundResponse({ description: 'Coach not found' })
-    async update(@Param('id') id: string, @Body() dto: UpdateCoachProfileDto) {
-        return this.coachesService.updateCoachProfile(id, dto);
+    async update(@Param('id') id: string, @Body() dto: UpdateCoachProfileDto, @CurrentUser() user: any) {
+        return this.coachesService.updateCoachProfile(id, dto, user);
     }
 
     @Delete(':id')
     @Roles(UserRole.SPORTS_ADMIN)
-    @ApiOperation({ summary: 'Delete a coach (Admin only)' })
+    @ApiOperation({ summary: 'Delete a coach', description: '[Admin Only] Soft delete a coach profile.' })
     @ApiOkResponse({ description: 'Coach deleted successfully' })
+    @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+    @ApiForbiddenResponse({ description: 'Forbidden - Requires SPORTS_ADMIN role' })
     @ApiNotFoundResponse({ description: 'Coach not found' })
     async remove(@Param('id') id: string) {
         return this.coachesService.softDeleteCoach(id);
@@ -63,9 +69,12 @@ export class CoachesController {
 
     @Post(':coachId/captain/:athleteId/sport/:sportId')
     @Roles(UserRole.COACH)
-    @ApiOperation({ summary: 'Assign a captain to a sport (Coach only)' })
+    @ApiOperation({ summary: 'Assign a captain to a sport', description: '[Coach Only] Assign an athlete as the captain for a specific sport.' })
     @ApiCreatedResponse({ description: 'Captain assigned successfully' })
-    @ApiForbiddenResponse({ description: 'Forbidden' })
+    @ApiBadRequestResponse({ description: 'Validation failed' })
+    @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+    @ApiForbiddenResponse({ description: 'Forbidden - Coach must be assigned to this sport' })
+    @ApiNotFoundResponse({ description: 'Coach or Athlete not found' })
     async assignCaptain(
         @Param('coachId') coachId: string, // Could also use CurrentUser instead of URL param if desired
         @Param('athleteId') athleteId: string,
@@ -78,9 +87,11 @@ export class CoachesController {
 
     @Delete(':coachId/captain/:athleteId/sport/:sportId')
     @Roles(UserRole.COACH)
-    @ApiOperation({ summary: 'Revoke a captain from a sport (Coach only)' })
+    @ApiOperation({ summary: 'Revoke a captain from a sport', description: '[Coach Only] Revoke captaincy status from an athlete for a specific sport.' })
     @ApiOkResponse({ description: 'Captain revoked successfully' })
-    @ApiForbiddenResponse({ description: 'Forbidden' })
+    @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+    @ApiForbiddenResponse({ description: 'Forbidden - Coach must be assigned to this sport' })
+    @ApiNotFoundResponse({ description: 'Captaincy record not found' })
     async revokeCaptain(
         @Param('coachId') coachId: string,
         @Param('athleteId') athleteId: string,
@@ -88,5 +99,34 @@ export class CoachesController {
         @CurrentUser() user: any
     ) {
         return this.coachesService.revokeCaptain(user.id, athleteId, sportId);
+    }
+
+    @Post('sport')
+    @Roles(UserRole.SPORTS_ADMIN)
+    @ApiOperation({ summary: 'Assign coach to a sport', description: '[Admin Only] Assign a coach to manage a sport. Automatically deactivates the previous active coach for this sport.' })
+    @ApiCreatedResponse({ description: 'Coach assigned to sport successfully' })
+    @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+    @ApiForbiddenResponse({ description: 'Forbidden - Requires SPORTS_ADMIN role' })
+    async assignCoachToSport(@Body() dto: CreateCoachSportDto) {
+        return this.coachesService.assignCoachToSport(dto);
+    }
+
+    @Delete(':coachId/sport/:sportId')
+    @Roles(UserRole.SPORTS_ADMIN)
+    @ApiOperation({ summary: 'Remove coach from a sport', description: '[Admin Only] Make a coach inactive for a given sport.' })
+    @ApiOkResponse({ description: 'Coach removed successfully' })
+    @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+    @ApiForbiddenResponse({ description: 'Forbidden - Requires SPORTS_ADMIN role' })
+    @ApiNotFoundResponse({ description: 'Assignment not found' })
+    async removeCoachFromSport(@Param('coachId') coachId: string, @Param('sportId') sportId: string) {
+        return this.coachesService.removeCoachFromSport(coachId, sportId);
+    }
+
+    @Get('sport/:sportId/history')
+    @Public()
+    @ApiOperation({ summary: 'Get coach history for a sport', description: '[Public] Retrieve current and former coaches for a given sport.' })
+    @ApiOkResponse({ description: 'Returns a list of coach histories' })
+    async getSportCoachesHistory(@Param('sportId') sportId: string) {
+        return this.coachesService.getSportCoachesHistory(sportId);
     }
 }

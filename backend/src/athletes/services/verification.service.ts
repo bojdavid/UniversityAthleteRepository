@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 import { AthleteProfileRepository } from '../repositories/athlete-profile.repository';
 import { AdminProfileRepository } from '../../sports-administrators/repositories/admin-profile.repository';
+import { CoachProfileRepository } from '../../coaches/repositories/coach-profile.repository';
 import { UserRepository } from '../../users/repositories/user.repository';
 import { DocumentRepository } from '../../documents/repositories/document.repository';
 import { VerificationStatus, AccountStatus, ReviewStatus } from '../../common/entities/base.entity';
@@ -11,6 +12,7 @@ export class VerificationService {
     constructor(
         private readonly athleteProfileRepository: AthleteProfileRepository,
         private readonly adminProfileRepository: AdminProfileRepository,
+        private readonly coachProfileRepository: CoachProfileRepository,
         private readonly userRepository: UserRepository,
         private readonly documentRepository: DocumentRepository,
         private readonly dataSource: DataSource,
@@ -52,6 +54,49 @@ export class VerificationService {
 
     async requestCorrections(athleteProfileId: string, reviewerUserId: string, notes: string) {
         return this.verifyAthlete(athleteProfileId, VerificationStatus.PENDING, notes, reviewerUserId);
+    }
+
+    // Coach/Captain: Approve or reject an athlete registration
+    async approveAthleteByCoach(athleteProfileId: string, reviewerUserId: string, notes?: string) {
+        return this.dataSource.transaction(async (manager: EntityManager) => {
+            const athleteRepo = this.athleteProfileRepository.getRepository(manager);
+            const coachRepo = this.coachProfileRepository.getRepository(manager);
+            const userRepo = this.userRepository.getRepository(manager);
+
+            const profile = await athleteRepo.findOne({ where: { id: athleteProfileId }, relations: { user: true } });
+            if (!profile) throw new NotFoundException('Athlete profile not found');
+
+            const coach = await coachRepo.findOne({ where: { user: { id: reviewerUserId } } });
+            if (!coach) throw new NotFoundException('Coach profile not found for the given user');
+
+            profile.verificationStatus = VerificationStatus.APPROVED;
+            profile.verificationNotes = notes || 'Approved by coach';
+            profile.verifiedAt = new Date();
+
+            profile.user.accountStatus = AccountStatus.ACTIVE;
+            await userRepo.save(profile.user);
+
+            return athleteRepo.save(profile);
+        });
+    }
+
+    async rejectAthleteByCoach(athleteProfileId: string, reviewerUserId: string, notes: string) {
+        return this.dataSource.transaction(async (manager: EntityManager) => {
+            const athleteRepo = this.athleteProfileRepository.getRepository(manager);
+            const coachRepo = this.coachProfileRepository.getRepository(manager);
+
+            const profile = await athleteRepo.findOne({ where: { id: athleteProfileId }, relations: { user: true } });
+            if (!profile) throw new NotFoundException('Athlete profile not found');
+
+            const coach = await coachRepo.findOne({ where: { user: { id: reviewerUserId } } });
+            if (!coach) throw new NotFoundException('Coach profile not found for the given user');
+
+            profile.verificationStatus = VerificationStatus.REJECTED;
+            profile.verificationNotes = notes;
+            profile.verifiedAt = new Date();
+
+            return athleteRepo.save(profile);
+        });
     }
 
     async verifyUploadedDocument(documentId: string, status: ReviewStatus, notes: string | null, reviewerUserId: string) {

@@ -7,13 +7,18 @@ import { UserSession } from './entities/user-session.entity';
 import { EmailVerification } from './entities/email-verification.entity';
 import { PasswordReset } from './entities/password-reset.entity';
 import { AuthService } from './services/auth.service';
+import { AuthController } from './controllers/auth.controller';
 import { JwtStrategy } from './jwt.strategy';
 import { UsersModule } from '../users/users.module';
+import { CoachesModule } from '../coaches/coaches.module';
+import { AthletesModule } from '../athletes/athletes.module';
 
 @Module({
     imports: [
         TypeOrmModule.forFeature([UserSession, EmailVerification, PasswordReset]),
         UsersModule,
+        CoachesModule,
+        AthletesModule,
         PassportModule.register({ defaultStrategy: 'jwt' }),
         JwtModule.registerAsync({
             imports: [ConfigModule],
@@ -24,7 +29,7 @@ import { UsersModule } from '../users/users.module';
             }),
         }),
     ],
-    controllers: [],
+    controllers: [AuthController],
     providers: [AuthService, JwtStrategy],
     exports: [AuthService, JwtStrategy, PassportModule, JwtModule],
 })

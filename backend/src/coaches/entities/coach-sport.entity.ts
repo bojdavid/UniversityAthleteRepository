@@ -15,6 +15,7 @@ import { AdminProfile } from '../../sports-administrators/entities/admin-profile
 @Unique(['coachProfile', 'sport'])
 @Index(['coachProfile'])
 @Index(['sport'])
+@Index('idx_one_active_coach_per_sport', ['sport'], { unique: true, where: 'is_active = true' })
 export class CoachSport extends BaseEntity {
     @ManyToOne(() => CoachProfile, (profile) => profile.coachSports, { onDelete: 'CASCADE' })
     @JoinColumn({ name: 'coach_profile_id' })
@@ -24,11 +25,14 @@ export class CoachSport extends BaseEntity {
     @JoinColumn({ name: 'sport_id' })
     sport: Sport;
 
-    @Column({ type: 'timestamptz', name: 'assigned_at' })
-    assignedAt: Date;
+    @Column({ type: 'timestamptz', name: 'start_date' })
+    startDate: Date;
 
-    @Column({ type: 'timestamptz', nullable: true, name: 'removed_at' })
-    removedAt: Date | null;
+    @Column({ type: 'timestamptz', nullable: true, name: 'end_date' })
+    endDate: Date | null;
+
+    @Column({ type: 'boolean', default: true, name: 'is_active' })
+    isActive: boolean;
 
     @Column({ type: 'boolean', default: false, name: 'is_primary' })
     isPrimary: boolean;

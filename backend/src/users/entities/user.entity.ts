@@ -1,4 +1,5 @@
 import { Entity, Column, OneToMany, OneToOne, Index } from 'typeorm';
+import { Exclude } from 'class-transformer';
 import { BaseEntity, UserRole, AccountStatus } from '../../common/entities/base.entity';
 import { AthleteProfile } from '../../athletes/entities/athlete-profile.entity';
 import { CoachProfile } from '../../coaches/entities/coach-profile.entity';
@@ -22,6 +23,7 @@ export class User extends BaseEntity {
     @Column({ type: 'varchar', length: 255, unique: true })
     email: string;
 
+    @Exclude()
     @Column({ type: 'varchar', length: 255, name: 'password_hash' })
     passwordHash: string;
 

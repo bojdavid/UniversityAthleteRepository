@@ -1,4 +1,4 @@
-import { IsUUID, IsBoolean, IsDateString, IsOptional, IsNotEmpty } from 'class-validator';
+import { IsUUID, IsBoolean, IsOptional, IsNotEmpty } from 'class-validator';
 
 export class CreateCoachSportDto {
     @IsUUID()
@@ -8,14 +8,6 @@ export class CreateCoachSportDto {
     @IsUUID()
     @IsNotEmpty()
     sportId: string;
-
-    @IsDateString()
-    @IsNotEmpty()
-    assignedAt: string;
-
-    @IsDateString()
-    @IsOptional()
-    removedAt?: string;
 
     @IsBoolean()
     @IsOptional()

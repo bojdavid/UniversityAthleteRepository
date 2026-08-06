@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 import { RegistrationFormRepository } from '../repositories/registration-form.repository';
 import { FormResponseRepository } from '../repositories/form-response.repository';
@@ -86,8 +86,12 @@ export class RegistrationFormsService {
             const repo = this.registrationFormRepository.getRepository(manager);
             const userRepo = this.userRepository.getRepository(manager);
             
-            const form = await repo.findOne({ where: { id } });
+            const form = await repo.findOne({ where: { id }, relations: { coachProfile: { user: true } } });
             if (!form) throw new NotFoundException('Registration form not found');
+            
+            if (form.coachProfile.user.id !== userId) {
+                throw new ForbiddenException('You can only update your own forms');
+            }
             
             const user = await userRepo.findOne({ where: { id: userId } });
             
@@ -108,8 +112,12 @@ export class RegistrationFormsService {
             const repo = this.registrationFormRepository.getRepository(manager);
             const userRepo = this.userRepository.getRepository(manager);
             
-            const form = await repo.findOne({ where: { id } });
+            const form = await repo.findOne({ where: { id }, relations: { coachProfile: { user: true } } });
             if (!form) throw new NotFoundException('Registration form not found');
+            
+            if (form.coachProfile.user.id !== userId) {
+                throw new ForbiddenException('You can only update your own forms');
+            }
             
             const user = await userRepo.findOne({ where: { id: userId } });
             
@@ -126,11 +134,16 @@ export class RegistrationFormsService {
         });
     }
 
-    async softDeleteForm(id: string) {
+    async softDeleteForm(id: string, userId: string) {
         return this.dataSource.transaction(async (manager: EntityManager) => {
             const repo = this.registrationFormRepository.getRepository(manager);
-            const form = await repo.findOne({ where: { id } });
+            const form = await repo.findOne({ where: { id }, relations: { coachProfile: { user: true } } });
             if (!form) throw new NotFoundException('Registration form not found');
+            
+            if (form.coachProfile.user.id !== userId) {
+                throw new ForbiddenException('You can only delete your own forms');
+            }
+            
             await repo.softDelete(id);
             return { message: 'Registration form deleted' };
         });

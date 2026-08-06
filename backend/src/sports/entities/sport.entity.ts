@@ -17,9 +17,13 @@ import { Competition } from '../../competitions/entities/competition.entity';
 
 @Entity('sports')
 @Index(['name'], { unique: true })
+@Index(['slug'], { unique: true })
 export class Sport extends BaseEntity {
     @Column({ type: 'varchar', length: 255, unique: true })
     name: string;
+
+    @Column({ type: 'varchar', length: 255, unique: true })
+    slug: string;
 
     @Column({ type: 'text', nullable: true })
     description: string | null;

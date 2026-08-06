@@ -40,7 +40,7 @@ export class AthleteSportRepository extends BaseRepository<AthleteSport> {
         return this.repository
             .createQueryBuilder('athleteSport')
             .where('athleteSport.athleteProfile.id = :athleteProfileId', { athleteProfileId })
-            .andWhere('athleteSport.leftAt IS NULL')
+            .andWhere("athleteSport.status = 'active'")
             .getMany();
     }
 
@@ -52,7 +52,7 @@ export class AthleteSportRepository extends BaseRepository<AthleteSport> {
             where: { 
                 athleteProfile: { id: athleteProfileId } as any,
                 isPrimary: true,
-                leftAt: null as any,
+                status: 'active' as any,
             },
             relations: relations as any,
         });
@@ -78,7 +78,7 @@ export class AthleteSportRepository extends BaseRepository<AthleteSport> {
         return this.repository
             .createQueryBuilder('athleteSport')
             .where('athleteSport.sport.id = :sportId', { sportId })
-            .andWhere('athleteSport.leftAt IS NOT NULL')
+            .andWhere("athleteSport.status = 'left'")
             .orderBy('athleteSport.leftAt', 'DESC')
             .getMany();
     }
@@ -90,7 +90,7 @@ export class AthleteSportRepository extends BaseRepository<AthleteSport> {
         return this.repository
             .createQueryBuilder('athleteSport')
             .where('athleteSport.sport.id = :sportId', { sportId })
-            .andWhere('athleteSport.leftAt IS NULL')
+            .andWhere("athleteSport.status = 'active'")
             .getCount();
     }
 
@@ -102,7 +102,7 @@ export class AthleteSportRepository extends BaseRepository<AthleteSport> {
             .createQueryBuilder('athleteSport')
             .where('athleteSport.athleteProfile.id = :athleteProfileId', { athleteProfileId })
             .andWhere('athleteSport.sport.id = :sportId', { sportId })
-            .andWhere('athleteSport.leftAt IS NULL')
+            .andWhere("athleteSport.status = 'active'")
             .getCount();
         
         return count > 0;

@@ -1,4 +1,4 @@
-import { Injectable, ConflictException, NotFoundException } from '@nestjs/common';
+import { Injectable, ConflictException, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 import { AthleteProfileRepository } from '../repositories/athlete-profile.repository';
 import { UserRepository } from '../../users/repositories/user.repository';
@@ -6,6 +6,8 @@ import { DocumentRepository } from '../../documents/repositories/document.reposi
 import { CreateAthleteRequestDto } from '../dto/create-athlete-request.dto';
 import { UpdateAthleteProfileDto } from '../dto/update-athlete-profile.dto';
 import { AdminProfileRepository } from '../../sports-administrators/repositories/admin-profile.repository';
+import { AthleteSportRepository } from '../repositories/athlete-sport.repository';
+import { SportRepository } from '../../sports/repositories/sport.repository';
 import { CreateDocumentDto } from '../../documents/dto/create-document.dto';
 import { UserRole, AccountStatus, VerificationStatus } from '../../common/entities/base.entity';
 import * as bcrypt from 'bcrypt';
@@ -20,16 +22,30 @@ export class AthletesService {
         private readonly userRepository: UserRepository,
         private readonly documentRepository: DocumentRepository,
         private readonly adminProfileRepository: AdminProfileRepository,
+        private readonly athleteSportRepository: AthleteSportRepository,
+        private readonly sportRepository: SportRepository,
         private readonly dataSource: DataSource,
     ) {}
 
-    async findAll(paginationDto: PaginationDto): Promise<PaginatedResultDto<AthleteProfile>> {
+    private mapAthleteProfile(profile: any): any {
+        if (!profile) return profile;
+        const mapped = { ...profile };
+        if (mapped.athleteSports) {
+            mapped.sports = mapped.athleteSports.map((as: any) => as.sport).filter(Boolean);
+            delete mapped.athleteSports;
+        }
+        return mapped;
+    }
+
+    async findAll(paginationDto: PaginationDto): Promise<PaginatedResultDto<AthleteProfile | any>> {
         const { limit = 10, offset = 0, search } = paginationDto;
         const repo = this.athleteProfileRepository.getRepository();
         const query = repo.createQueryBuilder('athlete')
             .leftJoinAndSelect('athlete.user', 'user')
             .leftJoinAndSelect('athlete.faculty', 'faculty')
             .leftJoinAndSelect('athlete.department', 'department')
+            .leftJoinAndSelect('athlete.athleteSports', 'athleteSports', "athleteSports.status = 'active'")
+            .leftJoinAndSelect('athleteSports.sport', 'sport')
             .where('athlete.deletedAt IS NULL');
 
         if (search) {
@@ -46,20 +62,25 @@ export class AthletesService {
             .getManyAndCount();
 
         return {
-            data,
+            data: data.map(d => this.mapAthleteProfile(d)),
             meta: { total, limit, offset },
         };
     }
 
-    async findById(id: string): Promise<AthleteProfile> {
+    async findById(id: string, requestUser?: any): Promise<AthleteProfile> {
         const repo = this.athleteProfileRepository.getRepository();
         const profile = await repo.findOne({ 
             where: { id },
-            relations: { user: true, faculty: true, department: true }
+            relations: { user: true, faculty: true, department: true, athleteSports: { sport: true } }
         });
         
         if (!profile) throw new NotFoundException('Athlete not found');
-        return profile;
+        
+        if (requestUser && requestUser.role === UserRole.ATHLETE && profile.user.id !== requestUser.sub) {
+            throw new ForbiddenException('You can only view your own profile');
+        }
+        
+        return this.mapAthleteProfile(profile);
     }
 
     async registerAthlete(dto: CreateAthleteRequestDto) {
@@ -96,6 +117,20 @@ export class AthletesService {
             });
 
             await athleteRepo.save(athleteProfile);
+
+            if (dto.profile.sportIds && dto.profile.sportIds.length > 0) {
+                const athleteSportRepo = this.athleteSportRepository.getRepository(manager);
+                for (const sportId of dto.profile.sportIds) {
+                    const assignment = athleteSportRepo.create({
+                        athleteProfile: athleteProfile,
+                        sport: { id: sportId } as any,
+                        isPrimary: false,
+                        status: 'active' as any,
+                        joinedAt: new Date(),
+                    });
+                    await athleteSportRepo.save(assignment);
+                }
+            }
 
             (savedUser as any).passwordHash = undefined;
             return savedUser;
@@ -146,18 +181,75 @@ export class AthletesService {
 
             await athleteRepo.save(athleteProfile);
 
+            if (dto.profile.sportIds && dto.profile.sportIds.length > 0) {
+                const athleteSportRepo = this.athleteSportRepository.getRepository(manager);
+                for (const sportId of dto.profile.sportIds) {
+                    const assignment = athleteSportRepo.create({
+                        athleteProfile: athleteProfile,
+                        sport: { id: sportId } as any,
+                        isPrimary: false,
+                        status: 'active' as any,
+                        joinedAt: new Date(),
+                    });
+                    await athleteSportRepo.save(assignment);
+                }
+            }
+
             (savedUser as any).passwordHash = undefined;
             return savedUser;
         });
     }
 
-    async updateAthleteProfile(id: string, updateDto: UpdateAthleteProfileDto) {
+    async updateAthleteProfile(id: string, updateDto: UpdateAthleteProfileDto, requestUser?: any) {
         return this.dataSource.transaction(async (manager: EntityManager) => {
             const athleteRepo = this.athleteProfileRepository.getRepository(manager);
             const profile = await athleteRepo.findOne({ where: { id }, relations: { user: true } });
             
             if (!profile) {
                 throw new NotFoundException('Athlete profile not found');
+            }
+
+            if (requestUser && requestUser.role === UserRole.ATHLETE && profile.user.id !== requestUser.sub) {
+                throw new ForbiddenException('You can only update your own profile');
+            }
+
+            if (updateDto.sportIds) {
+                const athleteSportRepo = this.athleteSportRepository.getRepository(manager);
+                const currentSports = await athleteSportRepo.find({
+                    where: { athleteProfile: { id: profile.id } },
+                    relations: { sport: true }
+                });
+
+                // Deactivate sports not in the new list
+                for (const assignment of currentSports) {
+                    if (assignment.status === 'active' && !updateDto.sportIds.includes(assignment.sport.id)) {
+                        assignment.status = 'left' as any;
+                        assignment.leftAt = new Date();
+                        await athleteSportRepo.save(assignment);
+                    }
+                }
+
+                // Activate sports in the new list
+                for (const sportId of updateDto.sportIds) {
+                    const existing = currentSports.find(cs => cs.sport.id === sportId);
+                    if (existing) {
+                        if (existing.status !== 'active') {
+                            existing.status = 'active' as any;
+                            existing.leftAt = null;
+                            existing.joinedAt = new Date();
+                            await athleteSportRepo.save(existing);
+                        }
+                    } else {
+                        const assignment = athleteSportRepo.create({
+                            athleteProfile: profile,
+                            sport: { id: sportId } as any,
+                            isPrimary: false,
+                            status: 'active' as any,
+                            joinedAt: new Date(),
+                        });
+                        await athleteSportRepo.save(assignment);
+                    }
+                }
             }
 
             Object.assign(profile, updateDto);
@@ -239,6 +331,80 @@ export class AthletesService {
             }
             
             return { message: 'Athlete deleted successfully' };
+        });
+    }
+
+    async getSportAthletes(sportId: string) {
+        const repo = this.athleteSportRepository.getRepository();
+        const athletes = await repo.createQueryBuilder('as')
+            .leftJoinAndSelect('as.athleteProfile', 'athlete')
+            .leftJoinAndSelect('athlete.user', 'user')
+            .where('as.sport_id = :sportId', { sportId })
+            .andWhere("as.status = 'active'")
+            .getMany();
+
+        return athletes.map(as => ({
+            id: as.athleteProfile.id,
+            firstName: as.athleteProfile.firstName,
+            lastName: as.athleteProfile.lastName,
+            matricNumber: as.athleteProfile.matricNumber,
+            profilePhoto: as.athleteProfile.profilePhoto,
+            joinedAt: as.joinedAt,
+            isPrimary: as.isPrimary,
+        }));
+    }
+
+    async joinSport(athleteProfileId: string, sportId: string, isPrimary: boolean = false) {
+        return this.dataSource.transaction(async (manager: EntityManager) => {
+            const athleteSportRepo = this.athleteSportRepository.getRepository(manager);
+            const sportRepo = this.sportRepository.getRepository(manager);
+
+            const sport = await sportRepo.findOne({ where: { id: sportId } });
+            if (!sport) throw new NotFoundException('Sport not found');
+
+            const existing = await athleteSportRepo.findOne({
+                where: { athleteProfile: { id: athleteProfileId } as any, sport: { id: sportId } as any }
+            });
+
+            if (existing && existing.status === 'active') {
+                throw new ConflictException('Athlete is already active in this sport');
+            }
+
+            if (existing) {
+                existing.status = 'active' as any;
+                existing.leftAt = null;
+                existing.joinedAt = new Date(); // Reset joined at since they are rejoining
+                return athleteSportRepo.save(existing);
+            }
+
+            const assignment = athleteSportRepo.create({
+                athleteProfile: { id: athleteProfileId } as any,
+                sport: { id: sportId } as any,
+                isPrimary,
+                status: 'active' as any,
+                joinedAt: new Date(),
+            });
+
+            return athleteSportRepo.save(assignment);
+        });
+    }
+
+    async leaveSport(athleteProfileId: string, sportId: string) {
+        return this.dataSource.transaction(async (manager: EntityManager) => {
+            const athleteSportRepo = this.athleteSportRepository.getRepository(manager);
+
+            const assignment = await athleteSportRepo.findOne({
+                where: { athleteProfile: { id: athleteProfileId } as any, sport: { id: sportId } as any, status: 'active' as any }
+            });
+
+            if (!assignment) {
+                throw new NotFoundException('Athlete is not actively in this sport');
+            }
+
+            assignment.status = 'left' as any;
+            assignment.leftAt = new Date();
+            
+            return athleteSportRepo.save(assignment);
         });
     }
 }

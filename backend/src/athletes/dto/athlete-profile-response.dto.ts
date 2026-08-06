@@ -24,4 +24,5 @@ export class AthleteProfileResponseDto {
     verifiedById: string | null;
     verifiedAt: string | null;
     verificationNotes: string | null;
+    athleteSports?: any[];
 }

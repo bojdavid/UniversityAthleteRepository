@@ -4,6 +4,7 @@ import * as bcrypt from 'bcrypt';
 import { UserRepository } from '../../users/repositories/user.repository';
 import { LoginDto } from '../dto/login.dto';
 import { UserRole } from '../../common/entities/base.entity';
+import { CaptainHistory } from '../../athletes/entities/captain-history.entity';
 
 @Injectable()
 export class AuthService {
@@ -24,7 +25,18 @@ export class AuthService {
             throw new UnauthorizedException('Invalid credentials');
         }
 
-        const payload = { sub: user.id, email: user.email, role: user.role };
+        let isCaptain = false;
+        if (user.role === UserRole.ATHLETE) {
+            const count = await repo.manager.count(CaptainHistory, {
+                where: {
+                    athleteProfile: { user: { id: user.id } },
+                    isCurrent: true,
+                },
+            });
+            isCaptain = count > 0;
+        }
+
+        const payload = { sub: user.id, email: user.email, role: user.role, isCaptain };
 
         return {
             accessToken: this.jwtService.sign(payload),
@@ -32,6 +44,7 @@ export class AuthService {
                 id: user.id,
                 email: user.email,
                 role: user.role,
+                isCaptain,
             }
         };
     }
@@ -51,7 +64,19 @@ export class AuthService {
         const user = await this.userRepository.findById(userId);
         if (!user) throw new NotFoundException('User not found');
 
-        const payload = { sub: user.id, email: user.email, role: user.role };
+        const repo = this.userRepository.getRepository();
+        let isCaptain = false;
+        if (user.role === UserRole.ATHLETE) {
+            const count = await repo.manager.count(CaptainHistory, {
+                where: {
+                    athleteProfile: { user: { id: user.id } },
+                    isCurrent: true,
+                },
+            });
+            isCaptain = count > 0;
+        }
+
+        const payload = { sub: user.id, email: user.email, role: user.role, isCaptain };
 
         return {
             accessToken: this.jwtService.sign(payload),
