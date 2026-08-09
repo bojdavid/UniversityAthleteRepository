@@ -20,7 +20,9 @@ import { AuditLog } from '../../audit/entities/audit-log.entity';
 @Index(['accountStatus'])
 @Index(['createdAt'])
 export class User extends BaseEntity {
-    @Column({ type: 'varchar', length: 255, unique: true })
+    // Uniqueness is enforced by the partial index on line 18 (where deleted_at IS NULL)
+    // so that soft-deleted users can re-register with the same email address.
+    @Column({ type: 'varchar', length: 255 })
     email: string;
 
     @Exclude()

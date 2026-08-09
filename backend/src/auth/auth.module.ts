@@ -24,8 +24,8 @@ import { AthletesModule } from '../athletes/athletes.module';
             imports: [ConfigModule],
             inject: [ConfigService],
             useFactory: (configService: ConfigService) => ({
-                secret: configService.get<string>('JWT_SECRET') || 'fallback_secret_do_not_use_in_prod',
-                signOptions: { expiresIn: '1d' },
+                secret: configService.getOrThrow<string>('JWT_SECRET'),
+                signOptions: { expiresIn: (configService.get<string>('JWT_EXPIRY') || '7d') as any },
             }),
         }),
     ],

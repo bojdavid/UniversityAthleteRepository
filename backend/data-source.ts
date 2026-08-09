@@ -15,6 +15,6 @@ export default new DataSource({
     entities: ['src/**/*.entity.ts'],
     migrations: ['src/database/migrations/*.ts'],
 
-    synchronize: true,
+    synchronize: false, // Never use synchronize in prod — always run explicit migrations!
     logging: true,
 });

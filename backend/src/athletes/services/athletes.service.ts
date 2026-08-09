@@ -9,7 +9,7 @@ import { AdminProfileRepository } from '../../sports-administrators/repositories
 import { AthleteSportRepository } from '../repositories/athlete-sport.repository';
 import { SportRepository } from '../../sports/repositories/sport.repository';
 import { CreateDocumentDto } from '../../documents/dto/create-document.dto';
-import { UserRole, AccountStatus, VerificationStatus } from '../../common/entities/base.entity';
+import { UserRole, AccountStatus, VerificationStatus, AthleteSportStatus } from '../../common/entities/base.entity';
 import * as bcrypt from 'bcrypt';
 import { AthleteAlreadyExistsException } from '../../common/exceptions/domain.exceptions';
 import { PaginationDto, PaginatedResultDto } from '../../common/utils/helpers.util';
@@ -76,7 +76,7 @@ export class AthletesService {
         
         if (!profile) throw new NotFoundException('Athlete not found');
         
-        if (requestUser && requestUser.role === UserRole.ATHLETE && profile.user.id !== requestUser.sub) {
+        if (requestUser && requestUser.role === UserRole.ATHLETE && profile.user.id !== requestUser.id) {
             throw new ForbiddenException('You can only view your own profile');
         }
         
@@ -125,7 +125,7 @@ export class AthletesService {
                         athleteProfile: athleteProfile,
                         sport: { id: sportId } as any,
                         isPrimary: false,
-                        status: 'active' as any,
+                        status: AthleteSportStatus.ACTIVE,
                         joinedAt: new Date(),
                     });
                     await athleteSportRepo.save(assignment);
@@ -188,7 +188,7 @@ export class AthletesService {
                         athleteProfile: athleteProfile,
                         sport: { id: sportId } as any,
                         isPrimary: false,
-                        status: 'active' as any,
+                        status: AthleteSportStatus.ACTIVE,
                         joinedAt: new Date(),
                     });
                     await athleteSportRepo.save(assignment);
@@ -209,7 +209,7 @@ export class AthletesService {
                 throw new NotFoundException('Athlete profile not found');
             }
 
-            if (requestUser && requestUser.role === UserRole.ATHLETE && profile.user.id !== requestUser.sub) {
+            if (requestUser && requestUser.role === UserRole.ATHLETE && profile.user.id !== requestUser.id) {
                 throw new ForbiddenException('You can only update your own profile');
             }
 
@@ -222,8 +222,8 @@ export class AthletesService {
 
                 // Deactivate sports not in the new list
                 for (const assignment of currentSports) {
-                    if (assignment.status === 'active' && !updateDto.sportIds.includes(assignment.sport.id)) {
-                        assignment.status = 'left' as any;
+                    if (assignment.status === AthleteSportStatus.ACTIVE && !updateDto.sportIds.includes(assignment.sport.id)) {
+                        assignment.status = AthleteSportStatus.LEFT;
                         assignment.leftAt = new Date();
                         await athleteSportRepo.save(assignment);
                     }
@@ -233,8 +233,8 @@ export class AthletesService {
                 for (const sportId of updateDto.sportIds) {
                     const existing = currentSports.find(cs => cs.sport.id === sportId);
                     if (existing) {
-                        if (existing.status !== 'active') {
-                            existing.status = 'active' as any;
+                        if (existing.status !== AthleteSportStatus.ACTIVE) {
+                            existing.status = AthleteSportStatus.ACTIVE;
                             existing.leftAt = null;
                             existing.joinedAt = new Date();
                             await athleteSportRepo.save(existing);
@@ -244,7 +244,7 @@ export class AthletesService {
                             athleteProfile: profile,
                             sport: { id: sportId } as any,
                             isPrimary: false,
-                            status: 'active' as any,
+                            status: AthleteSportStatus.ACTIVE,
                             joinedAt: new Date(),
                         });
                         await athleteSportRepo.save(assignment);
@@ -252,7 +252,12 @@ export class AthletesService {
                 }
             }
 
-            Object.assign(profile, updateDto);
+            // Strip relational ID fields from DTO before assigning to the TypeORM entity.
+            // These fields (sportIds, facultyId, departmentId, verifiedById) are raw UUIDs
+            // and cannot be directly assigned to TypeORM relation columns — doing so would
+            // corrupt the entity and may cause unexpected TypeORM behaviour.
+            const { sportIds, facultyId, departmentId, verifiedById, ...safeFields } = updateDto as any;
+            Object.assign(profile, safeFields);
             return athleteRepo.save(profile);
         });
     }
@@ -267,7 +272,8 @@ export class AthletesService {
             const docRepo = this.documentRepository.getRepository(manager);
             const athleteRepo = this.athleteProfileRepository.getRepository(manager);
 
-            const profile = await athleteRepo.findOne({ where: { id: athleteProfileId } });
+            // Load the user relation so uploadedBy is never undefined.
+            const profile = await athleteRepo.findOne({ where: { id: athleteProfileId }, relations: { user: true } });
             if (!profile) {
                 throw new NotFoundException('Athlete profile not found');
             }
@@ -366,12 +372,12 @@ export class AthletesService {
                 where: { athleteProfile: { id: athleteProfileId } as any, sport: { id: sportId } as any }
             });
 
-            if (existing && existing.status === 'active') {
+            if (existing && existing.status === AthleteSportStatus.ACTIVE) {
                 throw new ConflictException('Athlete is already active in this sport');
             }
 
             if (existing) {
-                existing.status = 'active' as any;
+                existing.status = AthleteSportStatus.ACTIVE;
                 existing.leftAt = null;
                 existing.joinedAt = new Date(); // Reset joined at since they are rejoining
                 return athleteSportRepo.save(existing);
@@ -381,7 +387,7 @@ export class AthletesService {
                 athleteProfile: { id: athleteProfileId } as any,
                 sport: { id: sportId } as any,
                 isPrimary,
-                status: 'active' as any,
+                status: AthleteSportStatus.ACTIVE,
                 joinedAt: new Date(),
             });
 
@@ -394,14 +400,14 @@ export class AthletesService {
             const athleteSportRepo = this.athleteSportRepository.getRepository(manager);
 
             const assignment = await athleteSportRepo.findOne({
-                where: { athleteProfile: { id: athleteProfileId } as any, sport: { id: sportId } as any, status: 'active' as any }
+                where: { athleteProfile: { id: athleteProfileId } as any, sport: { id: sportId } as any, status: AthleteSportStatus.ACTIVE }
             });
 
             if (!assignment) {
                 throw new NotFoundException('Athlete is not actively in this sport');
             }
 
-            assignment.status = 'left' as any;
+            assignment.status = AthleteSportStatus.LEFT;
             assignment.leftAt = new Date();
             
             return athleteSportRepo.save(assignment);

@@ -49,6 +49,14 @@ export class AthletesController {
         return this.athletesService.findAll(query);
     }
 
+    @Get('sport/:sportId')
+    @Public()
+    @ApiOperation({ summary: 'Get athletes in a sport', description: '[Public] Retrieve active athletes for a specific sport.' })
+    @ApiOkResponse({ description: 'Returns a list of athletes' })
+    async getSportAthletes(@Param('sportId') sportId: string) {
+        return this.athletesService.getSportAthletes(sportId);
+    }
+
     @Get(':id')
     @Roles(UserRole.SPORTS_ADMIN, UserRole.COACH, UserRole.ATHLETE, 'captain')
     @ApiOperation({ summary: 'Get an athlete by ID', description: '[Admin, Coach, Captain, Self] Retrieve a specific athlete profile.' })
@@ -129,14 +137,6 @@ export class AthletesController {
         return this.athletesService.softDeleteAthlete(id);
     }
 
-    @Get('sport/:sportId')
-    @Public()
-    @ApiOperation({ summary: 'Get athletes in a sport', description: '[Public] Retrieve active athletes for a specific sport.' })
-    @ApiOkResponse({ description: 'Returns a list of athletes' })
-    async getSportAthletes(@Param('sportId') sportId: string) {
-        return this.athletesService.getSportAthletes(sportId);
-    }
-
     @Post(':id/sports/:sportId')
     @Roles(UserRole.SPORTS_ADMIN, UserRole.ATHLETE)
     @ApiOperation({ summary: 'Join a sport', description: '[Admin, Self] Add an athlete to a sport.' })
@@ -150,8 +150,8 @@ export class AthletesController {
         @Body('isPrimary') isPrimary: boolean,
         @CurrentUser() user: any
     ) {
-        // Ownership check inside service or here? Controller already handles it for updates, let's just do it simple:
-        if (user.role === UserRole.ATHLETE && user.id !== id && user.sub !== id) { // sub is sometimes used in jwt
+        // Ownership check: athletes can only join sports on their own profile
+        if (user.role === UserRole.ATHLETE && user.id !== id) {
             throw new ForbiddenException('You can only join sports for yourself');
         }
         return this.athletesService.joinSport(id, sportId, isPrimary);
@@ -168,7 +168,7 @@ export class AthletesController {
         @Param('sportId') sportId: string,
         @CurrentUser() user: any
     ) {
-        if (user.role === UserRole.ATHLETE && user.id !== id && user.sub !== id) {
+        if (user.role === UserRole.ATHLETE && user.id !== id) {
             throw new ForbiddenException('You can only leave sports for yourself');
         }
         return this.athletesService.leaveSport(id, sportId);
