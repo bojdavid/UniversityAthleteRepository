@@ -32,9 +32,6 @@ export class AdminProfile extends BaseEntity {
     @Column({ type: 'varchar', length: 50, nullable: true, name: 'phone_number' })
     phoneNumber: string | null;
 
-    @Column({ type: 'varchar', length: 500, nullable: true, name: 'profile_photo' })
-    profilePhoto: string | null;
-
     @Column({ type: 'varchar', length: 100, name: 'staff_id' })
     staffId: string;
 

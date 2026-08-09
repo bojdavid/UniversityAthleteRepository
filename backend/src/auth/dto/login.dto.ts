@@ -10,6 +10,6 @@ export class LoginDto {
     @ApiProperty({ example: 'password123' })
     @IsString()
     @IsNotEmpty()
-    @MinLength(6)
+    @MinLength(5, { message: 'Password must be at least 5 characters long' })
     password: string;
 }

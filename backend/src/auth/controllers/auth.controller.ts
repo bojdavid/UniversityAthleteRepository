@@ -8,6 +8,8 @@ import { CoachesService } from '../../coaches/services/coaches.service';
 import { AthletesService } from '../../athletes/services/athletes.service';
 import { CreateCoachRequestDto } from '../../coaches/dto/create-coach-request.dto';
 import { CreateAthleteRequestDto } from '../../athletes/dto/create-athlete-request.dto';
+import { ForgotPasswordDto } from '../dto/forgot-password.dto';
+import { ResetPasswordDto } from '../dto/reset-password.dto';
 
 @ApiTags('Authentication')
 @Controller('auth')
@@ -72,5 +74,22 @@ export class AuthController {
     @ApiNotFoundResponse({ description: 'User not found' })
     async getMe(@CurrentUser() user: any) {
         return this.authService.getMe(user.id);
+    }
+
+    @Public()
+    @Post('forgot-password')
+    @ApiOperation({ summary: 'Request password reset', description: '[Public] Generates a reset token and sends an email if the user exists.' })
+    @ApiOkResponse({ description: 'Reset link generated successfully' })
+    async forgotPassword(@Body() dto: ForgotPasswordDto) {
+        return this.authService.forgotPassword(dto);
+    }
+
+    @Public()
+    @Post('reset-password')
+    @ApiOperation({ summary: 'Reset password', description: '[Public] Resets the user password using a valid token.' })
+    @ApiOkResponse({ description: 'Password reset successfully' })
+    @ApiUnauthorizedResponse({ description: 'Invalid or expired token' })
+    async resetPassword(@Body() dto: ResetPasswordDto) {
+        return this.authService.resetPassword(dto);
     }
 }

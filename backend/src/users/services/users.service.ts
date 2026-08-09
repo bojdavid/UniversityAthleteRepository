@@ -8,6 +8,7 @@ import * as bcrypt from 'bcrypt';
 import { UpdateUserDto } from '../dto/update-user.dto';
 import { PaginationDto, PaginatedResultDto } from '../../common/utils/helpers.util';
 import { User } from '../entities/user.entity';
+import { CloudinaryService } from '../../cloudinary/cloudinary.service';
 
 @Injectable()
 export class UsersService {
@@ -15,6 +16,7 @@ export class UsersService {
         private readonly userRepository: UserRepository,
         private readonly adminProfileRepository: AdminProfileRepository,
         private readonly dataSource: DataSource,
+        private readonly cloudinaryService: CloudinaryService,
     ) {}
 
     async findAll(paginationDto: PaginationDto): Promise<PaginatedResultDto<User>> {
@@ -144,6 +146,36 @@ export class UsersService {
         }
 
         await this.userRepository.softDelete(userId);
-        return { success: true, message: 'User deleted successfully' };
+        return { message: 'User deleted successfully' };
+    }
+
+    async uploadProfileImage(userId: string, file: Express.Multer.File) {
+        if (!file) {
+            throw new BadRequestException('No file provided');
+        }
+
+        const user = await this.userRepository.findById(userId);
+        if (!user) {
+            throw new NotFoundException('User not found');
+        }
+
+        // Upload to Cloudinary
+        const result = await this.cloudinaryService.uploadImage(file);
+
+        // Delete old image if it exists
+        if (user.profileImagePublicId) {
+            await this.cloudinaryService.deleteImage(user.profileImagePublicId);
+        }
+
+        // Update user record
+        user.profileImageUrl = result.secure_url;
+        user.profileImagePublicId = result.public_id;
+        
+        await this.userRepository.getRepository().save(user);
+
+        return { 
+            message: 'Profile image uploaded successfully',
+            profileImageUrl: user.profileImageUrl 
+        };
     }
 }

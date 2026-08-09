@@ -7,7 +7,7 @@ import { UserRepository } from '../../users/repositories/user.repository';
 import { CreateCoachRequestDto } from '../dto/create-coach-request.dto';
 import { UpdateCoachProfileDto } from '../dto/update-coach-profile.dto';
 import { CreateCoachSportDto } from '../dto/create-coach-sport.dto';
-import { UserRole, AccountStatus } from '../../common/entities/base.entity';
+import { UserRole, AccountStatus, VerificationStatus } from '../../common/entities/base.entity';
 import * as bcrypt from 'bcrypt';
 import { PaginationDto, PaginatedResultDto } from '../../common/utils/helpers.util';
 import { CoachProfile } from '../entities/coach-profile.entity';
@@ -30,6 +30,14 @@ export class CoachesService {
             mapped.sport = activeSportAssignment ? activeSportAssignment.sport : null;
             delete mapped.coachSports;
         }
+        if (mapped.user?.profileImageUrl) {
+            mapped.profilePhoto = mapped.user.profileImageUrl;
+        } else if (mapped.user === null || mapped.user === undefined) {
+            // Keep existing profilePhoto if user not joined but profilePhoto was aliased
+        } else {
+            mapped.profilePhoto = null;
+        }
+        delete mapped.user;
         return mapped;
     }
 
@@ -38,6 +46,7 @@ export class CoachesService {
         const repo = this.coachProfileRepository.getRepository();
         const query = repo.createQueryBuilder('coach')
             .leftJoinAndSelect('coach.user', 'user')
+            .leftJoinAndSelect('coach.coachSports', 'coachSports', 'coachSports.isActive = true')
             .where('coach.deletedAt IS NULL');
 
         if (search) {
@@ -61,10 +70,13 @@ export class CoachesService {
 
     async findById(id: string, requestUser?: any): Promise<CoachProfile> {
         const repo = this.coachProfileRepository.getRepository();
-        const profile = await repo.findOne({ 
-            where: { id },
-            relations: { user: true, coachSports: { sport: true } }
-        });
+        const profile = await repo.createQueryBuilder('coach')
+            .leftJoin('coach.user', 'user')
+            .addSelect(['user.profileImageUrl', 'user.id']) // Need user.id for authorization check below
+            .leftJoinAndSelect('coach.coachSports', 'coachSports')
+            .leftJoinAndSelect('coachSports.sport', 'sport')
+            .where('coach.id = :id', { id })
+            .getOne();
         
         if (!profile) throw new NotFoundException('Coach not found');
         
@@ -81,21 +93,9 @@ export class CoachesService {
         const { limit = 10, offset = 0, search } = paginationDto;
         const repo = this.coachProfileRepository.getRepository();
         const query = repo.createQueryBuilder('coach')
-            .select([
-                'coach.id',
-                'coach.firstName',
-                'coach.lastName',
-                'coach.otherName',
-                'coach.profilePhoto',
-                'coach.gender',
-                'coach.biography',
-                'coach.office',
-                'coach.staffId',
-                'coach.isActive',
-                'coach.createdAt',
-            ])
             .leftJoinAndSelect('coach.coachSports', 'coachSports', 'coachSports.isActive = true')
             .leftJoinAndSelect('coachSports.sport', 'sport')
+            .leftJoinAndSelect('coach.user', 'user')
             .where('coach.deletedAt IS NULL');
 
         if (search) {
@@ -111,35 +111,41 @@ export class CoachesService {
             .orderBy('coach.createdAt', 'DESC')
             .getManyAndCount();
 
+        const mappedData = data.map(d => {
+            const mapped = this.mapCoachProfile(d);
+            delete mapped.phoneNumber;
+            delete mapped.dateOfBirth;
+            return mapped;
+        });
+
         return {
-            data: data.map(d => this.mapCoachProfile(d)),
+            data: mappedData,
             meta: { total, limit, offset },
         };
     }
 
-    async findByIdPublic(id: string) {
+    async findByIdPublic(id: string, requestUser?: any) {
         const repo = this.coachProfileRepository.getRepository();
         const profile = await repo.createQueryBuilder('coach')
-            .select([
-                'coach.id',
-                'coach.firstName',
-                'coach.lastName',
-                'coach.otherName',
-                'coach.profilePhoto',
-                'coach.gender',
-                'coach.biography',
-                'coach.office',
-                'coach.staffId',
-                'coach.isActive',
-                'coach.createdAt',
-            ])
             .leftJoinAndSelect('coach.coachSports', 'coachSports', 'coachSports.isActive = true')
+            .leftJoinAndSelect('coach.user', 'user')
             .leftJoinAndSelect('coachSports.sport', 'sport')
             .where('coach.id = :id AND coach.deletedAt IS NULL', { id })
             .getOne();
 
         if (!profile) throw new NotFoundException('Coach not found');
-        return this.mapCoachProfile(profile);
+        
+        const mapped = this.mapCoachProfile(profile);
+
+        if (requestUser) {
+            mapped.email = profile.user?.email;
+        } else {
+            delete mapped.phoneNumber;
+            delete mapped.socialHandles;
+        }
+
+        delete mapped.dateOfBirth;
+        return mapped;
     }
 
     async registerCoach(dto: CreateCoachRequestDto) {
@@ -247,7 +253,8 @@ export class CoachesService {
 
                 // Assign this coach to the new sport if not already
                 const existingAssignment = await coachSportRepo.findOne({
-                    where: { coachProfile: { id: profile.id }, sport: { id: updateDto.sportId }, isActive: true }
+                    where: { coachProfile: { id: profile.id }, sport: { id: updateDto.sportId } },
+                    withDeleted: true
                 });
                 
                 if (!existingAssignment) {
@@ -258,6 +265,12 @@ export class CoachesService {
                         startDate: new Date(),
                     });
                     await coachSportRepo.save(assignment);
+                } else if (!existingAssignment.isActive || existingAssignment.deletedAt) {
+                    existingAssignment.isActive = true;
+                    existingAssignment.deletedAt = null;
+                    existingAssignment.startDate = new Date();
+                    existingAssignment.endDate = null;
+                    await coachSportRepo.save(existingAssignment);
                 }
             }
 
@@ -270,12 +283,13 @@ export class CoachesService {
         return this.dataSource.transaction(async (manager: EntityManager) => {
             const coachSportRepo = this.coachSportRepository.getRepository(manager);
             
-            // Check if this coach is already the active coach for this sport
+            // Check if this coach is already assigned to this sport
             const existingAssignment = await coachSportRepo.findOne({
-                where: { coachProfile: { id: dto.coachProfileId }, sport: { id: dto.sportId }, isActive: true } 
+                where: { coachProfile: { id: dto.coachProfileId }, sport: { id: dto.sportId } },
+                withDeleted: true
             });
             
-            if (existingAssignment) {
+            if (existingAssignment && existingAssignment.isActive && !existingAssignment.deletedAt) {
                 return existingAssignment; // Already assigned and active
             }
 
@@ -284,11 +298,19 @@ export class CoachesService {
                 where: { sport: { id: dto.sportId }, isActive: true }
             });
 
-            if (currentActiveCoach) {
+            if (currentActiveCoach && currentActiveCoach.coachProfile.id !== dto.coachProfileId) {
                 // Deactivate current coach (making them an ex-coach)
                 currentActiveCoach.isActive = false;
                 currentActiveCoach.endDate = new Date();
                 await coachSportRepo.save(currentActiveCoach);
+            }
+
+            if (existingAssignment) {
+                existingAssignment.isActive = true;
+                existingAssignment.deletedAt = null;
+                existingAssignment.startDate = new Date();
+                existingAssignment.endDate = null;
+                return coachSportRepo.save(existingAssignment);
             }
 
             const assignment = coachSportRepo.create({
@@ -463,5 +485,16 @@ export class CoachesService {
             
             return { message: 'Coach deleted successfully' };
         });
+    }
+
+    async approveCoach(id: string) {
+        const repo = this.coachProfileRepository.getRepository();
+        const profile = await repo.findOne({ where: { id } });
+        if (!profile) throw new NotFoundException('Coach profile not found');
+        
+        profile.verificationStatus = VerificationStatus.APPROVED;
+        await repo.save(profile);
+        
+        return { message: 'Coach approved successfully' };
     }
 }

@@ -31,9 +31,26 @@ export class AthletesService {
         if (!profile) return profile;
         const mapped = { ...profile };
         if (mapped.athleteSports) {
-            mapped.sports = mapped.athleteSports.map((as: any) => as.sport).filter(Boolean);
+            mapped.sports = mapped.athleteSports.map((as: any) => {
+                const sport = as.sport;
+                if (sport && sport.coachSports && sport.coachSports.length > 0) {
+                    sport.coach = sport.coachSports[0].coachProfile;
+                }
+                if (sport) {
+                    delete sport.coachSports;
+                }
+                return sport;
+            }).filter(Boolean);
             delete mapped.athleteSports;
         }
+        if (mapped.user?.profileImageUrl) {
+            mapped.profilePhoto = mapped.user.profileImageUrl;
+        } else if (mapped.user === null || mapped.user === undefined) {
+            // Keep existing profilePhoto if user not joined but profilePhoto was aliased
+        } else {
+            mapped.profilePhoto = null;
+        }
+        delete mapped.user;
         return mapped;
     }
 
@@ -69,10 +86,18 @@ export class AthletesService {
 
     async findById(id: string, requestUser?: any): Promise<AthleteProfile> {
         const repo = this.athleteProfileRepository.getRepository();
-        const profile = await repo.findOne({ 
-            where: { id },
-            relations: { user: true, faculty: true, department: true, athleteSports: { sport: true } }
-        });
+        const query = repo.createQueryBuilder('athlete')
+            .leftJoinAndSelect('athlete.user', 'user')
+            .leftJoinAndSelect('athlete.faculty', 'faculty')
+            .leftJoinAndSelect('athlete.department', 'department')
+            .leftJoinAndSelect('athlete.athleteSports', 'athleteSports', "athleteSports.status = 'active'")
+            .leftJoinAndSelect('athleteSports.sport', 'sport')
+            .leftJoinAndSelect('sport.coachSports', 'coachSports', "coachSports.is_active = true")
+            .leftJoinAndSelect('coachSports.coachProfile', 'coachProfile')
+            .leftJoinAndSelect('coachProfile.user', 'coachUser')
+            .where('athlete.id = :id', { id });
+            
+        const profile = await query.getOne();
         
         if (!profile) throw new NotFoundException('Athlete not found');
         
@@ -82,6 +107,42 @@ export class AthletesService {
         
         return this.mapAthleteProfile(profile);
     }
+
+    async findPublicById(id: string, requestUser?: any): Promise<any> {
+        const repo = this.athleteProfileRepository.getRepository();
+        const query = repo.createQueryBuilder('athlete')
+            .leftJoinAndSelect('athlete.user', 'user')
+            .leftJoinAndSelect('athlete.faculty', 'faculty')
+            .leftJoinAndSelect('athlete.department', 'department')
+            .leftJoinAndSelect('athlete.athleteSports', 'athleteSports', "athleteSports.status = 'active'")
+            .leftJoinAndSelect('athleteSports.sport', 'sport')
+            .leftJoinAndSelect('sport.coachSports', 'coachSports', "coachSports.is_active = true")
+            .leftJoinAndSelect('coachSports.coachProfile', 'coachProfile')
+            .leftJoinAndSelect('coachProfile.user', 'coachUser')
+            .where('athlete.id = :id', { id });
+            
+        const profile = await query.getOne();
+        
+        if (!profile) throw new NotFoundException('Athlete not found');
+        
+        const mapped = this.mapAthleteProfile(profile);
+
+        if (requestUser) {
+            // Authenticated user: attach email and leave phone/socials intact
+            mapped.email = profile.user?.email;
+        } else {
+            // Unauthenticated user: strip sensitive contact details
+            delete mapped.phoneNumber;
+            delete mapped.socialHandles;
+        }
+
+        // Always strip these
+        delete mapped.matricNumber;
+        delete mapped.dateOfBirth;
+        
+        return mapped;
+    }
+
 
     async registerAthlete(dto: CreateAthleteRequestDto) {
         return this.dataSource.transaction(async (manager: EntityManager) => {
@@ -258,6 +319,9 @@ export class AthletesService {
             // corrupt the entity and may cause unexpected TypeORM behaviour.
             const { sportIds, facultyId, departmentId, verifiedById, ...safeFields } = updateDto as any;
             Object.assign(profile, safeFields);
+            if (facultyId) profile.faculty = { id: facultyId } as any;
+            if (departmentId) profile.department = { id: departmentId } as any;
+            if (verifiedById) profile.verifiedBy = { id: verifiedById } as any;
             return athleteRepo.save(profile);
         });
     }
@@ -346,7 +410,7 @@ export class AthletesService {
             .leftJoinAndSelect('as.athleteProfile', 'athlete')
             .leftJoinAndSelect('athlete.user', 'user')
             .where('as.sport_id = :sportId', { sportId })
-            .andWhere("as.status = 'active'")
+            .andWhere("as.status IN ('active', 'graduated')")
             .getMany();
 
         return athletes.map(as => ({
@@ -354,9 +418,11 @@ export class AthletesService {
             firstName: as.athleteProfile.firstName,
             lastName: as.athleteProfile.lastName,
             matricNumber: as.athleteProfile.matricNumber,
-            profilePhoto: as.athleteProfile.profilePhoto,
+            profilePhoto: as.athleteProfile.user?.profileImageUrl || null,
             joinedAt: as.joinedAt,
             isPrimary: as.isPrimary,
+            sportStatus: as.status,
+            verificationStatus: as.athleteProfile.verificationStatus,
         }));
     }
 

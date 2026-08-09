@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+:root {
+  /* Colors */
+  --color-primary: #002147; /* Deep Navy */
+  --color-secondary: #FFD700; /* Gold */
+  --color-success: #10B981; /* Teal */
+  --color-warning: #F59E0B; /* Amber */
+  --color-error: #EF4444; /* Red */
+  
+  --color-background: #F8FAFC; /* Main background */
+  --color-surface: #FFFFFF; /* Cards, sheets */
+  --color-surface-hover: #F8FAFC;
+  --color-on-surface: #191933; /* Main text */
+  --color-on-surface-muted: #44474e; /* Secondary text */
+  --color-on-primary: #FFFFFF; /* Text on primary background */
+  
+  --color-border: #E2E8F0;
+  --color-border-hover: #002147;
+  
+  --color-ui-blue-tint: #E4F1FF;
+  
+  /* Spacing Scale (fluid clamps) */
+  --s1: 4px;
+  --s2: 8px; /* Base grid */
+  --s3: clamp(1rem, 0.9rem + 0.4vw, 1.5rem); /* 16px to 24px */
+  --s4: clamp(1.5rem, 1.25rem + 1vw, 2.5rem); /* 24px to 40px */
+  --s5: 64px;
+  
+  /* Border Radii */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-full: 9999px;
+  
+  /* Typography Scale (fluid clamps) */
+  --text-display: clamp(2rem, 1.6rem + 2vw, 3rem); /* 32px to 48px */
+  --text-h1: clamp(1.5rem, 1.3rem + 1vw, 2rem); /* 24px to 32px */
+  --text-h2: 1.5rem; /* 24px */
+  --text-h3: 1.125rem; /* 18px */
+  --text-body: 1rem; /* 16px */
+  --text-body-sm: 0.875rem; /* 14px */
+  --text-label: 0.75rem; /* 12px */
+  
+  /* Shadows */
+  --shadow-card: 0px 4px 12px rgba(0, 0, 0, 0.05);
+  --shadow-modal: 0px 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+@theme {
+  --color-primary: var(--color-primary);
+  --color-secondary: var(--color-secondary);
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --color-error: var(--color-error);
+  
+  --color-background: var(--color-background);
+  --color-surface: var(--color-surface);
+  --color-surface-hover: var(--color-surface-hover);
+  --color-on-surface: var(--color-on-surface);
+  --color-on-surface-muted: var(--color-on-surface-muted);
+  --color-on-primary: var(--color-on-primary);
+  
+  --color-border: var(--color-border);
+  --color-border-hover: var(--color-border-hover);
+  --color-ui-blue-tint: var(--color-ui-blue-tint);
+
+  --spacing-s1: var(--s1);
+  --spacing-s2: var(--s2);
+  --spacing-s3: var(--s3);
+  --spacing-s4: var(--s4);
+  --spacing-s5: var(--s5);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-full: var(--radius-full);
+
+  --font-sans: "Inter", system-ui, sans-serif;
+  
+  --shadow-card: var(--shadow-card);
+  --shadow-modal: var(--shadow-modal);
+}
+
+@layer base {
+  body {
+    background-color: var(--color-background);
+    color: var(--color-on-surface);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}

@@ -40,8 +40,19 @@ export class CoachesController {
     @ApiOperation({ summary: 'Get a coach by ID', description: '[Public] Fetch a specific coach profile. Sensitive data is not included.' })
     @ApiOkResponse({ description: 'Returns a coach profile' })
     @ApiNotFoundResponse({ description: 'Coach not found' })
-    async findOne(@Param('id') id: string) {
-        return this.coachesService.findByIdPublic(id);
+    async findOne(@Param('id') id: string, @CurrentUser() requestUser: any) {
+        return this.coachesService.findByIdPublic(id, requestUser);
+    }
+
+    @Patch(':id/approve')
+    @Roles(UserRole.SPORTS_ADMIN)
+    @ApiOperation({ summary: 'Approve a coach', description: '[Admin Only] Approve a coach profile.' })
+    @ApiOkResponse({ description: 'Coach approved successfully' })
+    @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+    @ApiForbiddenResponse({ description: 'Forbidden - Requires SPORTS_ADMIN role' })
+    @ApiNotFoundResponse({ description: 'Coach not found' })
+    async approveCoach(@Param('id') id: string) {
+        return this.coachesService.approveCoach(id);
     }
 
     @Patch(':id')

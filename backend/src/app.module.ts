@@ -18,6 +18,8 @@ import { SettingsModule } from './settings/settings.module';
 import { FacultiesModule } from './faculties/faculties.module';
 import { DepartmentsModule } from './departments/departments.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
+import { CloudinaryModule } from './cloudinary/cloudinary.module';
+
 @Module({
   imports: [
     // Load .env globally — every module can now inject ConfigService
@@ -50,6 +52,7 @@ import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
     SettingsModule,
     FacultiesModule,
     DepartmentsModule,
+    CloudinaryModule,
   ],
   providers: [
     {

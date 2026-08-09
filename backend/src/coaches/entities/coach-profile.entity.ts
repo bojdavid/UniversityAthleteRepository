@@ -1,5 +1,5 @@
 import { Entity, Column, OneToMany, OneToOne, JoinColumn, Index, VersionColumn } from 'typeorm';
-import { BaseEntity, Gender } from '../../common/entities/base.entity';
+import { BaseEntity, Gender, VerificationStatus } from '../../common/entities/base.entity';
 import { User } from '../../users/entities/user.entity';
 import { CaptainHistory } from '../../athletes/entities/captain-history.entity';
 import { CoachSport } from './coach-sport.entity';
@@ -29,8 +29,8 @@ export class CoachProfile extends BaseEntity {
     @Column({ type: 'varchar', length: 50, nullable: true, name: 'phone_number' })
     phoneNumber: string | null;
 
-    @Column({ type: 'varchar', length: 500, nullable: true, name: 'profile_photo' })
-    profilePhoto: string | null;
+    @Column({ type: 'jsonb', nullable: true, name: 'social_handles' })
+    socialHandles: Record<string, string> | null;
 
     @Column({ type: 'enum', enum: Gender, nullable: true })
     gender: Gender | null;
@@ -49,6 +49,9 @@ export class CoachProfile extends BaseEntity {
 
     @Column({ type: 'boolean', default: true, name: 'is_active' })
     isActive: boolean;
+
+    @Column({ type: 'enum', enum: VerificationStatus, default: VerificationStatus.PENDING, name: 'verification_status' })
+    verificationStatus: VerificationStatus;
 
     @VersionColumn()
     version: number;

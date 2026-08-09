@@ -9,15 +9,22 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     super();
   }
 
-  canActivate(context: ExecutionContext) {
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
       context.getHandler(),
       context.getClass(),
     ]);
+    
     if (isPublic) {
+      try {
+        await super.canActivate(context);
+      } catch (e) {
+        // Ignore auth errors for public routes, allow request to proceed without user
+      }
       return true;
     }
-    return super.canActivate(context);
+    
+    return super.canActivate(context) as Promise<boolean>;
   }
 
   handleRequest(err: Error | null, user: any, info: any) {

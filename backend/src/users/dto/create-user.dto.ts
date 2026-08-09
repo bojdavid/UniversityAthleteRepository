@@ -1,4 +1,4 @@
-import { IsUUID, IsString, IsEmail, IsOptional, IsEnum, IsBoolean, MaxLength, IsNotEmpty, Matches } from 'class-validator';
+import { IsUUID, IsString, IsEmail, IsOptional, IsEnum, IsBoolean, MaxLength, IsNotEmpty, MinLength } from 'class-validator';
 import { UserRole, AccountStatus } from '../../common/entities/base.entity';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
@@ -13,9 +13,7 @@ export class CreateUserDto {
     @IsString()
     @MaxLength(255)
     @IsNotEmpty()
-    @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/, {
-        message: 'password must contain at least one uppercase letter, one lowercase letter, one number, and one special character',
-    })
+    @MinLength(5, { message: 'Password must be at least 5 characters long' })
     passwordHash: string;
 
     @ApiProperty({ description: 'The role of the user', enum: UserRole, example: UserRole.ATHLETE })

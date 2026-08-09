@@ -113,6 +113,7 @@ export enum AthleteSportStatus {
     ACTIVE = 'active',
     LEFT = 'left',
     SUSPENDED = 'suspended',
+    GRADUATED = 'graduated',
 }
 
 // ============================================================================

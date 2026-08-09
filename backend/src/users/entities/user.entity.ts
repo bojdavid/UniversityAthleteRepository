@@ -38,6 +38,12 @@ export class User extends BaseEntity {
     @Column({ type: 'boolean', default: false, name: 'email_verified' })
     emailVerified: boolean;
 
+    @Column({ type: 'varchar', length: 255, nullable: true, name: 'profile_image_url' })
+    profileImageUrl: string | null;
+
+    @Column({ type: 'varchar', length: 255, nullable: true, name: 'profile_image_public_id' })
+    profileImagePublicId: string | null;
+
     @OneToOne(() => AthleteProfile, (profile) => profile.user)
     athleteProfile: AthleteProfile;
 

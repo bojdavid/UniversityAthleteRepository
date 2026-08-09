@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Patch, Delete, Param, Body, UseGuards, Query } from '@nestjs/common';
+import { Controller, Post, Get, Patch, Delete, Param, Body, UseGuards, Query, UseInterceptors, UploadedFile } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiOkResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiBadRequestResponse, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import { UsersService } from '../services/users.service';
 import { CreateAdminRequestDto } from '../dto/create-admin-request.dto';
@@ -7,6 +7,9 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { UserRole, AccountStatus } from '../../common/entities/base.entity';
 import { PaginationDto } from '../../common/utils/helpers.util';
 import { UpdateUserDto } from '../dto/update-user.dto';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { ApiConsumes, ApiBody } from '@nestjs/swagger';
 
 @ApiTags('Users')
 @Controller('users')
@@ -24,6 +27,26 @@ export class UsersController {
     @ApiForbiddenResponse({ description: 'Forbidden - Requires SPORTS_ADMIN role' })
     async createAdmin(@Body() dto: CreateAdminRequestDto) {
         return this.usersService.createAdmin(dto);
+    }
+
+    @Post('me/profile-image')
+    @UseInterceptors(FileInterceptor('file'))
+    @ApiOperation({ summary: 'Upload profile image', description: 'Upload a new profile image for the current user.' })
+    @ApiConsumes('multipart/form-data')
+    @ApiBody({
+        schema: {
+            type: 'object',
+            properties: {
+                file: {
+                    type: 'string',
+                    format: 'binary',
+                },
+            },
+        },
+    })
+    @ApiOkResponse({ description: 'Image uploaded successfully' })
+    async uploadProfileImage(@UploadedFile() file: Express.Multer.File, @CurrentUser() user: any) {
+        return this.usersService.uploadProfileImage(user.id, file);
     }
 
     @Get()

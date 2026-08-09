@@ -57,6 +57,15 @@ export class AthletesController {
         return this.athletesService.getSportAthletes(sportId);
     }
 
+    @Get(':id/public')
+    @Public()
+    @ApiOperation({ summary: 'Get public athlete profile', description: '[Public] Retrieve a public view of an athlete profile.' })
+    @ApiOkResponse({ description: 'Returns an athlete profile' })
+    @ApiNotFoundResponse({ description: 'Athlete not found' })
+    async findPublicById(@Param('id') id: string, @CurrentUser() requestUser: any) {
+        return this.athletesService.findPublicById(id, requestUser);
+    }
+
     @Get(':id')
     @Roles(UserRole.SPORTS_ADMIN, UserRole.COACH, UserRole.ATHLETE, 'captain')
     @ApiOperation({ summary: 'Get an athlete by ID', description: '[Admin, Coach, Captain, Self] Retrieve a specific athlete profile.' })

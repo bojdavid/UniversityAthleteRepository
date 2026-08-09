@@ -9,6 +9,7 @@ import { PasswordReset } from './entities/password-reset.entity';
 import { AuthService } from './services/auth.service';
 import { AuthController } from './controllers/auth.controller';
 import { JwtStrategy } from './jwt.strategy';
+import { PasswordResetRepository } from './repositories/password-reset.repository';
 import { UsersModule } from '../users/users.module';
 import { CoachesModule } from '../coaches/coaches.module';
 import { AthletesModule } from '../athletes/athletes.module';
@@ -30,7 +31,7 @@ import { AthletesModule } from '../athletes/athletes.module';
         }),
     ],
     controllers: [AuthController],
-    providers: [AuthService, JwtStrategy],
-    exports: [AuthService, JwtStrategy, PassportModule, JwtModule],
+    providers: [AuthService, JwtStrategy, PasswordResetRepository],
+    exports: [AuthService, JwtStrategy, PassportModule, JwtModule, PasswordResetRepository],
 })
 export class AuthModule {}

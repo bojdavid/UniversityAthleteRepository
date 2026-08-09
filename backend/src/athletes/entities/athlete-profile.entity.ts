@@ -57,8 +57,8 @@ export class AthleteProfile extends BaseEntity {
     @Column({ type: 'varchar', length: 50, nullable: true, name: 'phone_number' })
     phoneNumber: string | null;
 
-    @Column({ type: 'varchar', length: 500, nullable: true, name: 'profile_photo' })
-    profilePhoto: string | null;
+    @Column({ type: 'jsonb', nullable: true, name: 'social_handles' })
+    socialHandles: Record<string, string> | null;
 
     @Column({ type: 'enum', enum: Gender, nullable: true })
     gender: Gender | null;

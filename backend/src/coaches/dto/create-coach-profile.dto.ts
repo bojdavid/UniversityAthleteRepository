@@ -1,4 +1,4 @@
-import { IsUUID, IsString, IsOptional, IsBoolean, IsDateString, IsEnum, MaxLength, IsNotEmpty } from 'class-validator';
+import { IsUUID, IsString, IsOptional, IsBoolean, IsDateString, IsEnum, MaxLength, IsNotEmpty, IsObject } from 'class-validator';
 import { Gender } from '../../common/entities/base.entity';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
@@ -33,6 +33,11 @@ export class CreateCoachProfileDto {
     @IsOptional()
     @IsNotEmpty({ each: true })
     phoneNumber?: string;
+
+    @ApiPropertyOptional({ description: 'Social media handles (e.g., Twitter, Instagram)', example: { twitter: '@coach', instagram: '@coach' } })
+    @IsObject()
+    @IsOptional()
+    socialHandles?: Record<string, string>;
 
     @ApiPropertyOptional({ description: 'Profile photo URL', example: 'https://example.com/photo.jpg' })
     @IsString()
