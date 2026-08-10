@@ -1,8 +1,9 @@
-import { Entity, Column, ManyToOne, OneToMany, JoinColumn, Index, VersionColumn } from 'typeorm';
+import { Entity, Column, ManyToOne, OneToMany, ManyToMany, JoinTable, JoinColumn, Index, VersionColumn } from 'typeorm';
 import { BaseEntity, RegistrationFormStatus } from '../../common/entities/base.entity';
 import { User } from '../../users/entities/user.entity';
 import { Sport } from '../../sports/entities/sport.entity';
 import { CoachProfile } from '../../coaches/entities/coach-profile.entity';
+import { AthleteProfile } from '../../athletes/entities/athlete-profile.entity';
 import { FormField } from './form-field.entity';
 import { FormResponse } from './form-response.entity';
 
@@ -39,6 +40,17 @@ export class RegistrationForm extends BaseEntity {
 
     @Column({ type: 'boolean', default: true, name: 'is_required' })
     isRequired: boolean;
+
+    @Column({ type: 'boolean', default: true, name: 'is_for_all_athletes' })
+    isForAllAthletes: boolean;
+
+    @ManyToMany(() => AthleteProfile)
+    @JoinTable({
+        name: 'registration_form_targets',
+        joinColumn: { name: 'form_id', referencedColumnName: 'id' },
+        inverseJoinColumn: { name: 'athlete_id', referencedColumnName: 'id' }
+    })
+    targetedAthletes: AthleteProfile[];
 
     @Column({ type: 'enum', enum: RegistrationFormStatus, default: RegistrationFormStatus.DRAFT, name: 'status' })
     status: RegistrationFormStatus;

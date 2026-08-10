@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Link } from 'react-router-dom';
-import { Button } from '../../components/common/Button';
-import { Card, CardHeader, CardTitle, CardDescription } from '../../components/common/Card';
+import { Button } from '../../lib/components/common/Button';
+import { Card, CardHeader, CardTitle, CardDescription } from '../../lib/components/common/Card';
 import { Shield, Users, Trophy } from 'lucide-react';
 import { useAuthStore } from '../../lib/stores/authStore';
 

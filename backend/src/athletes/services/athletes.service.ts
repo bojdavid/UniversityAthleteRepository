@@ -409,6 +409,8 @@ export class AthletesService {
         const athletes = await repo.createQueryBuilder('as')
             .leftJoinAndSelect('as.athleteProfile', 'athlete')
             .leftJoinAndSelect('athlete.user', 'user')
+            .leftJoinAndSelect('athlete.faculty', 'faculty')
+            .leftJoinAndSelect('athlete.department', 'department')
             .where('as.sport_id = :sportId', { sportId })
             .andWhere("as.status IN ('active', 'graduated')")
             .getMany();
@@ -419,6 +421,8 @@ export class AthletesService {
             lastName: as.athleteProfile.lastName,
             matricNumber: as.athleteProfile.matricNumber,
             profilePhoto: as.athleteProfile.user?.profileImageUrl || null,
+            faculty: as.athleteProfile.faculty?.name || null,
+            department: as.athleteProfile.department?.name || null,
             joinedAt: as.joinedAt,
             isPrimary: as.isPrimary,
             sportStatus: as.status,

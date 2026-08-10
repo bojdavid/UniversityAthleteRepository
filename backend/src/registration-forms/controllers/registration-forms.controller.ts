@@ -37,6 +37,24 @@ export class RegistrationFormsController {
         return this.formsService.findAll(query);
     }
 
+    @Get('athlete/assigned')
+    @Roles(UserRole.ATHLETE)
+    @ApiOperation({ summary: 'Get assigned forms', description: '[Athlete] Retrieve all forms assigned to the current athlete.' })
+    @ApiOkResponse({ description: 'Returns a list of assigned forms' })
+    @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+    async findAssigned(@CurrentUser() user: any) {
+        return this.formsService.findForAthlete(user.id);
+    }
+
+    @Get('coach/my-forms')
+    @Roles(UserRole.COACH, 'captain')
+    @ApiOperation({ summary: 'Get coach forms', description: '[Coach] Retrieve all forms created by the coach with response counts.' })
+    @ApiOkResponse({ description: 'Returns a list of coach forms' })
+    @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+    async findCoachForms(@CurrentUser() user: any) {
+        return this.formsService.findForCoach(user.id);
+    }
+
     @Get(':id')
     @Roles(UserRole.SPORTS_ADMIN, UserRole.COACH, UserRole.ATHLETE)
     @ApiOperation({ summary: 'Get a form by ID', description: '[Admin, Coach, Athlete] Fetch a specific registration form.' })
@@ -88,5 +106,27 @@ export class RegistrationFormsController {
         @CurrentUser() user: any
     ) {
         return this.formsService.submitForm(id, user.id, dto);
+    }
+
+    @Get(':id/responses')
+    @Roles(UserRole.ATHLETE)
+    @ApiOperation({ summary: 'Get athlete responses', description: '[Athlete] Retrieve own responses for a specific form.' })
+    @ApiOkResponse({ description: 'Returns list of responses' })
+    async getResponses(
+        @Param('id') id: string,
+        @CurrentUser() user: any
+    ) {
+        return this.formsService.getAthleteResponses(id, user.id);
+    }
+
+    @Get(':id/export')
+    @Roles(UserRole.COACH, 'captain')
+    @ApiOperation({ summary: 'Export form responses', description: '[Coach] Export all responses for a form.' })
+    @ApiOkResponse({ description: 'Returns full form responses data' })
+    async exportResponses(
+        @Param('id') id: string,
+        @CurrentUser() user: any
+    ) {
+        return this.formsService.exportFormResponses(id, user.id);
     }
 }

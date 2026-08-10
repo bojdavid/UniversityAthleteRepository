@@ -4,9 +4,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Link } from 'react-router-dom';
 import { authApi } from '../../lib/api/auth';
-import { Button } from '../../components/common/Button';
-import { Input } from '../../components/common/Input';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '../../components/common/Card';
+import { Button } from '../../lib/components/common/Button';
+import { Input } from '../../lib/components/common/Input';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '../../lib/components/common/Card';
 import { Shield } from 'lucide-react';
 
 const forgotPasswordSchema = z.object({

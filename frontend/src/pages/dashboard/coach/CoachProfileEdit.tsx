@@ -2,8 +2,8 @@ import * as React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiClient } from '../../../lib/api/client';
 import { useAuthStore } from '../../../lib/stores/authStore';
-import { Spinner } from '../../../components/common/Spinner';
-import { CoachProfileForm, type CoachFormValues } from '../../../components/coach/CoachProfileForm';
+import { Spinner } from '../../../lib/components/common/Spinner';
+import { CoachProfileForm, type CoachFormValues } from '../../../lib/components/coach/CoachProfileForm';
 
 export const CoachProfileEdit: React.FC = () => {
   const { user } = useAuthStore();

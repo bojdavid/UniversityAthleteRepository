@@ -1,12 +1,12 @@
 import * as React from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Button } from '../../../components/common/Button';
+import { Button } from '../../../lib/components/common/Button';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import { apiClient } from '../../../lib/api/client';
-import { Spinner } from '../../../components/common/Spinner';
-import { AthleteProfileSummary } from '../../../components/athlete/AthleteProfileSummary';
-import { Card, CardContent } from '../../../components/common/Card';
-import { Badge } from '../../../components/common/Badge';
+import { Spinner } from '../../../lib/components/common/Spinner';
+import { AthleteProfileSummary } from '../../../lib/components/athlete/AthleteProfileSummary';
+import { Card, CardContent } from '../../../lib/components/common/Card';
+import { Badge } from '../../../lib/components/common/Badge';
 
 export const CoachAthleteProfile: React.FC = () => {
   const { id } = useParams();

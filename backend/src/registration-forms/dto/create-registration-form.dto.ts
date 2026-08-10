@@ -1,4 +1,6 @@
-import { IsUUID, IsString, IsOptional, IsBoolean, IsDateString, IsEnum, MaxLength, IsNotEmpty } from 'class-validator';
+import { IsUUID, IsString, IsOptional, IsBoolean, IsDateString, IsEnum, MaxLength, IsNotEmpty, IsArray, ValidateNested } from 'class-validator';
+import { Type } from 'class-transformer';
+import { CreateFormFieldDto } from './create-form-field.dto';
 import { RegistrationFormStatus } from '../../common/entities/base.entity';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
@@ -29,10 +31,28 @@ export class CreateRegistrationFormDto {
     @IsOptional()
     isActive?: boolean;
 
-    @ApiPropertyOptional({ description: 'Indicates if this form is required for all athletes', example: false })
+    @ApiPropertyOptional({ description: 'Indicates if this form is required for athletes', example: false })
     @IsBoolean()
     @IsOptional()
     isRequired?: boolean;
+
+    @ApiPropertyOptional({ description: 'Indicates if the form applies to all athletes (or all in a sport)', example: true })
+    @IsBoolean()
+    @IsOptional()
+    isForAllAthletes?: boolean;
+
+    @ApiPropertyOptional({ description: 'List of specific athlete IDs if not for all athletes', type: [String] })
+    @IsArray()
+    @IsString({ each: true })
+    @IsOptional()
+    targetAthleteIds?: string[];
+
+    @ApiPropertyOptional({ description: 'Custom fields for the registration form', type: [CreateFormFieldDto] })
+    @IsArray()
+    @ValidateNested({ each: true })
+    @Type(() => CreateFormFieldDto)
+    @IsOptional()
+    fields?: CreateFormFieldDto[];
 
     @ApiPropertyOptional({ description: 'Status of the form', enum: RegistrationFormStatus, example: RegistrationFormStatus.DRAFT })
     @IsEnum(RegistrationFormStatus)

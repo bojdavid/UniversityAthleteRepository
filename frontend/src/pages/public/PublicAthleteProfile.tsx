@@ -1,12 +1,12 @@
 import * as React from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Button } from '../../components/common/Button';
+import { Button } from '../../lib/components/common/Button';
 import { Shield, ArrowLeft } from 'lucide-react';
 import { apiClient } from '../../lib/api/client';
-import { Spinner } from '../../components/common/Spinner';
+import { Spinner } from '../../lib/components/common/Spinner';
 import { useAuthStore } from '../../lib/stores/authStore';
-import { PublicAthleteHero } from '../../components/public/PublicAthleteHero';
-import { PublicAthleteDetails } from '../../components/public/PublicAthleteDetails';
+import { PublicAthleteHero } from '../../lib/components/public/PublicAthleteHero';
+import { PublicAthleteDetails } from '../../lib/components/public/PublicAthleteDetails';
 
 export const PublicAthleteProfile: React.FC = () => {
   const { id } = useParams();

@@ -1,49 +1,25 @@
 import * as React from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
-import { useNavigate, Link, Navigate } from 'react-router-dom';
-import { authApi } from '../../lib/api/auth';
-import { useAuthStore } from '../../lib/stores/authStore';
-import { Button } from '../../components/common/Button';
-import { Input } from '../../components/common/Input';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '../../components/common/Card';
+import { Link, Navigate } from 'react-router-dom';
+import { Button } from '../../lib/components/common/Button';
+import { Input } from '../../lib/components/common/Input';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '../../lib/components/common/Card';
 import { Shield } from 'lucide-react';
-
-const loginSchema = z.object({
-  email: z.string().email('Invalid email address'),
-  password: z.string().min(5, 'Password must be at least 5 characters'),
-});
-
-type LoginForm = z.infer<typeof loginSchema>;
+import { useLogin } from '../../lib/hooks/useLogin';
 
 export const LoginPage: React.FC = () => {
-  const navigate = useNavigate();
-  const { setAuth, token } = useAuthStore();
-  const [serverError, setServerError] = React.useState('');
-
   const {
+    token,
+    serverError,
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm<LoginForm>({
-    resolver: zodResolver(loginSchema),
-  });
+    errors,
+    isSubmitting,
+    onSubmit
+  } = useLogin();
 
   if (token) {
     return <Navigate to="/dashboard" replace />;
   }
-
-  const onSubmit = async (data: LoginForm) => {
-    try {
-      setServerError('');
-      const response = await authApi.login(data);
-      setAuth(response.accessToken, response.user);
-      navigate('/dashboard');
-    } catch (err: any) {
-      setServerError(err.response?.data?.message || 'Failed to login. Please check your credentials.');
-    }
-  };
 
   return (
     <div className="min-h-screen bg-background flex flex-col justify-center py-12 sm:px-6 lg:px-8">

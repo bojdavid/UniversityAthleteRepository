@@ -1,10 +1,15 @@
 import { IsUUID, IsString, IsBoolean, IsInt, IsOptional, MaxLength, IsNotEmpty } from 'class-validator';
-import { FormFieldType } from '../../registration-forms/entities/form-field-type.entity';
+import { FormFieldTypeEnum } from '../../registration-forms/entities/form-field.entity';
+import { IsEnum } from 'class-validator';
 
 export class CreateFormFieldDto {
     @IsUUID()
-    @IsNotEmpty()
-    formId: string;
+    @IsOptional()
+    id?: string;
+
+    @IsUUID()
+    @IsOptional()
+    formId?: string;
 
     @IsString()
     @MaxLength(255)
@@ -16,9 +21,9 @@ export class CreateFormFieldDto {
     @IsNotEmpty()
     fieldLabel: string;
 
-    @IsUUID()
+    @IsEnum(FormFieldTypeEnum)
     @IsNotEmpty()
-    fieldType: string;
+    fieldType: FormFieldTypeEnum;
 
     @IsBoolean()
     @IsOptional()

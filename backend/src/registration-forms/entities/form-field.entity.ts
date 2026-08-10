@@ -1,7 +1,14 @@
 import { Entity, Column, ManyToOne, OneToMany, JoinColumn, Index } from 'typeorm';
 import { BaseEntity } from '../../common/entities/base.entity';
 import { RegistrationForm } from './registration-form.entity';
-import { FormFieldType } from './form-field-type.entity';
+export enum FormFieldTypeEnum {
+    TEXT = 'TEXT',
+    NUMBER = 'NUMBER',
+    DATE = 'DATE',
+    SELECT = 'SELECT',
+    CHECKBOX = 'CHECKBOX',
+    RADIO = 'RADIO'
+}
 import { FormResponse } from './form-response.entity';
 
 // FILE: src/registration-forms/entities/form-field.entity.ts
@@ -26,9 +33,8 @@ export class FormField extends BaseEntity {
     @Column({ type: 'varchar', length: 255, name: 'field_label' })
     fieldLabel: string;
 
-    @ManyToOne(() => FormFieldType, (type) => type.formFields, { onDelete: 'RESTRICT' })
-    @JoinColumn({ name: 'field_type_id' })
-    fieldType: FormFieldType;
+    @Column({ type: 'enum', enum: FormFieldTypeEnum, default: FormFieldTypeEnum.TEXT, name: 'field_type' })
+    fieldType: FormFieldTypeEnum;
 
     @Column({ type: 'boolean', default: true, name: 'is_required' })
     isRequired: boolean;

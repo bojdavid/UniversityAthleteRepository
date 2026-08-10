@@ -1,9 +1,9 @@
 import * as React from 'react';
 import { useAuthStore } from '../../../lib/stores/authStore';
-import { AdminDashboardStats } from '../../../components/admin/AdminDashboardStats';
-import { AdminQuickActions } from '../../../components/admin/AdminQuickActions';
+import { AdminDashboardStats } from '../../../lib/components/admin/AdminDashboardStats';
+import { AdminQuickActions } from '../../../lib/components/admin/AdminQuickActions';
 
-import { AdminPendingCoaches } from '../../../components/admin/AdminPendingCoaches';
+import { AdminPendingCoaches } from '../../../lib/components/admin/AdminPendingCoaches';
 
 export const AdminDashboardHome: React.FC = () => {
   useAuthStore();

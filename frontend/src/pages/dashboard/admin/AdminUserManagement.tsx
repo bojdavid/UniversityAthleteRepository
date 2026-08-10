@@ -1,37 +1,14 @@
 import * as React from 'react';
-import { Card, CardContent } from '../../../components/common/Card';
-import { Button } from '../../../components/common/Button';
+import { Card, CardContent } from '../../../lib/components/common/Card';
+import { Button } from '../../../lib/components/common/Button';
 import { Search, Filter, UserPlus } from 'lucide-react';
-import { Input } from '../../../components/common/Input';
-import { AdminUserTable } from '../../../components/admin/AdminUserTable';
-
-import { apiClient } from '../../../lib/api/client';
-import { Spinner } from '../../../components/common/Spinner';
+import { Input } from '../../../lib/components/common/Input';
+import { AdminUserTable } from '../../../lib/components/admin/AdminUserTable';
+import { Spinner } from '../../../lib/components/common/Spinner';
+import { useAdminUserManagement } from '../../../lib/hooks/useAdminUserManagement';
 
 export const AdminUserManagement: React.FC = () => {
-  const [users, setUsers] = React.useState<any[]>([]);
-  const [loading, setLoading] = React.useState(true);
-
-  React.useEffect(() => {
-    const fetchUsers = async () => {
-      try {
-        const res = await apiClient.get('/users?limit=100');
-        const formattedUsers = res.data.data.map((user: any) => ({
-          name: `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email,
-          email: user.email,
-          role: user.role,
-          status: user.accountStatus,
-          date: new Date(user.createdAt).toLocaleDateString(),
-        }));
-        setUsers(formattedUsers);
-      } catch (err) {
-        console.error('Failed to fetch users', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchUsers();
-  }, []);
+  const { users, loading } = useAdminUserManagement();
 
   if (loading) {
     return (
@@ -70,4 +47,3 @@ export const AdminUserManagement: React.FC = () => {
     </div>
   );
 };
-

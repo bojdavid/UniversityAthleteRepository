@@ -1,6 +1,6 @@
 import * as React from 'react';
-import { Card, CardHeader, CardTitle, CardContent } from '../../../components/common/Card';
-import { Button } from '../../../components/common/Button';
+import { Card, CardHeader, CardTitle, CardContent } from '../../../lib/components/common/Card';
+import { Button } from '../../../lib/components/common/Button';
 import { Plus, Edit2, Trash2 } from 'lucide-react';
 import { apiClient } from '../../../lib/api/client';
 

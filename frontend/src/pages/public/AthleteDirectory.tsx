@@ -1,12 +1,12 @@
 import * as React from 'react';
 import { Link } from 'react-router-dom';
-import { Button } from '../../components/common/Button';
-import { Input } from '../../components/common/Input';
-import { Card, CardContent } from '../../components/common/Card';
-import { Badge } from '../../components/common/Badge';
+import { Button } from '../../lib/components/common/Button';
+import { Input } from '../../lib/components/common/Input';
+import { Card, CardContent } from '../../lib/components/common/Card';
+import { Badge } from '../../lib/components/common/Badge';
 import { Shield, Search, Filter } from 'lucide-react';
 import { apiClient } from '../../lib/api/client';
-import { Spinner } from '../../components/common/Spinner';
+import { Spinner } from '../../lib/components/common/Spinner';
 import { useAuthStore } from '../../lib/stores/authStore';
 
 export const AthleteDirectory: React.FC = () => {

@@ -1,12 +1,12 @@
 import * as React from 'react';
-import { Card, CardContent } from '../../../components/common/Card';
+import { Card, CardContent } from '../../../lib/components/common/Card';
 
 import { Search, Filter } from 'lucide-react';
-import { Input } from '../../../components/common/Input';
+import { Input } from '../../../lib/components/common/Input';
 import { apiClient } from '../../../lib/api/client';
-import { Spinner } from '../../../components/common/Spinner';
+import { Spinner } from '../../../lib/components/common/Spinner';
 import { useAuthStore } from '../../../lib/stores/authStore';
-import { AthleteRosterTable } from '../../../components/coach/AthleteRosterTable';
+import { AthleteRosterTable } from '../../../lib/components/coach/AthleteRosterTable';
 
 export const CoachRoster: React.FC = () => {
   const { user } = useAuthStore();

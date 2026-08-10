@@ -1,35 +1,14 @@
 import * as React from 'react';
-import { useAuthStore } from '../../../lib/stores/authStore';
 import { Link } from 'react-router-dom';
-import { Button } from '../../../components/common/Button';
-import { apiClient } from '../../../lib/api/client';
-import { Spinner } from '../../../components/common/Spinner';
-import { AthleteProfileSummary } from '../../../components/athlete/AthleteProfileSummary';
-import { AthleteDashboardStats } from '../../../components/athlete/AthleteDashboardStats';
-import { AthleteTeams } from '../../../components/athlete/AthleteTeams';
+import { Button } from '../../../lib/components/common/Button';
+import { Spinner } from '../../../lib/components/common/Spinner';
+import { AthleteProfileSummary } from '../../../lib/components/athlete/AthleteProfileSummary';
+import { AthleteDashboardStats } from '../../../lib/components/athlete/AthleteDashboardStats';
+import { AthleteTeams } from '../../../lib/components/athlete/AthleteTeams';
+import { useAthleteDashboard } from '../../../lib/hooks/useAthleteDashboard';
 
 export const AthleteDashboardHome: React.FC = () => {
-  const { user } = useAuthStore();
-  const [profile, setProfile] = React.useState<any>(null);
-  const [loading, setLoading] = React.useState(true);
-
-  React.useEffect(() => {
-    const fetchProfile = async () => {
-      if (!user?.athleteProfileId) {
-        setLoading(false);
-        return;
-      }
-      try {
-        const res = await apiClient.get(`/athletes/${user.athleteProfileId}`);
-        setProfile(res.data);
-      } catch (e) {
-        console.error("Failed to fetch athlete profile", e);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchProfile();
-  }, [user?.athleteProfileId]);
+  const { user, profile, pendingFormsCount, loading } = useAthleteDashboard();
 
   if (loading) {
     return (
@@ -59,9 +38,8 @@ export const AthleteDashboardHome: React.FC = () => {
       </div>
 
       <AthleteProfileSummary profile={profile} />
-      <AthleteDashboardStats profile={profile} />
+      <AthleteDashboardStats profile={profile} pendingFormsCount={pendingFormsCount} />
       <AthleteTeams sports={profile?.sports || []} />
     </div>
   );
 };
-

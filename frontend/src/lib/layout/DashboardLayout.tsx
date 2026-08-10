@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
-import { Button } from '../../components/common/Button';
+import { Button } from '../../lib/components/common/Button';
 import { LogOut, Home, Users, Settings, ClipboardList, Shield, Menu, X } from 'lucide-react';
 import { cn } from '../utils/cn';
 
@@ -35,6 +35,7 @@ export const DashboardLayout: React.FC = () => {
     } else if (role === 'athlete') {
       items.push(
         { name: 'My Forms', path: '/dashboard/forms', icon: <ClipboardList className="w-5 h-5" /> },
+        { name: 'My Team Members', path: '/dashboard/members', icon: <Users className="w-5 h-5" /> },
         { name: 'Edit Profile', path: '/dashboard/profile/athlete/edit', icon: <Settings className="w-5 h-5" /> }
       );
     }
@@ -73,7 +74,9 @@ export const DashboardLayout: React.FC = () => {
         </div>
         <nav className="flex-1 overflow-y-auto py-s3 px-s2 flex flex-col gap-1">
           {getNavItems().map((item) => {
-            const isActive = location.pathname === item.path || location.pathname.startsWith(item.path + '/');
+            const isActive = item.path === '/dashboard' 
+              ? location.pathname === '/dashboard' 
+              : location.pathname === item.path || location.pathname.startsWith(item.path + '/');
             return (
               <Link
                 key={item.path}

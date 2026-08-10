@@ -1,47 +1,15 @@
 import * as React from 'react';
-import { useAuthStore } from '../../../lib/stores/authStore';
 import { Link } from 'react-router-dom';
-import { Button } from '../../../components/common/Button';
-import { apiClient } from '../../../lib/api/client';
-import { Spinner } from '../../../components/common/Spinner';
-import { CoachProfileCard } from '../../../components/coach/CoachProfileCard';
-import { CoachDashboardStats } from '../../../components/coach/CoachDashboardStats';
-import { Card, CardContent } from '../../../components/common/Card';
+import { Button } from '../../../lib/components/common/Button';
+import { Spinner } from '../../../lib/components/common/Spinner';
+import { CoachProfileCard } from '../../../lib/components/coach/CoachProfileCard';
+import { CoachDashboardStats } from '../../../lib/components/coach/CoachDashboardStats';
+import { Card, CardContent } from '../../../lib/components/common/Card';
 import { AlertCircle } from 'lucide-react';
+import { useCoachDashboard } from '../../../lib/hooks/useCoachDashboard';
 
 export const CoachDashboardHome: React.FC = () => {
-  const { user } = useAuthStore();
-  const [profile, setProfile] = React.useState<any>(null);
-  const [sport, setSport] = React.useState<any>(null);
-  const [athletes, setAthletes] = React.useState<any[]>([]);
-  const [loading, setLoading] = React.useState(true);
-
-  React.useEffect(() => {
-    const fetchData = async () => {
-      if (!user?.coachProfileId) {
-        setLoading(false);
-        return;
-      }
-      try {
-        const profileRes = await apiClient.get(`/coaches/${user.coachProfileId}`);
-        const fetchedProfile = profileRes.data;
-        setProfile(fetchedProfile);
-
-        if (fetchedProfile.sport?.id) {
-          setSport(fetchedProfile.sport);
-
-          const athletesRes = await apiClient.get(`/athletes/sport/${fetchedProfile.sport.id}`);
-          setAthletes(athletesRes.data || []);
-        }
-      } catch (error) {
-        console.error('Failed to fetch coach dashboard data:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, [user]);
+  const { user, profile, sport, athletes, forms, loading } = useCoachDashboard();
 
   if (loading) {
     return (
@@ -89,7 +57,7 @@ export const CoachDashboardHome: React.FC = () => {
       </div>
 
       <CoachProfileCard profile={profile} sport={sport} />
-      <CoachDashboardStats athletes={athletes} />
+      <CoachDashboardStats athletes={athletes} forms={forms} />
     </div>
   );
 };

@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { LoginPage } from './pages/auth/LoginPage';
-import { RegisterPage } from './pages/auth/RegisterPage';
+import { RegisterPage } from './pages/auth/RegisterPage/index';
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
 import { ResetPasswordPage } from './pages/auth/ResetPasswordPage';
 import { ProtectedRoute } from './lib/layout/ProtectedRoute';
@@ -9,17 +9,21 @@ import { DashboardLayout } from './lib/layout/DashboardLayout';
 import { LandingPage } from './pages/public/LandingPage';
 import { AthleteDirectory } from './pages/public/AthleteDirectory';
 import { PublicAthleteProfile } from './pages/public/PublicAthleteProfile';
-import { PublicCoachProfile } from './pages/public/PublicCoachProfile';
+import { PublicCoachProfile } from './pages/public/PublicCoachProfile/index';
 
 import { useAuthStore } from './lib/stores/authStore';
 
 import { AthleteDashboardHome } from './pages/dashboard/athlete/AthleteDashboardHome';
 import { AthleteForms } from './pages/dashboard/athlete/AthleteForms';
+import { AthleteFillForm } from './pages/dashboard/athlete/AthleteFillForm/index';
 import { AthleteProfileEdit } from './pages/dashboard/athlete/AthleteProfileEdit';
+import { AthleteMembers } from './pages/dashboard/athlete/AthleteMembers';
 
 import { CoachDashboardHome } from './pages/dashboard/coach/CoachDashboardHome';
 import { CoachRoster } from './pages/dashboard/coach/CoachRoster';
 import { CoachRegistrations } from './pages/dashboard/coach/CoachRegistrations';
+import { CoachFormResponses } from './pages/dashboard/coach/CoachFormResponses/index';
+import { CoachCreateForm } from './pages/dashboard/coach/CoachCreateForm/index';
 import { CoachProfileEdit } from './pages/dashboard/coach/CoachProfileEdit';
 import { CoachAthleteProfile } from './pages/dashboard/coach/CoachAthleteProfile';
 
@@ -53,17 +57,22 @@ function App() {
           <Route element={<DashboardLayout />}>
             {/* Dynamic Dashboard Home */}
             <Route path="/dashboard" element={<RoleBasedDashboard />} />
-            
+
             {/* Athlete Routes */}
             <Route path="/dashboard/forms" element={<AthleteForms />} />
+            <Route path="/dashboard/forms/:id/fill" element={<AthleteFillForm />} />
+            <Route path="/dashboard/members" element={<AthleteMembers />} />
             <Route path="/dashboard/profile/athlete/edit" element={<AthleteProfileEdit />} />
-            
+
             {/* Coach Routes */}
             <Route path="/dashboard/roster" element={<CoachRoster />} />
             <Route path="/dashboard/roster/athlete/:id" element={<CoachAthleteProfile />} />
             <Route path="/dashboard/registrations" element={<CoachRegistrations />} />
+            <Route path="/dashboard/coach/registrations/new" element={<CoachCreateForm />} />
+            <Route path="/dashboard/coach/registrations/:id/edit" element={<CoachCreateForm />} />
+            <Route path="/dashboard/coach/registrations/:id/responses" element={<CoachFormResponses />} />
             <Route path="/dashboard/profile/coach/edit" element={<CoachProfileEdit />} />
-            
+
             {/* Admin Routes */}
             <Route path="/dashboard/users" element={<AdminUserManagement />} />
             <Route path="/dashboard/sports" element={<AdminSportsManagement />} />
