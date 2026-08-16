@@ -1,6 +1,6 @@
 import * as React from 'react';
-import { Card, CardHeader, CardTitle, CardContent } from '../common/Card';
-import { Mail, Phone, MessageCircle, Camera, Briefcase, Calendar } from 'lucide-react';
+import { Card, CardHeader, CardTitle, CardContent } from '../shared/Card';
+import { Mail, Phone, MessageCircle, Camera, Globe, Shield, Contact } from 'lucide-react';
 
 interface PublicCoachDetailsProps {
   email?: string;
@@ -20,75 +20,74 @@ export const PublicCoachDetails: React.FC<PublicCoachDetailsProps> = ({
   staffId,
 }) => {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Profile Details</CardTitle>
+    <Card className="rounded-2xl border-slate-200 shadow-xs bg-white overflow-hidden">
+      <CardHeader className="bg-slate-50/70 border-b border-slate-100 p-5">
+        <CardTitle className="text-base font-extrabold text-[#002147] flex items-center gap-2.5">
+          <Contact className="w-5 h-5 text-[#002147]" />
+          Official Contact & Staff ID
+        </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
-        {email && (
-          <div className="flex items-start gap-3">
-            <Mail className="w-5 h-5 text-on-surface-muted shrink-0 mt-0.5" />
+      <CardContent className="p-6 space-y-3">
+        {staffId && (
+          <div className="flex items-center gap-3 text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-100">
+            <Shield className="w-4 h-4 text-[#002147] shrink-0" />
             <div>
-              <div className="text-sm font-medium text-on-surface">Email</div>
-              <div className="text-sm text-on-surface-muted">{email}</div>
+              <span className="text-[10px] text-slate-400 font-bold uppercase block">University Staff ID</span>
+              <span className="font-mono font-bold text-slate-800">{staffId}</span>
             </div>
+          </div>
+        )}
+
+        {email && (
+          <div className="flex items-center gap-3 text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-100">
+            <Mail className="w-4 h-4 text-[#002147] shrink-0" />
+            <a href={`mailto:${email}`} className="hover:underline font-semibold truncate">
+              {email}
+            </a>
           </div>
         )}
         
         {phoneNumber && (
-          <div className="flex items-start gap-3">
-            <Phone className="w-5 h-5 text-on-surface-muted shrink-0 mt-0.5" />
-            <div>
-              <div className="text-sm font-medium text-on-surface">Phone</div>
-              <div className="text-sm text-on-surface-muted">{phoneNumber}</div>
-            </div>
+          <div className="flex items-center gap-3 text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-100">
+            <Phone className="w-4 h-4 text-[#002147] shrink-0" />
+            <a href={`tel:${phoneNumber}`} className="hover:underline font-semibold">
+              {phoneNumber}
+            </a>
           </div>
         )}
         
         {socialHandles?.twitter && (
-          <div className="flex items-start gap-3">
-            <MessageCircle className="w-5 h-5 text-on-surface-muted shrink-0 mt-0.5" />
-            <div>
-              <div className="text-sm font-medium text-on-surface">Twitter / X</div>
-              <a href={`https://twitter.com/${socialHandles.twitter.replace('@', '')}`} target="_blank" rel="noreferrer" className="text-sm text-primary hover:underline">
-                {socialHandles.twitter}
-              </a>
-            </div>
+          <div className="flex items-center gap-3 text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-100">
+            <MessageCircle className="w-4 h-4 text-[#002147] shrink-0" />
+            <a href={`https://twitter.com/${socialHandles.twitter.replace('@', '')}`} target="_blank" rel="noreferrer" className="hover:underline font-semibold">
+              @{socialHandles.twitter.replace('@', '')}
+            </a>
           </div>
         )}
 
         {socialHandles?.instagram && (
-          <div className="flex items-start gap-3">
-            <Camera className="w-5 h-5 text-on-surface-muted shrink-0 mt-0.5" />
-            <div>
-              <div className="text-sm font-medium text-on-surface">Instagram</div>
-              <a href={`https://instagram.com/${socialHandles.instagram.replace('@', '')}`} target="_blank" rel="noreferrer" className="text-sm text-primary hover:underline">
-                {socialHandles.instagram}
-              </a>
-            </div>
+          <div className="flex items-center gap-3 text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-100">
+            <Camera className="w-4 h-4 text-[#002147] shrink-0" />
+            <a href={`https://instagram.com/${socialHandles.instagram.replace('@', '')}`} target="_blank" rel="noreferrer" className="hover:underline font-semibold">
+              @{socialHandles.instagram.replace('@', '')}
+            </a>
           </div>
         )}
 
         {socialHandles?.linkedin && (
-          <div className="flex items-start gap-3">
-            <Briefcase className="w-5 h-5 text-on-surface-muted shrink-0 mt-0.5" />
-            <div>
-              <div className="text-sm font-medium text-on-surface">LinkedIn</div>
-              <a href={`https://${socialHandles.linkedin}`} target="_blank" rel="noreferrer" className="text-sm text-primary hover:underline">
-                View Profile
-              </a>
-            </div>
+          <div className="flex items-center gap-3 text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-100">
+            <Globe className="w-4 h-4 text-[#002147] shrink-0" />
+            <a href={`https://${socialHandles.linkedin}`} target="_blank" rel="noreferrer" className="hover:underline font-semibold truncate">
+              LinkedIn Profile
+            </a>
           </div>
         )}
 
-        <div className="flex items-start gap-3">
-          <Calendar className="w-5 h-5 text-on-surface-muted shrink-0 mt-0.5" />
-          <div>
-            <div className="text-sm font-medium text-on-surface">Staff ID</div>
-            <div className="text-sm text-on-surface-muted">{staffId || 'N/A'}</div>
-          </div>
-        </div>
+        {!email && !phoneNumber && !socialHandles && !staffId && (
+          <p className="text-xs text-slate-400 italic">No contact information recorded.</p>
+        )}
       </CardContent>
     </Card>
   );
 };
+

@@ -3,9 +3,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Link } from 'react-router-dom';
-import { Button } from '../common/Button';
-import { Input } from '../common/Input';
-import { CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '../common/Card';
+import { Button } from '../shared/Button';
+import { Input } from '../shared/Input';
 
 const baseSchema = {
   email: z.string().email('Invalid email address'),
@@ -30,7 +29,7 @@ interface Sport {
 
 interface CoachRegistrationFormProps {
   onSubmit: (data: CoachForm) => Promise<void>;
-  serverError: string;
+  serverError?: string;
   sports: Sport[];
 }
 
@@ -44,53 +43,51 @@ export const CoachRegistrationForm: React.FC<CoachRegistrationFormProps> = ({ on
   });
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)}>
-      <CardHeader className="pt-6">
-        <CardTitle>Coach Registration</CardTitle>
-        <CardDescription>Join as a team coach</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4 pt-4">
-        {serverError && (
-          <div className="bg-error/10 text-error p-3 rounded-md text-sm border border-error/20">
-            {serverError}
-          </div>
-        )}
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Input label="First Name" {...register('firstName')} error={errors.firstName?.message} />
-          <Input label="Last Name" {...register('lastName')} error={errors.lastName?.message} />
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      {serverError && (
+        <div className="bg-rose-50 text-rose-700 p-3.5 rounded-xl text-xs font-semibold border border-rose-200">
+          {serverError}
         </div>
+      )}
+      
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Input label="First Name" placeholder="e.g. Coach Ade" {...register('firstName')} error={errors.firstName?.message} />
+        <Input label="Last Name" placeholder="e.g. Ogunleye" {...register('lastName')} error={errors.lastName?.message} />
+      </div>
 
-        <Input label="Email" type="email" {...register('email')} error={errors.email?.message} />
-        <Input label="Phone Number" {...register('phoneNumber')} error={errors.phoneNumber?.message} />
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Input label="Staff ID" {...register('staffId')} error={errors.staffId?.message} />
-          <div className="space-y-1">
-            <label className="block text-sm font-medium text-on-surface">Primary Sport</label>
-            <select
-              {...register('sportId')}
-              className="flex h-10 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-on-surface ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-on-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <option value="">Select a sport...</option>
-              {sports.map((s) => (
-                <option key={s.id} value={s.id}>{s.name}</option>
-              ))}
-            </select>
-            {errors.sportId && <p className="text-sm text-error">{errors.sportId.message}</p>}
-          </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Input label="Staff Email" type="email" placeholder="coach.ade@ui.edu.ng" {...register('email')} error={errors.email?.message} />
+        <Input label="Phone Number" placeholder="+234 802 345 6789" {...register('phoneNumber')} error={errors.phoneNumber?.message} />
+      </div>
+      
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Input label="University Staff ID" placeholder="e.g. UI/STAFF/7821" {...register('staffId')} error={errors.staffId?.message} />
+        <div className="space-y-1.5">
+          <label className="text-xs font-bold text-[#002147] uppercase tracking-wider block">Assigned Varsity Sport</label>
+          <select
+            {...register('sportId')}
+            className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:border-[#002147] focus:bg-white transition-all cursor-pointer"
+          >
+            <option value="">Select sporting division...</option>
+            {sports.map((s) => (
+              <option key={s.id} value={s.id}>{s.name}</option>
+            ))}
+          </select>
+          {errors.sportId && <p className="text-xs text-rose-600 font-semibold">{errors.sportId.message}</p>}
         </div>
+      </div>
 
-        <Input label="Password" type="password" {...register('password')} error={errors.password?.message} />
-      </CardContent>
-      <CardFooter className="flex flex-col gap-4">
-        <Button type="submit" className="w-full" isLoading={isSubmitting}>
-          Register as Coach
+      <Input label="Create Secure Password" type="password" placeholder="At least 5 characters" {...register('password')} error={errors.password?.message} />
+
+      <div className="pt-4 border-t border-slate-100 flex flex-col gap-3">
+        <Button type="submit" variant="accent" size="lg" className="w-full text-sm font-bold shadow-md" isLoading={isSubmitting}>
+          Register as Head Coach
         </Button>
-        <div className="text-sm text-center text-on-surface-muted">
-          Already have an account? <Link to="/login" className="font-semibold text-primary hover:underline">Sign In</Link>
+        <div className="text-xs text-center text-slate-500">
+          Already have an account? <Link to="/login" className="font-bold text-[#002147] hover:underline">Sign In</Link>
         </div>
-      </CardFooter>
+      </div>
     </form>
   );
 };
+

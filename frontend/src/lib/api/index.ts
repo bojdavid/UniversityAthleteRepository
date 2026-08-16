@@ -6,3 +6,5 @@ export * from './forms';
 export * from './sports';
 export * from './faculties';
 export * from './users';
+export * from './competitions';
+export * from './achievements';

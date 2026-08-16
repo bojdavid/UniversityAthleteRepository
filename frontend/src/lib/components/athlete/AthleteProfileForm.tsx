@@ -2,13 +2,13 @@ import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { Button } from '../common/Button';
-import { Input } from '../common/Input';
-import { Select } from '../common/Select';
-import { Textarea } from '../common/Textarea';
-import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '../common/Card';
-import { AlertCircle, CheckCircle2, Plus, X } from 'lucide-react';
-import { ProfileImageUpload } from '../common/ProfileImageUpload';
+import { Button } from '../shared/Button';
+import { Input } from '../shared/Input';
+import { Select } from '../shared/Select';
+import { Textarea } from '../shared/Textarea';
+import { Card, CardContent, CardFooter } from '../shared/Card';
+import { AlertCircle, CheckCircle2, Plus, X, Edit2, Trophy, GraduationCap } from 'lucide-react';
+import { ProfileImageUpload } from '../shared/ProfileImageUpload';
 
 export const athleteSchema = z.object({
   firstName: z.string().min(1, 'First name is required'),
@@ -60,6 +60,7 @@ export const AthleteProfileForm: React.FC<AthleteProfileFormProps> = ({
     register,
     handleSubmit,
     watch,
+    reset,
     setValue,
     formState: { errors }
   } = useForm<AthleteFormValues>({
@@ -89,91 +90,128 @@ export const AthleteProfileForm: React.FC<AthleteProfileFormProps> = ({
     setValue('sportIds', currentSportIds.filter(id => id !== idToRemove), { shouldValidate: true });
   };
 
+  const handleCancel = () => {
+    reset(defaultValues);
+    setIsEditing(false);
+  };
+
   return (
-    <Card>
+    <Card className="rounded-3xl border border-slate-200 shadow-sm bg-white overflow-hidden">
       <form onSubmit={handleSubmit(onSubmit)}>
-        <CardHeader>
-          <CardTitle>Profile Details</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
+        {/* Card Header with Edit Toggle */}
+        <div className="p-6 sm:p-8 bg-slate-50/70 border-b border-slate-100 flex items-center justify-between">
+          <div>
+            <h2 className="text-lg font-extrabold text-[#002147]">Personal & Athletic Information</h2>
+            <p className="text-xs text-slate-500 mt-0.5">Keep your platform registration current and accurate.</p>
+          </div>
+          {!isEditing ? (
+            <Button 
+              type="button" 
+              variant="accent" 
+              size="sm" 
+              className="text-xs font-bold gap-1.5"
+              onClick={() => setIsEditing(true)}
+            >
+              <Edit2 className="w-3.5 h-3.5" />
+              <span>Edit Details</span>
+            </Button>
+          ) : (
+            <span className="text-xs font-bold text-amber-700 bg-amber-100 px-3 py-1 rounded-full">
+              Editing Mode
+            </span>
+          )}
+        </div>
+
+        <CardContent className="p-6 sm:p-8 space-y-6">
           {error && (
-            <div className="flex items-center gap-2 p-3 bg-error/10 text-error rounded-md text-sm border border-error/20">
+            <div className="flex items-center gap-2.5 p-4 bg-rose-50 text-rose-700 rounded-2xl text-xs font-semibold border border-rose-200">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <p>{error}</p>
             </div>
           )}
           {success && (
-            <div className="flex items-center gap-2 p-3 bg-success/10 text-success rounded-md text-sm border border-success/20">
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
-              <p>Profile updated successfully!</p>
+            <div className="flex items-center gap-2.5 p-4 bg-emerald-50 text-emerald-800 rounded-2xl text-xs font-semibold border border-emerald-200">
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+              <p>Athlete record saved successfully!</p>
             </div>
           )}
 
-          <div className="flex items-center justify-center mb-6">
+          {/* Headshot Section */}
+          <div className="flex flex-col items-center justify-center p-6 bg-slate-50 rounded-2xl border border-slate-100">
+            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">Official Headshot</p>
             <ProfileImageUpload 
               currentImageUrl={watch('profilePhoto')}
               disabled={!isEditing}
               onUploadSuccess={(url) => setValue('profilePhoto', url)}
             />
+            <p className="text-[11px] text-slate-400 mt-3 text-center">
+              {isEditing ? 'Click photo to upload a clean, forward-facing athlete headshot' : 'Institutional profile picture'}
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Input label="First Name" {...register('firstName')} error={errors.firstName?.message} disabled={!isEditing} />
-            <Input label="Last Name" {...register('lastName')} error={errors.lastName?.message} disabled={!isEditing} />
-            <Input label="Other Name" {...register('otherName')} error={errors.otherName?.message} disabled={!isEditing} />
-          </div>
+          {/* Personal Information */}
+          <div className="space-y-4">
+            <h3 className="text-xs font-bold text-[#002147] uppercase tracking-wider border-b border-slate-100 pb-2">
+              Personal Information
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <Input label="First Name" placeholder="e.g. Oluwaseun" {...register('firstName')} error={errors.firstName?.message} disabled={!isEditing} />
+              <Input label="Last Name" placeholder="e.g. Adebayo" {...register('lastName')} error={errors.lastName?.message} disabled={!isEditing} />
+              <Input label="Other Name" placeholder="Optional" {...register('otherName')} error={errors.otherName?.message} disabled={!isEditing} />
+            </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Input label="Phone Number" {...register('phoneNumber')} error={errors.phoneNumber?.message} disabled={!isEditing} />
-            <Select label="Gender" {...register('gender')} error={errors.gender?.message} disabled={!isEditing}>
-              <option value="">Select Gender</option>
-              <option value="male">Male</option>
-              <option value="female">Female</option>
-              <option value="other">Other</option>
-            </Select>
-            <Input type="date" label="Date of Birth" {...register('dateOfBirth')} error={errors.dateOfBirth?.message} disabled={!isEditing} />
-          </div>
-
-          <Textarea label="Biography" {...register('biography')} error={errors.biography?.message} disabled={!isEditing} rows={4} placeholder="Tell us about your athletic journey..." />
-
-          <div className="pt-4 pb-2 border-t border-border">
-            <h3 className="text-h6 font-semibold text-on-surface mb-4">Social Handles</h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Input label="Twitter / X" {...register('socialHandles.twitter')} disabled={!isEditing} placeholder="@username" />
-              <Input label="Instagram" {...register('socialHandles.instagram')} disabled={!isEditing} placeholder="@username" />
-              <Input label="LinkedIn" {...register('socialHandles.linkedin')} disabled={!isEditing} placeholder="linkedin.com/in/username" />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <Input label="Direct Phone Number" placeholder="+234 801..." {...register('phoneNumber')} error={errors.phoneNumber?.message} disabled={!isEditing} />
+              <Select label="Gender" {...register('gender')} error={errors.gender?.message} disabled={!isEditing}>
+                <option value="">Select Gender</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+              </Select>
+              <Input type="date" label="Date of Birth" {...register('dateOfBirth')} error={errors.dateOfBirth?.message} disabled={!isEditing} />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Select label="Faculty" {...register('facultyId')} error={errors.facultyId?.message} disabled={!isEditing}>
-              <option value="">Select Faculty</option>
-              {faculties.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
-            </Select>
-            
-            <Select label="Department" {...register('departmentId')} error={errors.departmentId?.message} disabled={!isEditing || !selectedFacultyId}>
-              <option value="">Select Department</option>
-              {availableDepartments.map((d: any) => <option key={d.id} value={d.id}>{d.name}</option>)}
-            </Select>
+          {/* Academic Standing */}
+          <div className="space-y-4 pt-2">
+            <h3 className="text-xs font-bold text-[#002147] uppercase tracking-wider border-b border-slate-100 pb-2 flex items-center gap-2">
+              <GraduationCap className="w-4 h-4 text-[#002147]" />
+              Academic Standing & Division
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Select label="Faculty" {...register('facultyId')} error={errors.facultyId?.message} disabled={!isEditing}>
+                <option value="">Select Faculty</option>
+                {faculties.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
+              </Select>
+              
+              <Select label="Department" {...register('departmentId')} error={errors.departmentId?.message} disabled={!isEditing || !selectedFacultyId}>
+                <option value="">Select Department</option>
+                {availableDepartments.map((d: any) => <option key={d.id} value={d.id}>{d.name}</option>)}
+              </Select>
+            </div>
           </div>
 
-          <div className="flex flex-col gap-2 border-t border-border pt-4 mt-4">
-            <label className="text-sm font-medium text-on-surface">Sports</label>
+          {/* Enrolled Sports Codes */}
+          <div className="space-y-4 pt-2">
+            <h3 className="text-xs font-bold text-[#002147] uppercase tracking-wider border-b border-slate-100 pb-2 flex items-center gap-2">
+              <Trophy className="w-4 h-4 text-[#FFD700]" />
+              Enrolled Varsity Sports Codes
+            </h3>
             
             {currentSportIds.length > 0 ? (
               <div className="flex flex-wrap gap-2 mb-2">
                 {currentSportIds.map(id => {
                   const sport = sports.find(s => s.id === id);
                   return (
-                    <div key={id} className="flex items-center gap-2 bg-primary/10 text-primary px-3 py-1.5 rounded-full text-sm font-medium">
-                      {sport?.name || 'Unknown Sport'}
+                    <div key={id} className="flex items-center gap-2 bg-[#E4F1FF] text-[#002147] border border-[#002147]/15 px-3 py-1.5 rounded-full text-xs font-bold shadow-2xs">
+                      <span>{sport?.name || 'Varsity Sport'}</span>
                       {isEditing && (
                         <button 
                           type="button" 
                           onClick={() => handleRemoveSport(id)}
-                          className="text-primary hover:text-error transition-colors"
+                          className="text-[#002147] hover:text-rose-600 transition-colors"
                         >
-                          <X className="w-4 h-4" />
+                          <X className="w-3.5 h-3.5" />
                         </button>
                       )}
                     </div>
@@ -181,22 +219,23 @@ export const AthleteProfileForm: React.FC<AthleteProfileFormProps> = ({
                 })}
               </div>
             ) : (
-              <p className="text-sm text-on-surface-muted italic">No sports selected.</p>
+              <p className="text-xs text-slate-400 italic">No varsity sports selected.</p>
             )}
             {errors.sportIds && (
-              <span className="text-sm text-error">{errors.sportIds.message}</span>
+              <span className="text-xs text-rose-600 font-semibold">{errors.sportIds.message}</span>
             )}
 
             {isEditing && (
-              <div className="flex items-end gap-2 mt-2">
+              <div className="flex items-end gap-3 mt-3 p-4 bg-slate-50 rounded-2xl border border-slate-100">
                 <div className="flex-1">
                   <Select 
+                    label="Add Another Sport Division"
                     value={pendingSportId} 
                     onChange={(e) => setPendingSportId(e.target.value)}
                     disabled={availableSports.length === 0}
                   >
                     <option value="">
-                      {availableSports.length === 0 ? 'All sports added' : 'Select another sport...'}
+                      {availableSports.length === 0 ? 'All sports codes added' : 'Select another sport...'}
                     </option>
                     {availableSports.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
                   </Select>
@@ -206,21 +245,54 @@ export const AthleteProfileForm: React.FC<AthleteProfileFormProps> = ({
                   onClick={handleAddSport} 
                   disabled={!pendingSportId}
                   variant="secondary"
+                  className="text-xs font-bold"
                 >
-                  <Plus className="w-4 h-4 mr-1" /> Add
+                  <Plus className="w-4 h-4 mr-1" /> Add Code
                 </Button>
               </div>
             )}
           </div>
 
+          {/* Athletic Statement & Biography */}
+          <div className="space-y-4 pt-2">
+            <h3 className="text-xs font-bold text-[#002147] uppercase tracking-wider border-b border-slate-100 pb-2">
+              Athletic Statement & Biography
+            </h3>
+            <Textarea 
+              label="Biography & Honors" 
+              {...register('biography')} 
+              error={errors.biography?.message} 
+              disabled={!isEditing} 
+              rows={4} 
+              placeholder="Tell coaches and platform scouts about your athletic career, medals, and aspirations..." 
+            />
+          </div>
+
+          {/* Social Handles */}
+          <div className="space-y-4 pt-2">
+            <h3 className="text-xs font-bold text-[#002147] uppercase tracking-wider border-b border-slate-100 pb-2">
+              Public & Professional Social Handles
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <Input label="Twitter / X" {...register('socialHandles.twitter')} disabled={!isEditing} placeholder="@username" />
+              <Input label="Instagram" {...register('socialHandles.instagram')} disabled={!isEditing} placeholder="@username" />
+              <Input label="LinkedIn" {...register('socialHandles.linkedin')} disabled={!isEditing} placeholder="linkedin.com/in/username" />
+            </div>
+          </div>
         </CardContent>
+
         {isEditing && (
-          <CardFooter className="flex justify-end gap-3 pt-6 border-t border-border mt-6">
-            <Button variant="ghost" type="button" onClick={() => setIsEditing(false)}>Cancel</Button>
-            <Button type="submit" isLoading={isLoading}>Save Changes</Button>
+          <CardFooter className="flex justify-end gap-3 p-6 sm:p-8 bg-slate-50/70 border-t border-slate-100">
+            <Button variant="outline" type="button" onClick={handleCancel} disabled={isLoading} className="text-xs font-bold">
+              Cancel
+            </Button>
+            <Button variant="accent" type="submit" isLoading={isLoading} className="text-xs font-bold shadow-sm">
+              Save Athlete Record
+            </Button>
           </CardFooter>
         )}
       </form>
     </Card>
   );
 };
+

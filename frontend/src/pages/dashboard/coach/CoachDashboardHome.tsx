@@ -1,12 +1,12 @@
 import * as React from 'react';
 import { Link } from 'react-router-dom';
-import { Button } from '../../../lib/components/common/Button';
-import { Spinner } from '../../../lib/components/common/Spinner';
+import { Button } from '../../../lib/components/shared/Button';
+import { Spinner } from '../../../lib/components/shared/Spinner';
 import { CoachProfileCard } from '../../../lib/components/coach/CoachProfileCard';
 import { CoachDashboardStats } from '../../../lib/components/coach/CoachDashboardStats';
-import { Card, CardContent } from '../../../lib/components/common/Card';
-import { AlertCircle } from 'lucide-react';
-import { useCoachDashboard } from '../../../lib/hooks/useCoachDashboard';
+import { Card, CardContent } from '../../../lib/components/shared/Card';
+import { AlertCircle, Trophy, Settings } from 'lucide-react';
+import { useCoachDashboard } from '../../../lib/hooks/coach/useCoachDashboard';
 
 export const CoachDashboardHome: React.FC = () => {
   const { user, profile, sport, athletes, forms, loading } = useCoachDashboard();
@@ -49,9 +49,18 @@ export const CoachDashboardHome: React.FC = () => {
             Welcome back, {profile ? `${profile.firstName} ${profile.lastName}` : user?.email}
           </p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <Link to="/dashboard/competitions">
+            <Button variant="outline" className="text-xs font-bold flex items-center gap-1.5">
+              <Trophy className="w-4 h-4 text-[#FFD700]" />
+              <span>Competitions & Honors</span>
+            </Button>
+          </Link>
           <Link to="/dashboard/profile/coach/edit">
-            <Button>Edit Profile</Button>
+            <Button variant="secondary" className="text-xs font-semibold flex items-center gap-1.5">
+              <Settings className="w-4 h-4" />
+              <span>Edit Profile</span>
+            </Button>
           </Link>
         </div>
       </div>

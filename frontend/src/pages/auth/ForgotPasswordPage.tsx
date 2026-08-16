@@ -4,16 +4,14 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Link } from 'react-router-dom';
 import { authApi } from '../../lib/api/auth';
-import { Button } from '../../lib/components/common/Button';
-import { Input } from '../../lib/components/common/Input';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '../../lib/components/common/Card';
-import { Shield } from 'lucide-react';
+import { Trophy } from 'lucide-react';
+import { ForgotPasswordForm } from '../../lib/components/auth/ForgotPasswordForm';
 
 const forgotPasswordSchema = z.object({
   email: z.string().email('Invalid email address'),
 });
 
-type ForgotPasswordForm = z.infer<typeof forgotPasswordSchema>;
+type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
 
 export const ForgotPasswordPage: React.FC = () => {
   const [loading, setLoading] = React.useState(false);
@@ -24,11 +22,11 @@ export const ForgotPasswordPage: React.FC = () => {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<ForgotPasswordForm>({
+  } = useForm<ForgotPasswordFormData>({
     resolver: zodResolver(forgotPasswordSchema),
   });
 
-  const onSubmit = async (data: ForgotPasswordForm) => {
+  const onSubmit = async (data: ForgotPasswordFormData) => {
     try {
       setLoading(true);
       setApiError('');
@@ -42,54 +40,31 @@ export const ForgotPasswordPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        <div className="flex flex-col items-center gap-2 mb-8">
-          <Shield className="w-12 h-12 text-primary" />
-          <h1 className="text-h3 font-bold text-primary">AthleteRepo</h1>
-        </div>
+    <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4 relative overflow-hidden">
+      <div className="absolute inset-0 opacity-5 bg-[radial-gradient(#002147_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none" />
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Forgot Password</CardTitle>
-            <CardDescription>
-              Enter your email address and we'll send you a link to reset your password.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {success ? (
-              <div className="p-4 bg-success/10 text-success rounded-md text-sm border border-success/20">
-                If an account with that email exists, a password reset link has been sent. Please check your inbox.
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-                {apiError && (
-                  <div className="p-3 text-sm text-error bg-error/10 border border-error/20 rounded-md">
-                    {apiError}
-                  </div>
-                )}
+      <div className="w-full max-w-md relative z-10">
+        <Link to="/" className="flex items-center justify-center gap-3 mb-6 group">
+          <div className="w-12 h-12 rounded-2xl bg-[#002147] text-[#FFD700] flex items-center justify-center shadow-lg border border-[#FFD700]/30 group-hover:scale-105 transition-transform">
+            <Trophy className="w-6 h-6" />
+          </div>
+          <div>
+            <span className="text-xl font-black tracking-tight text-[#002147] block">UI ATHLETICS</span>
+            <span className="text-[10px] font-bold tracking-widest text-[#FFD700] bg-[#002147] px-1.5 py-0.2 rounded uppercase block">
+              Repository Portal
+            </span>
+          </div>
+        </Link>
 
-                <Input
-                  label="Email"
-                  type="email"
-                  placeholder="name@university.edu.ng"
-                  {...register('email')}
-                  error={errors.email?.message}
-                />
-
-                <Button type="submit" className="w-full" isLoading={loading}>
-                  Send Reset Link
-                </Button>
-              </form>
-            )}
-          </CardContent>
-          <CardFooter className="flex justify-center text-sm text-on-surface-muted">
-            Remember your password?{' '}
-            <Link to="/login" className="text-primary hover:underline ml-1 font-medium">
-              Log in
-            </Link>
-          </CardFooter>
-        </Card>
+        <ForgotPasswordForm
+          success={success}
+          apiError={apiError}
+          register={register}
+          handleSubmit={handleSubmit}
+          onSubmit={onSubmit}
+          errors={errors}
+          loading={loading}
+        />
       </div>
     </div>
   );

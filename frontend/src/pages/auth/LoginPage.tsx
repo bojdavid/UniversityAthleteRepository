@@ -1,10 +1,8 @@
 import * as React from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { Button } from '../../lib/components/common/Button';
-import { Input } from '../../lib/components/common/Input';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '../../lib/components/common/Card';
-import { Shield } from 'lucide-react';
-import { useLogin } from '../../lib/hooks/useLogin';
+import { Trophy } from 'lucide-react';
+import { useLogin } from '../../lib/hooks/auth/useLogin';
+import { LoginForm } from '../../lib/components/auth/LoginForm';
 
 export const LoginPage: React.FC = () => {
   const {
@@ -14,7 +12,7 @@ export const LoginPage: React.FC = () => {
     handleSubmit,
     errors,
     isSubmitting,
-    onSubmit
+    onSubmit,
   } = useLogin();
 
   if (token) {
@@ -22,67 +20,39 @@ export const LoginPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="flex justify-center text-primary">
-          <Shield className="w-12 h-12" />
-        </div>
-        <h2 className="mt-6 text-center text-display text-primary font-bold">
-          Welcome Back
+    <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+      <div className="absolute inset-0 opacity-5 bg-[radial-gradient(#002147_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none" />
+
+      <div className="sm:mx-auto sm:w-full sm:max-w-md relative z-10">
+        <Link to="/" className="flex items-center justify-center gap-3 mb-6 group">
+          <div className="w-12 h-12 rounded-2xl bg-[#002147] text-[#FFD700] flex items-center justify-center shadow-lg border border-[#FFD700]/30 group-hover:scale-105 transition-transform">
+            <Trophy className="w-6 h-6" />
+          </div>
+          <div>
+            <span className="text-xl font-black tracking-tight text-[#002147] block">UI ATHLETICS</span>
+            <span className="text-[10px] font-bold tracking-widest text-[#FFD700] bg-[#002147] px-1.5 py-0.2 rounded uppercase block">
+              Repository Portal
+            </span>
+          </div>
+        </Link>
+
+        <h2 className="text-center text-2xl sm:text-3xl font-extrabold text-[#002147] tracking-tight">
+          Sign In to Portal
         </h2>
-        <p className="mt-2 text-center text-sm text-on-surface-muted">
-          Sign in to your account
+        <p className="mt-1.5 text-center text-xs sm:text-sm text-slate-500">
+          Access your varsity athlete profile, coaching roster, or admin console
         </p>
       </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <Card className="shadow-modal">
-          <form onSubmit={handleSubmit(onSubmit)}>
-            <CardHeader>
-              <CardTitle>Login</CardTitle>
-              <CardDescription>Enter your credentials to access the portal</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4 pt-4">
-              {serverError && (
-                <div className="bg-error/10 text-error p-3 rounded-md text-sm border border-error/20">
-                  {serverError}
-                </div>
-              )}
-              <Input
-                label="Email"
-                type="email"
-                {...register('email')}
-                error={errors.email?.message}
-                placeholder="you@example.com"
-              />
-              <div className="space-y-1">
-                <Input
-                  label="Password"
-                  type="password"
-                  {...register('password')}
-                  error={errors.password?.message}
-                  placeholder="••••••••"
-                />
-                <div className="flex justify-end">
-                  <Link to="/forgot-password" className="text-sm font-medium text-primary hover:underline">
-                    Forgot password?
-                  </Link>
-                </div>
-              </div>
-            </CardContent>
-            <CardFooter className="flex flex-col gap-4">
-              <Button type="submit" className="w-full" isLoading={isSubmitting}>
-                Sign In
-              </Button>
-              <div className="text-sm text-center text-on-surface-muted">
-                Don't have an account?{' '}
-                <Link to="/register" className="font-semibold text-primary hover:underline">
-                  Register here
-                </Link>
-              </div>
-            </CardFooter>
-          </form>
-        </Card>
+      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md relative z-10">
+        <LoginForm
+          serverError={serverError || undefined}
+          register={register}
+          handleSubmit={handleSubmit}
+          onSubmit={onSubmit}
+          errors={errors}
+          isSubmitting={isSubmitting}
+        />
       </div>
     </div>
   );

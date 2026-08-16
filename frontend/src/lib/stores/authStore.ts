@@ -8,6 +8,7 @@ export interface User {
   email: string;
   role: Role;
   accountStatus: string;
+  isCaptain?: boolean;
   athleteProfileId?: string;
   coachProfileId?: string;
   adminProfileId?: string;

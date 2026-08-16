@@ -1,0 +1,2 @@
+// Captain domain hooks
+export {};

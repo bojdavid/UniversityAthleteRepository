@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { useParams } from 'react-router-dom';
-import { Spinner } from '../../../../lib/components/common/Spinner';
-import { useAthleteForm } from '../../../../lib/hooks/useAthleteForm';
+import { Spinner } from '../../../../lib/components/shared/Spinner';
+import { useAthleteForm } from '../../../../lib/hooks/athletes/useAthleteForm';
 
 import { AthleteFormHeader } from '../../../../lib/components/athlete/AthleteFormHeader';
 import { AthleteFormFieldsRenderer } from '../../../../lib/components/athlete/AthleteFormFieldsRenderer';

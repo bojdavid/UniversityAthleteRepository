@@ -1,0 +1,2 @@
+// Generic shared hooks
+export {};

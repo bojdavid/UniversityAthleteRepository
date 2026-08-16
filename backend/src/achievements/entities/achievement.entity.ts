@@ -4,25 +4,27 @@ import { User } from '../../users/entities/user.entity';
 import { AthleteProfile } from '../../athletes/entities/athlete-profile.entity';
 import { AchievementType } from './achievement-type.entity';
 import { Competition } from '../../competitions/entities/competition.entity';
+import { CompetitionCriteria } from '../../competitions/entities/competition-criteria.entity';
+import { Sport } from '../../sports/entities/sport.entity';
 
-// FILE: src/achievements/entities/achievement.entity.ts
-// CHANGE:
-//   - athleteProfile relation changed CASCADE -> RESTRICT. An athlete's
-//     achievements must never be destroyed as a side effect of deleting the
-//     athlete's account. (Fix 1)
-//   - metadata / GIN index REMOVED. title, description, category, issuer,
-//     dateAwarded, and achievementType already cover everything the SRS
-//     asks for; nothing in scope reads or writes arbitrary extra data here.
-//     (Fix, Optional #2)
-// ============================================================================
+export enum MedalResult {
+    GOLD = 'gold',
+    SILVER = 'silver',
+    BRONZE = 'bronze',
+    PARTICIPATED = 'participated',
+}
 
 @Entity('achievements')
 @Index(['athleteProfile'])
 @Index(['competition'])
+@Index(['competitionCriteria'])
+@Index(['sport'])
 @Index(['achievementType'])
+@Index(['medalResult'])
 @Index(['reviewStatus'])
 @Index(['reviewedBy'])
 @Index(['dateAwarded'])
+@Index(['year'])
 export class Achievement extends BaseEntity {
     @ManyToOne(() => AthleteProfile, (profile) => profile.achievements, { onDelete: 'RESTRICT' })
     @JoinColumn({ name: 'athlete_profile_id' })
@@ -32,17 +34,34 @@ export class Achievement extends BaseEntity {
     @JoinColumn({ name: 'competition_id' })
     competition: Competition | null;
 
+    @ManyToOne(() => CompetitionCriteria, (crit) => crit.achievements, { onDelete: 'SET NULL', nullable: true })
+    @JoinColumn({ name: 'competition_criteria_id' })
+    competitionCriteria: CompetitionCriteria | null;
+
+    @ManyToOne(() => Sport, { onDelete: 'SET NULL', nullable: true })
+    @JoinColumn({ name: 'sport_id' })
+    sport: Sport | null;
+
     @Column({ type: 'varchar', length: 255 })
     title: string;
 
     @Column({ type: 'text', nullable: true })
     description: string | null;
 
+    @Column({ type: 'varchar', length: 50, nullable: true, name: 'medal_result' })
+    medalResult: string | null;
+
     @Column({ type: 'varchar', length: 100, nullable: true })
     category: string | null;
 
     @Column({ type: 'varchar', length: 255, nullable: true })
     issuer: string | null;
+
+    @Column({ type: 'int', nullable: true })
+    month: number | null;
+
+    @Column({ type: 'int', nullable: true })
+    year: number | null;
 
     @Column({ type: 'date', nullable: true, name: 'date_awarded' })
     dateAwarded: Date | null;
@@ -75,6 +94,3 @@ export class Achievement extends BaseEntity {
     @VersionColumn()
     version: number;
 }
-
-// ============================================================================
-// 20. COMPETITION ENTITY

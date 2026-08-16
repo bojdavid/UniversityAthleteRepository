@@ -25,6 +25,27 @@ paths:
       summary: Create a new Admin user
       tags: &a2
         - Users
+  /users/me/profile-image:
+    post:
+      description: Upload a new profile image for the current user.
+      operationId: UsersController_uploadProfileImage
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: Image uploaded successfully
+      security: *a1
+      summary: Upload profile image
+      tags: *a2
   /users:
     get:
       description: "[Admin Only] Retrieve a paginated list of all users."
@@ -227,6 +248,40 @@ paths:
       security: *a3
       summary: Register a legacy athlete
       tags: *a4
+  /athletes/sport/{sportId}:
+    get:
+      description: "[Public] Retrieve active athletes for a specific sport."
+      operationId: AthletesController_getSportAthletes
+      parameters:
+        - name: sportId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Returns a list of athletes
+      security: *a3
+      summary: Get athletes in a sport
+      tags: *a4
+  /athletes/{id}/public:
+    get:
+      description: "[Public] Retrieve a public view of an athlete profile."
+      operationId: AthletesController_findPublicById
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Returns an athlete profile
+        "404":
+          description: Athlete not found
+      security: *a3
+      summary: Get public athlete profile
+      tags: *a4
   /athletes/{id}:
     get:
       description: "[Admin, Coach, Captain, Self] Retrieve a specific athlete profile."
@@ -407,6 +462,187 @@ paths:
       security: *a3
       summary: Activate an athlete
       tags: *a4
+  /athletes/{id}/sports/{sportId}:
+    post:
+      description: "[Admin, Self] Add an athlete to a sport."
+      operationId: AthletesController_joinSport
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: sportId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                isPrimary:
+                  type: boolean
+      responses:
+        "201":
+          description: Joined sport successfully
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - Requires correct role or ownership
+      security: *a3
+      summary: Join a sport
+      tags: *a4
+    delete:
+      description: "[Admin, Self] Remove an athlete from a sport."
+      operationId: AthletesController_leaveSport
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: sportId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Left sport successfully
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - Requires correct role or ownership
+      security: *a3
+      summary: Leave a sport
+      tags: *a4
+  /sports:
+    post:
+      description: "[Admin Only] Register a new sport into the system."
+      operationId: SportsController_create
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSportDto"
+      responses:
+        "201":
+          description: Sport created successfully
+        "400":
+          description: Validation failed
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - Requires SPORTS_ADMIN role
+      security: &a5
+        - bearer: []
+      summary: Create a new sport
+      tags: &a6
+        - Sports
+    get:
+      description: "[Public] Retrieve a paginated list of all sports."
+      operationId: SportsController_findAll
+      parameters:
+        - name: limit
+          required: false
+          in: query
+          description: Number of items to return
+          schema:
+            default: 10
+            type: number
+        - name: offset
+          required: false
+          in: query
+          description: Number of items to skip
+          schema:
+            default: 0
+            type: number
+        - name: search
+          required: false
+          in: query
+          description: Search term for filtering
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Returns a list of sports
+      security: *a5
+      summary: Get all sports
+      tags: *a6
+  /sports/{id}:
+    get:
+      description: "[Public] Fetch a specific sport by its ID."
+      operationId: SportsController_findOne
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Returns a sport
+        "404":
+          description: Sport not found
+      security: *a5
+      summary: Get a sport by ID
+      tags: *a6
+    patch:
+      description: "[Admin Only] Update an existing sport record."
+      operationId: SportsController_update
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSportDto"
+      responses:
+        "200":
+          description: Sport updated successfully
+        "400":
+          description: Validation failed
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - Requires SPORTS_ADMIN role
+        "404":
+          description: Sport not found
+      security: *a5
+      summary: Update a sport
+      tags: *a6
+    delete:
+      description: "[Admin Only] Soft delete a sport."
+      operationId: SportsController_remove
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Sport deleted successfully
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - Requires SPORTS_ADMIN role
+        "404":
+          description: Sport not found
+      security: *a5
+      summary: Delete a sport
+      tags: *a6
   /coaches:
     post:
       description: "[Public] Self-register as a coach. No authentication required."
@@ -423,10 +659,10 @@ paths:
           description: Coach registered successfully
         "400":
           description: Validation failed
-      security: &a5
+      security: &a7
         - bearer: []
       summary: Register a new coach
-      tags: &a6
+      tags: &a8
         - Coaches
     get:
       description: "[Public] Retrieve a paginated list of coaches. Sensitive data
@@ -456,9 +692,9 @@ paths:
       responses:
         "200":
           description: Returns a list of coaches
-      security: *a5
+      security: *a7
       summary: Get all coaches
-      tags: *a6
+      tags: *a8
   /coaches/{id}:
     get:
       description: "[Public] Fetch a specific coach profile. Sensitive data is not
@@ -475,9 +711,9 @@ paths:
           description: Returns a coach profile
         "404":
           description: Coach not found
-      security: *a5
+      security: *a7
       summary: Get a coach by ID
-      tags: *a6
+      tags: *a8
     patch:
       description: "[Admin, Self] Update coach details."
       operationId: CoachesController_update
@@ -504,9 +740,9 @@ paths:
           description: Forbidden - Requires correct role or ownership
         "404":
           description: Coach not found
-      security: *a5
+      security: *a7
       summary: Update a coach profile
-      tags: *a6
+      tags: *a8
     delete:
       description: "[Admin Only] Soft delete a coach profile."
       operationId: CoachesController_remove
@@ -525,9 +761,31 @@ paths:
           description: Forbidden - Requires SPORTS_ADMIN role
         "404":
           description: Coach not found
-      security: *a5
+      security: *a7
       summary: Delete a coach
-      tags: *a6
+      tags: *a8
+  /coaches/{id}/approve:
+    patch:
+      description: "[Admin Only] Approve a coach profile."
+      operationId: CoachesController_approveCoach
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Coach approved successfully
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - Requires SPORTS_ADMIN role
+        "404":
+          description: Coach not found
+      security: *a7
+      summary: Approve a coach
+      tags: *a8
   /coaches/{coachId}/captain/{athleteId}/sport/{sportId}:
     post:
       description: "[Coach Only] Assign an athlete as the captain for a specific sport."
@@ -559,9 +817,9 @@ paths:
           description: Forbidden - Coach must be assigned to this sport
         "404":
           description: Coach or Athlete not found
-      security: *a5
+      security: *a7
       summary: Assign a captain to a sport
-      tags: *a6
+      tags: *a8
     delete:
       description: "[Coach Only] Revoke captaincy status from an athlete for a
         specific sport."
@@ -591,9 +849,74 @@ paths:
           description: Forbidden - Coach must be assigned to this sport
         "404":
           description: Captaincy record not found
-      security: *a5
+      security: *a7
       summary: Revoke a captain from a sport
-      tags: *a6
+      tags: *a8
+  /coaches/sport:
+    post:
+      description: "[Admin Only] Assign a coach to manage a sport. Automatically
+        deactivates the previous active coach for this sport."
+      operationId: CoachesController_assignCoachToSport
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCoachSportDto"
+      responses:
+        "201":
+          description: Coach assigned to sport successfully
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - Requires SPORTS_ADMIN role
+      security: *a7
+      summary: Assign coach to a sport
+      tags: *a8
+  /coaches/{coachId}/sport/{sportId}:
+    delete:
+      description: "[Admin Only] Make a coach inactive for a given sport."
+      operationId: CoachesController_removeCoachFromSport
+      parameters:
+        - name: coachId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: sportId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Coach removed successfully
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - Requires SPORTS_ADMIN role
+        "404":
+          description: Assignment not found
+      security: *a7
+      summary: Remove coach from a sport
+      tags: *a8
+  /coaches/sport/{sportId}/history:
+    get:
+      description: "[Public] Retrieve current and former coaches for a given sport."
+      operationId: CoachesController_getSportCoachesHistory
+      parameters:
+        - name: sportId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Returns a list of coach histories
+      security: *a7
+      summary: Get coach history for a sport
+      tags: *a8
   /documents/{id}/review:
     patch:
       description: "[Admin, Coach, Captain] Verify, approve, or reject an uploaded
@@ -635,10 +958,10 @@ paths:
           description: Forbidden - Requires SPORTS_ADMIN, COACH, or Captain role
         "404":
           description: Document not found
-      security: &a7
+      security: &a9
         - bearer: []
       summary: Review a document
-      tags: &a8
+      tags: &a10
         - Documents
   /documents/{id}/expire-medical:
     patch:
@@ -659,85 +982,53 @@ paths:
           description: Forbidden - Requires SPORTS_ADMIN role
         "404":
           description: Medical clearance document not found
-      security: *a7
+      security: *a9
       summary: Expire a medical clearance document
-      tags: *a8
-  /sports:
+      tags: *a10
+  /competitions/types:
+    get:
+      description: "[Public] Retrieve standard competition types (NUGA, FISU, WAUG, etc.)."
+      operationId: CompetitionsController_getCompetitionTypes
+      parameters: []
+      responses:
+        "200":
+          description: ""
+      security: &a11
+        - bearer: []
+      summary: Get active competition types
+      tags: &a12
+        - Competitions
     post:
-      description: "[Admin Only] Register a new sport into the system."
-      operationId: SportsController_create
+      description: "[Admin Only] Register a new competition type."
+      operationId: CompetitionsController_createCompetitionType
       parameters: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CreateSportDto"
+              $ref: "#/components/schemas/CreateCompetitionTypeDto"
       responses:
         "201":
-          description: Sport created successfully
-        "400":
-          description: Validation failed
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden - Requires SPORTS_ADMIN role
-      security: &a9
-        - bearer: []
-      summary: Create a new sport
-      tags: &a10
-        - Sports
+          description: ""
+      security: *a11
+      summary: Create a competition type
+      tags: *a12
+  /competitions/types/all:
     get:
-      description: "[Public] Retrieve a paginated list of all sports."
-      operationId: SportsController_findAll
-      parameters:
-        - name: limit
-          required: false
-          in: query
-          description: Number of items to return
-          schema:
-            default: 10
-            type: number
-        - name: offset
-          required: false
-          in: query
-          description: Number of items to skip
-          schema:
-            default: 0
-            type: number
-        - name: search
-          required: false
-          in: query
-          description: Search term for filtering
-          schema:
-            type: string
+      description: "[Admin, Coach] List all competition types including inactive."
+      operationId: CompetitionsController_getAllCompetitionTypes
+      parameters: []
       responses:
         "200":
-          description: Returns a list of sports
-      security: *a9
-      summary: Get all sports
-      tags: *a10
-  /sports/{id}:
-    get:
-      description: "[Public] Fetch a specific sport by its ID."
-      operationId: SportsController_findOne
-      parameters:
-        - name: id
-          required: true
-          in: path
-          schema:
-            type: string
-      responses:
-        "200":
-          description: Returns a sport
-        "404":
-          description: Sport not found
-      security: *a9
-      summary: Get a sport by ID
-      tags: *a10
+          description: ""
+      security: *a11
+      summary: Get all competition types
+      tags: *a12
+  /competitions/types/{id}:
     patch:
-      description: "[Admin Only] Update an existing sport record."
-      operationId: SportsController_update
+      description: "[Admin Only] Modify a competition type."
+      operationId: CompetitionsController_updateCompetitionType
       parameters:
         - name: id
           required: true
@@ -749,24 +1040,65 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UpdateSportDto"
+              $ref: "#/components/schemas/UpdateCompetitionTypeDto"
       responses:
         "200":
-          description: Sport updated successfully
-        "400":
-          description: Validation failed
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden - Requires SPORTS_ADMIN role
-        "404":
-          description: Sport not found
-      security: *a9
-      summary: Update a sport
-      tags: *a10
-    delete:
-      description: "[Admin Only] Soft delete a sport."
-      operationId: SportsController_remove
+          description: ""
+      security: *a11
+      summary: Update a competition type
+      tags: *a12
+  /competitions/criteria:
+    get:
+      description: "[Public/Authenticated] List available tournament criteria options
+        for athlete selection."
+      operationId: CompetitionsController_getCriteria
+      parameters:
+        - name: sportId
+          required: true
+          in: query
+          schema:
+            type: string
+        - name: competitionTypeId
+          required: true
+          in: query
+          schema:
+            type: string
+        - name: year
+          required: true
+          in: query
+          schema:
+            type: number
+        - name: isActive
+          required: true
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      security: *a11
+      summary: Get competition criteria options
+      tags: *a12
+    post:
+      description: "[Coach, Captain, Admin] Define a new competition option athletes
+        can pick from."
+      operationId: CompetitionsController_createCriteria
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCompetitionCriteriaDto"
+      responses:
+        "201":
+          description: ""
+      security: *a11
+      summary: Create competition criteria option
+      tags: *a12
+  /competitions/criteria/{id}:
+    get:
+      operationId: CompetitionsController_getCriteriaById
       parameters:
         - name: id
           required: true
@@ -775,19 +1107,49 @@ paths:
             type: string
       responses:
         "200":
-          description: Sport deleted successfully
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden - Requires SPORTS_ADMIN role
-        "404":
-          description: Sport not found
-      security: *a9
-      summary: Delete a sport
-      tags: *a10
+          description: ""
+      security: *a11
+      summary: Get competition criteria option by ID
+      tags: *a12
+    patch:
+      description: "[Coach, Captain, Admin] Update a tournament criteria option."
+      operationId: CompetitionsController_updateCriteria
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCompetitionCriteriaDto"
+      responses:
+        "200":
+          description: ""
+      security: *a11
+      summary: Update competition criteria option
+      tags: *a12
+    delete:
+      description: "[Coach, Admin] Remove a competition criteria option."
+      operationId: CompetitionsController_deleteCriteria
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      security: *a11
+      summary: Soft delete competition criteria
+      tags: *a12
   /competitions:
     post:
-      description: "[Admin, Coach] Create a new competition record."
+      description: "[Athlete, Coach, Admin] Submit an athlete competition record."
       operationId: CompetitionsController_create
       parameters: []
       requestBody:
@@ -798,20 +1160,12 @@ paths:
               $ref: "#/components/schemas/CreateCompetitionDto"
       responses:
         "201":
-          description: Competition created successfully
-        "400":
-          description: Validation failed
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden - Requires SPORTS_ADMIN or COACH role
-      security: &a11
-        - bearer: []
-      summary: Create a new competition
-      tags: &a12
-        - Competitions
+          description: ""
+      security: *a11
+      summary: Record competition participation
+      tags: *a12
     get:
-      description: "[Public] Retrieve a paginated list of all competitions."
+      description: Retrieve paginated competitions with filters.
       operationId: CompetitionsController_findAll
       parameters:
         - name: limit
@@ -834,15 +1188,123 @@ paths:
           description: Search term for filtering
           schema:
             type: string
+        - name: athleteProfileId
+          required: true
+          in: query
+          schema:
+            type: string
+        - name: sportId
+          required: true
+          in: query
+          schema:
+            type: string
+        - name: reviewStatus
+          required: true
+          in: query
+          schema:
+            type: string
+        - name: year
+          required: true
+          in: query
+          schema:
+            type: number
+        - name: competitionTypeId
+          required: true
+          in: query
+          schema:
+            type: string
       responses:
         "200":
-          description: Returns a list of competitions
+          description: ""
       security: *a11
-      summary: Get all competitions
+      summary: List competitions
+      tags: *a12
+  /competitions/pending:
+    get:
+      description: "[Coach, Captain, Admin] Retrieve competitions awaiting review."
+      operationId: CompetitionsController_getPendingCompetitions
+      parameters: []
+      responses:
+        "200":
+          description: ""
+      security: *a11
+      summary: Get pending competitions queue
+      tags: *a12
+  /competitions/athlete/{athleteProfileId}:
+    get:
+      description: Retrieve all competitions for a specific athlete.
+      operationId: CompetitionsController_getAthleteCompetitions
+      parameters:
+        - name: athleteProfileId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: limit
+          required: false
+          in: query
+          description: Number of items to return
+          schema:
+            default: 10
+            type: number
+        - name: offset
+          required: false
+          in: query
+          description: Number of items to skip
+          schema:
+            default: 0
+            type: number
+        - name: search
+          required: false
+          in: query
+          description: Search term for filtering
+          schema:
+            type: string
+        - name: reviewStatus
+          required: true
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      security: *a11
+      summary: Get athlete competitions
+      tags: *a12
+  /competitions/performance/athlete/{athleteProfileId}:
+    get:
+      description: Aggregated medals, competition history, and multi-dimensional groupings.
+      operationId: CompetitionsController_getAthletePerformance
+      parameters:
+        - name: athleteProfileId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      security: *a11
+      summary: Get athlete performance analytics
+      tags: *a12
+  /competitions/performance/public/{athleteProfileId}:
+    get:
+      description: "[Public] Aggregated performance data for approved items only."
+      operationId: CompetitionsController_getPublicAthletePerformance
+      parameters:
+        - name: athleteProfileId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      security: *a11
+      summary: Get public athlete performance
       tags: *a12
   /competitions/{id}:
     get:
-      description: "[Public] Fetch a specific competition by ID."
       operationId: CompetitionsController_findOne
       parameters:
         - name: id
@@ -852,14 +1314,11 @@ paths:
             type: string
       responses:
         "200":
-          description: Returns a competition
-        "404":
-          description: Competition not found
+          description: ""
       security: *a11
-      summary: Get a competition by ID
+      summary: Get competition by ID
       tags: *a12
     patch:
-      description: "[Admin, Coach] Update an existing competition record."
       operationId: CompetitionsController_update
       parameters:
         - name: id
@@ -875,20 +1334,11 @@ paths:
               $ref: "#/components/schemas/UpdateCompetitionDto"
       responses:
         "200":
-          description: Competition updated successfully
-        "400":
-          description: Validation failed
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden - Requires SPORTS_ADMIN or COACH role
-        "404":
-          description: Competition not found
+          description: ""
       security: *a11
-      summary: Update a competition
+      summary: Update competition record
       tags: *a12
     delete:
-      description: "[Admin Only] Soft delete a competition."
       operationId: CompetitionsController_remove
       parameters:
         - name: id
@@ -898,16 +1348,243 @@ paths:
             type: string
       responses:
         "200":
-          description: Competition deleted successfully
-        "401":
-          description: Unauthorized
-        "403":
-          description: Forbidden - Requires SPORTS_ADMIN role
-        "404":
-          description: Competition not found
+          description: ""
       security: *a11
-      summary: Delete a competition
+      summary: Soft delete competition record
       tags: *a12
+  /competitions/{id}/review:
+    patch:
+      description: "[Coach, Captain, Admin] Approve, reject, or return record with
+        comments."
+      operationId: CompetitionsController_reviewCompetition
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewSubmissionDto"
+      responses:
+        "200":
+          description: ""
+      security: *a11
+      summary: Review competition participation
+      tags: *a12
+  /achievements/types:
+    get:
+      description: "[Public] Retrieve predefined achievement types (Gold Medal, MVP, etc.)."
+      operationId: AchievementsController_getAchievementTypes
+      parameters: []
+      responses:
+        "200":
+          description: ""
+      security: &a13
+        - bearer: []
+      summary: Get active achievement types
+      tags: &a14
+        - Achievements
+  /achievements:
+    post:
+      description: "[Athlete, Coach, Admin] Record a new tournament achievement or medal."
+      operationId: AchievementsController_create
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAchievementDto"
+      responses:
+        "201":
+          description: ""
+      security: *a13
+      summary: Submit an achievement
+      tags: *a14
+    get:
+      description: Retrieve paginated achievements with filters.
+      operationId: AchievementsController_findAll
+      parameters:
+        - name: limit
+          required: false
+          in: query
+          description: Number of items to return
+          schema:
+            default: 10
+            type: number
+        - name: offset
+          required: false
+          in: query
+          description: Number of items to skip
+          schema:
+            default: 0
+            type: number
+        - name: search
+          required: false
+          in: query
+          description: Search term for filtering
+          schema:
+            type: string
+        - name: athleteProfileId
+          required: true
+          in: query
+          schema:
+            type: string
+        - name: sportId
+          required: true
+          in: query
+          schema:
+            type: string
+        - name: reviewStatus
+          required: true
+          in: query
+          schema:
+            type: string
+        - name: medalResult
+          required: true
+          in: query
+          schema:
+            type: string
+        - name: year
+          required: true
+          in: query
+          schema:
+            type: number
+      responses:
+        "200":
+          description: ""
+      security: *a13
+      summary: List achievements
+      tags: *a14
+  /achievements/pending:
+    get:
+      description: "[Coach, Captain, Admin] Retrieve achievements awaiting verification."
+      operationId: AchievementsController_getPendingAchievements
+      parameters: []
+      responses:
+        "200":
+          description: ""
+      security: *a13
+      summary: Get pending achievements queue
+      tags: *a14
+  /achievements/athlete/{athleteProfileId}:
+    get:
+      description: Retrieve achievements for a specific athlete.
+      operationId: AchievementsController_getAthleteAchievements
+      parameters:
+        - name: athleteProfileId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: limit
+          required: false
+          in: query
+          description: Number of items to return
+          schema:
+            default: 10
+            type: number
+        - name: offset
+          required: false
+          in: query
+          description: Number of items to skip
+          schema:
+            default: 0
+            type: number
+        - name: search
+          required: false
+          in: query
+          description: Search term for filtering
+          schema:
+            type: string
+        - name: reviewStatus
+          required: true
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      security: *a13
+      summary: Get athlete achievements
+      tags: *a14
+  /achievements/{id}:
+    get:
+      operationId: AchievementsController_findOne
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      security: *a13
+      summary: Get achievement by ID
+      tags: *a14
+    patch:
+      description: "[Athlete, Coach, Admin] Update details of an achievement submission."
+      operationId: AchievementsController_update
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAchievementDto"
+      responses:
+        "200":
+          description: ""
+      security: *a13
+      summary: Update achievement
+      tags: *a14
+    delete:
+      operationId: AchievementsController_remove
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      security: *a13
+      summary: Delete achievement
+      tags: *a14
+  /achievements/{id}/review:
+    patch:
+      description: "[Coach, Captain, Admin] Approve, reject, or return achievement
+        with comments."
+      operationId: AchievementsController_reviewAchievement
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewSubmissionDto"
+      responses:
+        "200":
+          description: ""
+      security: *a13
+      summary: Review/verify achievement
+      tags: *a14
   /auth/login:
     post:
       description: "[Public] Authenticates any user (Admin, Coach, Captain, Athlete)
@@ -928,7 +1605,7 @@ paths:
         "401":
           description: Invalid credentials
       summary: Login to the application
-      tags: &a13
+      tags: &a15
         - Authentication
   /auth/register/coach:
     post:
@@ -947,7 +1624,7 @@ paths:
         "400":
           description: Validation failed or duplicate email/staff ID
       summary: Register as a Coach
-      tags: *a13
+      tags: *a15
   /auth/register/athlete:
     post:
       description: "[Public] Self-register a new athlete account. No authentication
@@ -966,7 +1643,7 @@ paths:
         "400":
           description: Validation failed or duplicate email/matric number
       summary: Register as an Athlete
-      tags: *a13
+      tags: *a15
   /auth/logout:
     post:
       description: "[Authenticated] Invalidates the current session."
@@ -980,7 +1657,7 @@ paths:
       security:
         - bearer: []
       summary: Logout from the application
-      tags: *a13
+      tags: *a15
   /auth/refresh:
     post:
       description: "[Authenticated] Generates a new access token for the current user."
@@ -994,7 +1671,7 @@ paths:
       security:
         - bearer: []
       summary: Refresh JWT token
-      tags: *a13
+      tags: *a15
   /auth/me:
     get:
       description: "[Authenticated] Returns the currently authenticated user details."
@@ -1010,7 +1687,41 @@ paths:
       security:
         - bearer: []
       summary: Get current user profile
-      tags: *a13
+      tags: *a15
+  /auth/forgot-password:
+    post:
+      description: "[Public] Generates a reset token and sends an email if the user exists."
+      operationId: AuthController_forgotPassword
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForgotPasswordDto"
+      responses:
+        "200":
+          description: Reset link generated successfully
+      summary: Request password reset
+      tags: *a15
+  /auth/reset-password:
+    post:
+      description: "[Public] Resets the user password using a valid token."
+      operationId: AuthController_resetPassword
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetPasswordDto"
+      responses:
+        "200":
+          description: Password reset successfully
+        "401":
+          description: Invalid or expired token
+      summary: Reset password
+      tags: *a15
   /forms:
     post:
       description: "[Coach, Captain] Create a new dynamic registration form for athletes."
@@ -1031,10 +1742,10 @@ paths:
           description: Unauthorized
         "403":
           description: Forbidden - Requires COACH or Captain role
-      security: &a14
+      security: &a16
         - bearer: []
       summary: Create a new registration form
-      tags: &a15
+      tags: &a17
         - Registration Forms
     get:
       description: "[Admin, Coach, Athlete] Retrieve a paginated list of all
@@ -1066,9 +1777,35 @@ paths:
           description: Returns a list of forms
         "401":
           description: Unauthorized
-      security: *a14
+      security: *a16
       summary: Get all forms
-      tags: *a15
+      tags: *a17
+  /forms/athlete/assigned:
+    get:
+      description: "[Athlete] Retrieve all forms assigned to the current athlete."
+      operationId: RegistrationFormsController_findAssigned
+      parameters: []
+      responses:
+        "200":
+          description: Returns a list of assigned forms
+        "401":
+          description: Unauthorized
+      security: *a16
+      summary: Get assigned forms
+      tags: *a17
+  /forms/coach/my-forms:
+    get:
+      description: "[Coach] Retrieve all forms created by the coach with response counts."
+      operationId: RegistrationFormsController_findCoachForms
+      parameters: []
+      responses:
+        "200":
+          description: Returns a list of coach forms
+        "401":
+          description: Unauthorized
+      security: *a16
+      summary: Get coach forms
+      tags: *a17
   /forms/{id}:
     get:
       description: "[Admin, Coach, Athlete] Fetch a specific registration form."
@@ -1086,9 +1823,9 @@ paths:
           description: Unauthorized
         "404":
           description: Form not found
-      security: *a14
+      security: *a16
       summary: Get a form by ID
-      tags: *a15
+      tags: *a17
     patch:
       description: "[Coach, Captain] Update an existing registration form."
       operationId: RegistrationFormsController_update
@@ -1115,9 +1852,9 @@ paths:
           description: Forbidden - Requires COACH or Captain role and ownership
         "404":
           description: Form not found
-      security: *a14
+      security: *a16
       summary: Update a form
-      tags: *a15
+      tags: *a17
     delete:
       description: "[Coach, Captain] Soft delete a registration form."
       operationId: RegistrationFormsController_remove
@@ -1136,9 +1873,9 @@ paths:
           description: Forbidden - Requires COACH or Captain role and ownership
         "404":
           description: Form not found
-      security: *a14
+      security: *a16
       summary: Delete a form
-      tags: *a15
+      tags: *a17
   /forms/{id}/submit:
     post:
       description: "[Athlete Only] Submit answers to a registration form."
@@ -1166,9 +1903,41 @@ paths:
           description: Forbidden - Requires ATHLETE role
         "404":
           description: Form not found
-      security: *a14
+      security: *a16
       summary: Submit a registration form
-      tags: *a15
+      tags: *a17
+  /forms/{id}/responses:
+    get:
+      description: "[Athlete] Retrieve own responses for a specific form."
+      operationId: RegistrationFormsController_getResponses
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Returns list of responses
+      security: *a16
+      summary: Get athlete responses
+      tags: *a17
+  /forms/{id}/export:
+    get:
+      description: "[Coach] Export all responses for a form."
+      operationId: RegistrationFormsController_exportResponses
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Returns full form responses data
+      security: *a16
+      summary: Export form responses
+      tags: *a17
   /faculties/with-departments:
     get:
       description: "[Public] Fetch all faculties along with their corresponding
@@ -1185,7 +1954,7 @@ paths:
                 items:
                   $ref: "#/components/schemas/FacultyWithDepartmentsResponseDto"
       summary: Get all faculties and their departments
-      tags: &a16
+      tags: &a18
         - Faculties
   /faculties:
     get:
@@ -1196,7 +1965,7 @@ paths:
         "200":
           description: Returns a list of faculties
       summary: Get all faculties
-      tags: *a16
+      tags: *a18
   /faculties/{id}:
     get:
       description: "[Public] Fetch a specific faculty using its UUID."
@@ -1213,7 +1982,7 @@ paths:
         "404":
           description: Faculty not found
       summary: Get a faculty by ID
-      tags: *a16
+      tags: *a18
   /faculties/code/{code}:
     get:
       description: "[Public] Fetch a specific faculty using its unique code."
@@ -1230,7 +1999,7 @@ paths:
         "404":
           description: Faculty not found
       summary: Get a faculty by code
-      tags: *a16
+      tags: *a18
   /departments:
     get:
       description: "[Public] Retrieve a list of all departments."
@@ -1240,7 +2009,7 @@ paths:
         "200":
           description: Returns a list of departments
       summary: Get all departments
-      tags: &a17
+      tags: &a19
         - Departments
   /departments/{id}:
     get:
@@ -1258,7 +2027,7 @@ paths:
         "404":
           description: Department not found
       summary: Get a department by ID
-      tags: *a17
+      tags: *a19
   /departments/code/{code}:
     get:
       description: "[Public] Fetch a specific department using its unique code."
@@ -1275,7 +2044,7 @@ paths:
         "404":
           description: Department not found
       summary: Get a department by code
-      tags: *a17
+      tags: *a19
   /departments/faculty/{facultyId}:
     get:
       description: "[Public] Fetch all departments belonging to a specific faculty."
@@ -1290,11 +2059,31 @@ paths:
         "200":
           description: Returns a list of departments for the specified faculty
       summary: Get departments by faculty ID
-      tags: *a17
+      tags: *a19
 info:
-  title: Athlete Repository API
-  description: The API documentation for the Athlete Repository system.
-  version: "1.0"
+  title: University of Ibadan — Athlete Repository API
+  description: >
+    The API for Athlete Repository management, supporting Athletes, Coaches, and
+    Sports Administrators.
+
+
+    ### Authentication
+
+    Endpoints marked with a lock icon require a valid JWT Bearer token in the
+    `Authorization: Bearer <token>` header.
+
+
+    ### Roles & Permissions
+
+    - `sports_admin`: Full system oversight, coach verification, user
+    management, and sports cataloging.
+
+    - `coach`: Team roster management, dynamic form creation, submissions
+    review, and CSV export.
+
+    - `athlete`: Personal profile, clearance form completion, and varsity team
+    directory.
+  version: 1.0.0
   contact: {}
 tags: []
 servers: []
@@ -1304,6 +2093,7 @@ components:
       scheme: bearer
       bearerFormat: JWT
       type: http
+      description: Enter your JWT token to access protected endpoints
   schemas:
     CreateUserDto:
       type: object
@@ -1423,6 +2213,12 @@ components:
           type: string
           description: Phone number
           example: "+2348098765432"
+        socialHandles:
+          type: object
+          description: Social media handles (e.g., Twitter, Instagram)
+          example: &a20
+            twitter: "@athlete"
+            instagram: "@athlete"
         profilePhoto:
           type: string
           description: Profile photo URL
@@ -1430,7 +2226,7 @@ components:
         gender:
           type: string
           description: Gender
-          enum: &a18
+          enum: &a21
             - male
             - female
             - other
@@ -1463,7 +2259,7 @@ components:
         verificationStatus:
           type: string
           description: Verification status
-          enum: &a19
+          enum: &a22
             - pending
             - approved
             - rejected
@@ -1479,6 +2275,14 @@ components:
           type: string
           description: Notes added during verification
           example: Documents are valid.
+        sportIds:
+          description: Array of sport IDs the athlete participates in
+          example: &a23
+            - uuid-sport-1
+            - uuid-sport-2
+          type: array
+          items:
+            type: string
       required:
         - firstName
         - lastName
@@ -1533,6 +2337,10 @@ components:
           type: string
           description: Phone number
           example: "+2348098765432"
+        socialHandles:
+          type: object
+          description: Social media handles (e.g., Twitter, Instagram)
+          example: *a20
         profilePhoto:
           type: string
           description: Profile photo URL
@@ -1540,7 +2348,7 @@ components:
         gender:
           type: string
           description: Gender
-          enum: *a18
+          enum: *a21
           example: female
         dateOfBirth:
           type: string
@@ -1569,7 +2377,7 @@ components:
         verificationStatus:
           type: string
           description: Verification status
-          enum: *a19
+          enum: *a22
           example: pending
         verifiedById:
           type: string
@@ -1582,6 +2390,50 @@ components:
           type: string
           description: Notes added during verification
           example: Documents are valid.
+        sportIds:
+          description: Array of sport IDs the athlete participates in
+          example: *a23
+          type: array
+          items:
+            type: string
+    CreateSportDto:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Name of the sport
+          example: Football
+        description:
+          type: string
+          description: Description of the sport
+          example: 11-a-side outdoor sport
+        rules:
+          type: string
+          description: Rules or regulations for the sport
+        isActive:
+          type: boolean
+          description: Indicates if the sport is active in the organization
+          example: true
+      required:
+        - name
+    UpdateSportDto:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Name of the sport
+          example: Football
+        description:
+          type: string
+          description: Description of the sport
+          example: 11-a-side outdoor sport
+        rules:
+          type: string
+          description: Rules or regulations for the sport
+        isActive:
+          type: boolean
+          description: Indicates if the sport is active in the organization
+          example: true
     CreateCoachProfileDto:
       type: object
       properties:
@@ -1605,6 +2457,12 @@ components:
           type: string
           description: Phone number
           example: "+2348098765432"
+        socialHandles:
+          type: object
+          description: Social media handles (e.g., Twitter, Instagram)
+          example: &a24
+            twitter: "@coach"
+            instagram: "@coach"
         profilePhoto:
           type: string
           description: Profile photo URL
@@ -1612,7 +2470,7 @@ components:
         gender:
           type: string
           description: Gender
-          enum: &a20
+          enum: &a25
             - male
             - female
             - other
@@ -1638,6 +2496,10 @@ components:
           type: boolean
           description: Indicates if the coach is currently active
           example: true
+        sportId:
+          type: string
+          description: The ID of the sport this coach is in charge of
+          example: uuid-sport-123
       required:
         - firstName
         - lastName
@@ -1693,6 +2555,10 @@ components:
           type: string
           description: Phone number
           example: "+2348098765432"
+        socialHandles:
+          type: object
+          description: Social media handles (e.g., Twitter, Instagram)
+          example: *a24
         profilePhoto:
           type: string
           description: Profile photo URL
@@ -1700,7 +2566,7 @@ components:
         gender:
           type: string
           description: Gender
-          enum: *a20
+          enum: *a25
           example: female
         dateOfBirth:
           type: string
@@ -1722,67 +2588,196 @@ components:
           type: boolean
           description: Indicates if the coach is currently active
           example: true
-    CreateSportDto:
+        sportId:
+          type: string
+          description: The ID of the sport this coach is in charge of
+          example: uuid-sport-123
+    CreateCoachSportDto:
+      type: object
+      properties: {}
+    CreateCompetitionTypeDto:
       type: object
       properties:
         name:
           type: string
-          description: Name of the sport
-          example: Football
+          description: Name of the competition type
+          example: Nigerian University Games Association
+        code:
+          type: string
+          description: Unique code/slug for the competition type
+          example: NUGA
         description:
           type: string
-          description: Description of the sport
-          example: 11-a-side outdoor sport
-        rules:
-          type: string
-          description: Rules or regulations for the sport
+          description: Description of the competition type
         isActive:
           type: boolean
-          description: Indicates if the sport is active in the organization
-          example: true
+          description: Whether the competition type is active
+          default: true
       required:
         - name
-    UpdateSportDto:
+        - code
+    UpdateCompetitionTypeDto:
       type: object
       properties:
         name:
           type: string
-          description: Name of the sport
-          example: Football
+          description: Name of the competition type
+          example: Nigerian University Games Association
+        code:
+          type: string
+          description: Unique code/slug for the competition type
+          example: NUGA
         description:
           type: string
-          description: Description of the sport
-          example: 11-a-side outdoor sport
-        rules:
-          type: string
-          description: Rules or regulations for the sport
+          description: Description of the competition type
         isActive:
           type: boolean
-          description: Indicates if the sport is active in the organization
-          example: true
+          description: Whether the competition type is active
+          default: true
+    CreateCompetitionCriteriaDto:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Name of the tournament/competition option
+          example: 27th NUGA Games Jos 2024
+        competitionTypeId:
+          type: string
+          description: Competition Type ID (NUGA, FISU, WAUG, etc.)
+          example: uuid-type-123
+        sportId:
+          type: string
+          description: Sport ID for this competition option
+          example: uuid-sport-456
+        competitionLevelId:
+          type: string
+          description: Competition Level ID (e.g. Elite, Advanced)
+          example: uuid-level-789
+        competitionCategoryId:
+          type: string
+          description: Competition Category ID (e.g. Inter-University, Inter-Faculty)
+          example: uuid-cat-101
+        year:
+          type: number
+          description: Year of the competition
+          example: 2024
+        month:
+          type: number
+          description: Month of the competition (1-12)
+          example: 4
+        startDate:
+          type: string
+          description: Start Date of tournament
+          example: 2024-04-15
+        endDate:
+          type: string
+          description: End Date of tournament
+          example: 2024-04-25
+        location:
+          type: string
+          description: Location of tournament
+          example: University Sports Complex, Jos
+        description:
+          type: string
+          description: Description or notes for this competition option
+        isActive:
+          type: boolean
+          description: Whether this criteria option is active for athletes to select
+          default: true
+      required:
+        - name
+        - competitionTypeId
+        - sportId
+        - year
+    UpdateCompetitionCriteriaDto:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Name of the tournament/competition option
+          example: 27th NUGA Games Jos 2024
+        competitionTypeId:
+          type: string
+          description: Competition Type ID (NUGA, FISU, WAUG, etc.)
+          example: uuid-type-123
+        sportId:
+          type: string
+          description: Sport ID for this competition option
+          example: uuid-sport-456
+        competitionLevelId:
+          type: string
+          description: Competition Level ID (e.g. Elite, Advanced)
+          example: uuid-level-789
+        competitionCategoryId:
+          type: string
+          description: Competition Category ID (e.g. Inter-University, Inter-Faculty)
+          example: uuid-cat-101
+        year:
+          type: number
+          description: Year of the competition
+          example: 2024
+        month:
+          type: number
+          description: Month of the competition (1-12)
+          example: 4
+        startDate:
+          type: string
+          description: Start Date of tournament
+          example: 2024-04-15
+        endDate:
+          type: string
+          description: End Date of tournament
+          example: 2024-04-25
+        location:
+          type: string
+          description: Location of tournament
+          example: University Sports Complex, Jos
+        description:
+          type: string
+          description: Description or notes for this competition option
+        isActive:
+          type: boolean
+          description: Whether this criteria option is active for athletes to select
+          default: true
     CreateCompetitionDto:
       type: object
       properties:
         athleteProfileId:
           type: string
-          description: ID of the athlete participating
+          description: ID of the athlete participating (optional for logged in athlete)
           example: uuid-athlete-123
         sportId:
           type: string
           description: ID of the sport for the competition
           example: uuid-sport-456
+        competitionCriteriaId:
+          type: string
+          description: ID of the coach-managed competition criteria
+          example: uuid-criteria-789
+        competitionTypeId:
+          type: string
+          description: ID of the competition type
+          example: uuid-type-101
         name:
           type: string
           description: Name of the competition
-          example: National Sports Festival
+          example: NUGA Games 2024 - 100m Sprint
+        year:
+          type: number
+          description: Year of the event
+          example: 2024
+        month:
+          type: number
+          description: Month of the event (1-12)
+          example: 4
         eventDate:
           type: string
           description: Date of the event
-          example: 2023-11-20
+          example: 2024-04-20
         location:
           type: string
           description: Location of the competition
-          example: Lagos National Stadium
+          example: University Sports Complex, Jos
         resultPosition:
           type: string
           description: Position obtained
@@ -1790,11 +2785,11 @@ components:
         resultTimeScore:
           type: string
           description: Score or Time recorded
-          example: 9.58s
+          example: 10.24s
         description:
           type: string
-          description: Additional description of the competition
-          example: 100m sprint finals
+          description: Additional description of the performance or event
+          example: Finalist round in Men 100m
         competitionLevelId:
           type: string
           description: Competition level ID
@@ -1803,34 +2798,7 @@ components:
           type: string
           description: Competition category ID
           example: uuid-category-101
-        reviewStatus:
-          type: string
-          description: Review status of the competition result
-          enum: &a21
-            - pending
-            - approved
-            - rejected
-            - returned_for_correction
-          example: pending
-        reviewedById:
-          type: string
-          description: ID of the reviewer
-        reviewedAt:
-          type: string
-          description: Timestamp of the review
-          example: 2023-11-25T10:00:00Z
-        reviewComments:
-          type: string
-          description: Comments from the reviewer
-          example: Verified from official records
-        createdById:
-          type: string
-          description: ID of the user who created the record
-        updatedById:
-          type: string
-          description: ID of the user who last updated the record
       required:
-        - athleteProfileId
         - sportId
         - name
     UpdateCompetitionDto:
@@ -1838,24 +2806,40 @@ components:
       properties:
         athleteProfileId:
           type: string
-          description: ID of the athlete participating
+          description: ID of the athlete participating (optional for logged in athlete)
           example: uuid-athlete-123
         sportId:
           type: string
           description: ID of the sport for the competition
           example: uuid-sport-456
+        competitionCriteriaId:
+          type: string
+          description: ID of the coach-managed competition criteria
+          example: uuid-criteria-789
+        competitionTypeId:
+          type: string
+          description: ID of the competition type
+          example: uuid-type-101
         name:
           type: string
           description: Name of the competition
-          example: National Sports Festival
+          example: NUGA Games 2024 - 100m Sprint
+        year:
+          type: number
+          description: Year of the event
+          example: 2024
+        month:
+          type: number
+          description: Month of the event (1-12)
+          example: 4
         eventDate:
           type: string
           description: Date of the event
-          example: 2023-11-20
+          example: 2024-04-20
         location:
           type: string
           description: Location of the competition
-          example: Lagos National Stadium
+          example: University Sports Complex, Jos
         resultPosition:
           type: string
           description: Position obtained
@@ -1863,11 +2847,11 @@ components:
         resultTimeScore:
           type: string
           description: Score or Time recorded
-          example: 9.58s
+          example: 10.24s
         description:
           type: string
-          description: Additional description of the competition
-          example: 100m sprint finals
+          description: Additional description of the performance or event
+          example: Finalist round in Men 100m
         competitionLevelId:
           type: string
           description: Competition level ID
@@ -1876,28 +2860,141 @@ components:
           type: string
           description: Competition category ID
           example: uuid-category-101
-        reviewStatus:
+    ReviewSubmissionDto:
+      type: object
+      properties:
+        status:
           type: string
-          description: Review status of the competition result
-          enum: *a21
-          example: pending
-        reviewedById:
-          type: string
-          description: ID of the reviewer
-        reviewedAt:
-          type: string
-          description: Timestamp of the review
-          example: 2023-11-25T10:00:00Z
+          description: Review decision status
+          enum:
+            - pending
+            - approved
+            - rejected
+            - returned_for_correction
+          example: approved
         reviewComments:
           type: string
-          description: Comments from the reviewer
-          example: Verified from official records
-        createdById:
+          description: Feedback or remarks for the review decision
+          example: Verified against official scoresheet.
+      required:
+        - status
+    CreateAchievementDto:
+      type: object
+      properties:
+        athleteProfileId:
           type: string
-          description: ID of the user who created the record
-        updatedById:
+          description: Athlete profile ID (optional for authenticated athlete)
+          example: uuid-athlete-123
+        competitionId:
           type: string
-          description: ID of the user who last updated the record
+          description: ID of associated recorded competition participation
+          example: uuid-comp-456
+        competitionCriteriaId:
+          type: string
+          description: ID of coach-managed competition criteria option
+          example: uuid-crit-789
+        sportId:
+          type: string
+          description: Sport ID related to this achievement
+          example: uuid-sport-101
+        title:
+          type: string
+          description: Title or honor name
+          example: Gold Medal - 100m Sprint Finals
+        medalResult:
+          type: string
+          description: Result / Medal obtained
+          enum: &a26
+            - gold
+            - silver
+            - bronze
+            - participated
+          example: gold
+        year:
+          type: number
+          description: Year the achievement was awarded
+          example: 2024
+        month:
+          type: number
+          description: Month the achievement was awarded (1-12)
+          example: 4
+        dateAwarded:
+          type: string
+          description: Specific date awarded
+          example: 2024-04-20
+        achievementTypeId:
+          type: string
+          description: Achievement Type ID (e.g. Gold Medal, MVP, Championship)
+          example: uuid-ach-type-101
+        issuer:
+          type: string
+          description: Issuing body or organization
+          example: NUGA Games Secretariat
+        category:
+          type: string
+          description: Category or division
+          example: Track & Field
+        description:
+          type: string
+          description: Detailed remarks or context of the achievement
+      required:
+        - title
+        - year
+    UpdateAchievementDto:
+      type: object
+      properties:
+        athleteProfileId:
+          type: string
+          description: Athlete profile ID (optional for authenticated athlete)
+          example: uuid-athlete-123
+        competitionId:
+          type: string
+          description: ID of associated recorded competition participation
+          example: uuid-comp-456
+        competitionCriteriaId:
+          type: string
+          description: ID of coach-managed competition criteria option
+          example: uuid-crit-789
+        sportId:
+          type: string
+          description: Sport ID related to this achievement
+          example: uuid-sport-101
+        title:
+          type: string
+          description: Title or honor name
+          example: Gold Medal - 100m Sprint Finals
+        medalResult:
+          type: string
+          description: Result / Medal obtained
+          enum: *a26
+          example: gold
+        year:
+          type: number
+          description: Year the achievement was awarded
+          example: 2024
+        month:
+          type: number
+          description: Month the achievement was awarded (1-12)
+          example: 4
+        dateAwarded:
+          type: string
+          description: Specific date awarded
+          example: 2024-04-20
+        achievementTypeId:
+          type: string
+          description: Achievement Type ID (e.g. Gold Medal, MVP, Championship)
+          example: uuid-ach-type-101
+        issuer:
+          type: string
+          description: Issuing body or organization
+          example: NUGA Games Secretariat
+        category:
+          type: string
+          description: Category or division
+          example: Track & Field
+        description:
+          type: string
+          description: Detailed remarks or context of the achievement
     LoginDto:
       type: object
       properties:
@@ -1910,6 +3007,32 @@ components:
       required:
         - email
         - password
+    ForgotPasswordDto:
+      type: object
+      properties:
+        email:
+          type: string
+          description: The email address of the user
+          example: user@example.com
+      required:
+        - email
+    ResetPasswordDto:
+      type: object
+      properties:
+        token:
+          type: string
+          description: The password reset token
+          example: abc123xyz
+        newPassword:
+          type: string
+          description: The new password
+          example: newpassword123
+      required:
+        - token
+        - newPassword
+    CreateFormFieldDto:
+      type: object
+      properties: {}
     CreateRegistrationFormDto:
       type: object
       properties:
@@ -1935,12 +3058,26 @@ components:
           example: true
         isRequired:
           type: boolean
-          description: Indicates if this form is required for all athletes
+          description: Indicates if this form is required for athletes
           example: false
+        isForAllAthletes:
+          type: boolean
+          description: Indicates if the form applies to all athletes (or all in a sport)
+          example: true
+        targetAthleteIds:
+          description: List of specific athlete IDs if not for all athletes
+          type: array
+          items:
+            type: string
+        fields:
+          description: Custom fields for the registration form
+          type: array
+          items:
+            $ref: "#/components/schemas/CreateFormFieldDto"
         status:
           type: string
           description: Status of the form
-          enum: &a22
+          enum: &a27
             - draft
             - published
             - closed
@@ -1992,12 +3129,26 @@ components:
           example: true
         isRequired:
           type: boolean
-          description: Indicates if this form is required for all athletes
+          description: Indicates if this form is required for athletes
           example: false
+        isForAllAthletes:
+          type: boolean
+          description: Indicates if the form applies to all athletes (or all in a sport)
+          example: true
+        targetAthleteIds:
+          description: List of specific athlete IDs if not for all athletes
+          type: array
+          items:
+            type: string
+        fields:
+          description: Custom fields for the registration form
+          type: array
+          items:
+            $ref: "#/components/schemas/CreateFormFieldDto"
         status:
           type: string
           description: Status of the form
-          enum: *a22
+          enum: *a27
           example: draft
         submissionDeadline:
           type: string

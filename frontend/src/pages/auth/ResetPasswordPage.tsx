@@ -4,20 +4,22 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { authApi } from '../../lib/api/auth';
-import { Button } from '../../lib/components/common/Button';
-import { Input } from '../../lib/components/common/Input';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../../lib/components/common/Card';
-import { Shield } from 'lucide-react';
+import { Button } from '../../lib/components/shared/Button';
+import { Card, CardHeader, CardTitle, CardContent } from '../../lib/components/shared/Card';
+import { Trophy } from 'lucide-react';
+import { ResetPasswordForm } from '../../lib/components/auth/ResetPasswordForm';
 
-const resetPasswordSchema = z.object({
-  newPassword: z.string().min(5, 'Password must be at least 5 characters'),
-  confirmPassword: z.string()
-}).refine((data) => data.newPassword === data.confirmPassword, {
-  message: "Passwords don't match",
-  path: ["confirmPassword"],
-});
+const resetPasswordSchema = z
+  .object({
+    newPassword: z.string().min(5, 'Password must be at least 5 characters'),
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Passwords don't match",
+    path: ['confirmPassword'],
+  });
 
-type ResetPasswordForm = z.infer<typeof resetPasswordSchema>;
+type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
 
 export const ResetPasswordPage: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -32,11 +34,11 @@ export const ResetPasswordPage: React.FC = () => {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<ResetPasswordForm>({
+  } = useForm<ResetPasswordFormData>({
     resolver: zodResolver(resetPasswordSchema),
   });
 
-  const onSubmit = async (data: ResetPasswordForm) => {
+  const onSubmit = async (data: ResetPasswordFormData) => {
     if (!token) return;
 
     try {
@@ -54,16 +56,16 @@ export const ResetPasswordPage: React.FC = () => {
 
   if (!token) {
     return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
+      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
         <div className="w-full max-w-md">
-          <Card>
+          <Card className="rounded-3xl border border-slate-200 shadow-xl bg-white p-6 text-center">
             <CardHeader>
-              <CardTitle className="text-error">Invalid Request</CardTitle>
+              <CardTitle className="text-rose-600 font-extrabold">Invalid Request</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-on-surface-muted mb-4">No reset token provided. Please request a new password reset link.</p>
+              <p className="text-xs text-slate-500 mb-6">No reset token provided. Please request a new password reset link.</p>
               <Link to="/forgot-password">
-                <Button className="w-full">Request New Link</Button>
+                <Button variant="accent" className="w-full font-bold">Request New Link</Button>
               </Link>
             </CardContent>
           </Card>
@@ -73,57 +75,31 @@ export const ResetPasswordPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        <div className="flex flex-col items-center gap-2 mb-8">
-          <Shield className="w-12 h-12 text-primary" />
-          <h1 className="text-h3 font-bold text-primary">AthleteRepo</h1>
-        </div>
+    <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4 relative overflow-hidden">
+      <div className="absolute inset-0 opacity-5 bg-[radial-gradient(#002147_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none" />
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Set New Password</CardTitle>
-            <CardDescription>
-              Enter your new password below.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {success ? (
-              <div className="p-4 bg-success/10 text-success rounded-md text-sm border border-success/20 text-center">
-                <p className="font-semibold mb-1">Password reset successfully!</p>
-                <p>Redirecting to login...</p>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-                {apiError && (
-                  <div className="p-3 text-sm text-error bg-error/10 border border-error/20 rounded-md">
-                    {apiError}
-                  </div>
-                )}
+      <div className="w-full max-w-md relative z-10">
+        <Link to="/" className="flex items-center justify-center gap-3 mb-6 group">
+          <div className="w-12 h-12 rounded-2xl bg-[#002147] text-[#FFD700] flex items-center justify-center shadow-lg border border-[#FFD700]/30 group-hover:scale-105 transition-transform">
+            <Trophy className="w-6 h-6" />
+          </div>
+          <div>
+            <span className="text-xl font-black tracking-tight text-[#002147] block">UI ATHLETICS</span>
+            <span className="text-[10px] font-bold tracking-widest text-[#FFD700] bg-[#002147] px-1.5 py-0.2 rounded uppercase block">
+              Repository Portal
+            </span>
+          </div>
+        </Link>
 
-                <Input
-                  label="New Password"
-                  type="password"
-                  placeholder="••••••••"
-                  {...register('newPassword')}
-                  error={errors.newPassword?.message}
-                />
-
-                <Input
-                  label="Confirm New Password"
-                  type="password"
-                  placeholder="••••••••"
-                  {...register('confirmPassword')}
-                  error={errors.confirmPassword?.message}
-                />
-
-                <Button type="submit" className="w-full" isLoading={loading}>
-                  Reset Password
-                </Button>
-              </form>
-            )}
-          </CardContent>
-        </Card>
+        <ResetPasswordForm
+          success={success}
+          apiError={apiError}
+          register={register}
+          handleSubmit={handleSubmit}
+          onSubmit={onSubmit}
+          errors={errors}
+          loading={loading}
+        />
       </div>
     </div>
   );

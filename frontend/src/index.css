@@ -1,24 +1,43 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
 :root {
-  /* Colors */
+  /* Brand & Corporate Colors */
   --color-primary: #002147; /* Deep Navy */
+  --color-primary-dark: #000a1e;
+  --color-primary-container: #002147;
   --color-secondary: #FFD700; /* Gold */
-  --color-success: #10B981; /* Teal */
+  --color-secondary-container: #fcd400;
+  --color-ui-blue-tint: #E4F1FF;
+
+  /* Status Colors */
+  --color-success: #10B981; /* Teal / Green */
+  --color-success-teal: #10B981;
   --color-warning: #F59E0B; /* Amber */
+  --color-warning-amber: #F59E0B;
   --color-error: #EF4444; /* Red */
+  --color-error-red: #EF4444;
   
-  --color-background: #F8FAFC; /* Main background */
+  /* Surfaces & Backgrounds */
+  --color-background: #F8FAFC; /* Main page canvas */
   --color-surface: #FFFFFF; /* Cards, sheets */
-  --color-surface-hover: #F8FAFC;
-  --color-on-surface: #191933; /* Main text */
-  --color-on-surface-muted: #44474e; /* Secondary text */
+  --color-surface-hover: #F1F5F9;
+  --color-surface-container-lowest: #FFFFFF;
+  --color-surface-container-low: #F8FAFC;
+  --color-surface-container: #F1F5F9;
+  --color-surface-container-high: #E2E8F0;
+  
+  /* Typography Text Colors */
+  --color-on-surface: #191933; /* Main high-emphasis text */
+  --color-on-surface-muted: #475569; /* Secondary muted text */
+  --color-on-surface-variant: #64748B;
   --color-on-primary: #FFFFFF; /* Text on primary background */
   
+  /* Borders & Outlines */
   --color-border: #E2E8F0;
-  --color-border-hover: #002147;
-  
-  --color-ui-blue-tint: #E4F1FF;
+  --color-border-hover: #CBD5E1;
+  --color-outline: #74777f;
+  --color-outline-variant: #E2E8F0;
   
   /* Spacing Scale (fluid clamps) */
   --s1: 4px;
@@ -28,42 +47,60 @@
   --s5: 64px;
   
   /* Border Radii */
-  --radius-sm: 2px;
-  --radius-md: 4px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
   --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
   --radius-full: 9999px;
   
-  /* Typography Scale (fluid clamps) */
-  --text-display: clamp(2rem, 1.6rem + 2vw, 3rem); /* 32px to 48px */
-  --text-h1: clamp(1.5rem, 1.3rem + 1vw, 2rem); /* 24px to 32px */
-  --text-h2: 1.5rem; /* 24px */
-  --text-h3: 1.125rem; /* 18px */
-  --text-body: 1rem; /* 16px */
-  --text-body-sm: 0.875rem; /* 14px */
-  --text-label: 0.75rem; /* 12px */
+  /* Typography Scale */
+  --text-display: clamp(2rem, 1.6rem + 2vw, 3rem);
+  --text-h1: clamp(1.5rem, 1.3rem + 1vw, 2rem);
+  --text-h2: 1.5rem;
+  --text-h3: 1.125rem;
+  --text-body: 1rem;
+  --text-body-sm: 0.875rem;
+  --text-label: 0.75rem;
   
   /* Shadows */
-  --shadow-card: 0px 4px 12px rgba(0, 0, 0, 0.05);
-  --shadow-modal: 0px 10px 20px rgba(0, 0, 0, 0.1);
+  --shadow-card: 0px 4px 12px rgba(0, 33, 71, 0.04);
+  --shadow-card-hover: 0px 10px 24px rgba(0, 33, 71, 0.08);
+  --shadow-modal: 0px 20px 25px -5px rgba(0, 33, 71, 0.1), 0px 10px 10px -5px rgba(0, 33, 71, 0.04);
 }
 
 @theme {
   --color-primary: var(--color-primary);
+  --color-primary-dark: var(--color-primary-dark);
+  --color-primary-container: var(--color-primary-container);
   --color-secondary: var(--color-secondary);
+  --color-secondary-container: var(--color-secondary-container);
+  --color-ui-blue-tint: var(--color-ui-blue-tint);
+
   --color-success: var(--color-success);
+  --color-success-teal: var(--color-success-teal);
   --color-warning: var(--color-warning);
+  --color-warning-amber: var(--color-warning-amber);
   --color-error: var(--color-error);
+  --color-error-red: var(--color-error-red);
   
   --color-background: var(--color-background);
   --color-surface: var(--color-surface);
   --color-surface-hover: var(--color-surface-hover);
+  --color-surface-container-lowest: var(--color-surface-container-lowest);
+  --color-surface-container-low: var(--color-surface-container-low);
+  --color-surface-container: var(--color-surface-container);
+  --color-surface-container-high: var(--color-surface-container-high);
+
   --color-on-surface: var(--color-on-surface);
   --color-on-surface-muted: var(--color-on-surface-muted);
+  --color-on-surface-variant: var(--color-on-surface-variant);
   --color-on-primary: var(--color-on-primary);
   
   --color-border: var(--color-border);
   --color-border-hover: var(--color-border-hover);
-  --color-ui-blue-tint: var(--color-ui-blue-tint);
+  --color-outline: var(--color-outline);
+  --color-outline-variant: var(--color-outline-variant);
 
   --spacing-s1: var(--s1);
   --spacing-s2: var(--s2);
@@ -74,15 +111,22 @@
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-2xl: var(--radius-2xl);
   --radius-full: var(--radius-full);
 
-  --font-sans: "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   
   --shadow-card: var(--shadow-card);
+  --shadow-card-hover: var(--shadow-card-hover);
   --shadow-modal: var(--shadow-modal);
 }
 
 @layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  
   body {
     background-color: var(--color-background);
     color: var(--color-on-surface);
@@ -90,4 +134,37 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #94A3B8;
+  }
+}
+
+/* Custom Typography & Utility Classes */
+.label-caps {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.table-header {
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  color: var(--color-on-surface-muted);
 }

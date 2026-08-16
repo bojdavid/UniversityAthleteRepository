@@ -1,10 +1,10 @@
 import * as React from 'react';
 import { useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
-import { Button } from '../../../lib/components/common/Button';
-import { Spinner } from '../../../lib/components/common/Spinner';
+import { Button } from '../../../lib/components/shared/Button';
+import { Spinner } from '../../../lib/components/shared/Spinner';
 import { useAuthStore } from '../../../lib/stores/authStore';
-import { usePublicCoach } from '../../../lib/hooks/usePublicCoach';
+import { usePublicCoach } from '../../../lib/hooks/coach/usePublicCoach';
 
 import { PublicCoachHeader } from '../../../lib/components/public/PublicCoachHeader';
 import { PublicCoachHero } from '../../../lib/components/public/PublicCoachHero';

@@ -3,10 +3,9 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Link } from 'react-router-dom';
-import { Button } from '../common/Button';
-import { Input } from '../common/Input';
-import { Select } from '../common/Select';
-import { CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '../common/Card';
+import { Button } from '../shared/Button';
+import { Input } from '../shared/Input';
+import { Select } from '../shared/Select';
 import { Plus, X } from 'lucide-react';
 
 const baseSchema = {
@@ -30,7 +29,7 @@ export type AthleteForm = z.infer<typeof athleteSchema>;
 
 interface AthleteRegistrationFormProps {
   onSubmit: (data: AthleteForm) => Promise<void>;
-  serverError: string;
+  serverError?: string;
   faculties: any[];
   sports: any[];
 }
@@ -71,107 +70,105 @@ export const AthleteRegistrationForm: React.FC<AthleteRegistrationFormProps> = (
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)}>
-      <CardHeader className="pt-6">
-        <CardTitle>Athlete Registration</CardTitle>
-        <CardDescription>Join as a student athlete</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4 pt-4">
-        {serverError && (
-          <div className="bg-error/10 text-error p-3 rounded-md text-sm border border-error/20">
-            {serverError}
-          </div>
-        )}
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      {serverError && (
+        <div className="bg-rose-50 text-rose-700 p-3.5 rounded-xl text-xs font-semibold border border-rose-200">
+          {serverError}
+        </div>
+      )}
+      
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Input label="First Name" placeholder="e.g. Tobi" {...register('firstName')} error={errors.firstName?.message} />
+        <Input label="Last Name" placeholder="e.g. Adeleke" {...register('lastName')} error={errors.lastName?.message} />
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Input label="Student Email" type="email" placeholder="t.adeleke@stu.ui.edu.ng" {...register('email')} error={errors.email?.message} />
+        <Input label="Phone Number" placeholder="+234 801 234 5678" {...register('phoneNumber')} error={errors.phoneNumber?.message} />
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Input label="Matriculation No" placeholder="e.g. 219804" {...register('matricNumber')} error={errors.matricNumber?.message} />
+        <Input label="Year of Entry" type="number" placeholder="2022" {...register('yearOfEntry')} error={errors.yearOfEntry?.message} />
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Select label="Academic Faculty" {...register('facultyId')} error={errors.facultyId?.message}>
+          <option value="">Select Faculty...</option>
+          {faculties.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
+        </Select>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Input label="First Name" {...register('firstName')} error={errors.firstName?.message} />
-          <Input label="Last Name" {...register('lastName')} error={errors.lastName?.message} />
-        </div>
+        <Select label="Department" {...register('departmentId')} error={errors.departmentId?.message} disabled={!selectedFacultyId}>
+          <option value="">Select Department...</option>
+          {availableDepartments.map((d: any) => <option key={d.id} value={d.id}>{d.name}</option>)}
+        </Select>
+      </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Input label="Email" type="email" {...register('email')} error={errors.email?.message} />
-          <Input label="Phone Number" {...register('phoneNumber')} error={errors.phoneNumber?.message} />
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Input label="Matric Number" {...register('matricNumber')} error={errors.matricNumber?.message} />
-          <Input label="Year of Entry" type="number" {...register('yearOfEntry')} error={errors.yearOfEntry?.message} />
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Select label="Faculty" {...register('facultyId')} error={errors.facultyId?.message}>
-            <option value="">Select Faculty</option>
-            {faculties.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
-          </Select>
-          
-          <Select label="Department" {...register('departmentId')} error={errors.departmentId?.message} disabled={!selectedFacultyId}>
-            <option value="">Select Department</option>
-            {availableDepartments.map((d: any) => <option key={d.id} value={d.id}>{d.name}</option>)}
-          </Select>
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <label className="text-sm font-medium text-on-surface">Sports</label>
-          
-          {currentSportIds.length > 0 ? (
-            <div className="flex flex-wrap gap-2 mb-2">
-              {currentSportIds.map(id => {
-                const sport = sports.find(s => s.id === id);
-                return (
-                  <div key={id} className="flex items-center gap-2 bg-primary/10 text-primary px-3 py-1.5 rounded-full text-sm font-medium">
-                    {sport?.name || 'Unknown Sport'}
-                    <button 
-                      type="button" 
-                      onClick={() => handleRemoveSport(id)}
-                      className="text-primary hover:text-error transition-colors"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <p className="text-sm text-on-surface-muted italic">No sports selected.</p>
-          )}
-          {errors.sportIds && (
-            <span className="text-sm text-error">{errors.sportIds.message}</span>
-          )}
-
-          <div className="flex items-end gap-2 mt-2">
-            <div className="flex-1">
-              <Select 
-                value={pendingSportId} 
-                onChange={(e) => setPendingSportId(e.target.value)}
-                disabled={availableSports.length === 0}
-              >
-                <option value="">
-                  {availableSports.length === 0 ? 'All sports added' : 'Select another sport...'}
-                </option>
-                {availableSports.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-              </Select>
-            </div>
-            <Button 
-              type="button" 
-              onClick={handleAddSport} 
-              disabled={!pendingSportId}
-              variant="secondary"
-            >
-              <Plus className="w-4 h-4 mr-1" /> Add
-            </Button>
+      <div className="space-y-2">
+        <label className="text-xs font-bold text-[#002147] uppercase tracking-wider block">Varsity Sports Codes</label>
+        
+        {currentSportIds.length > 0 ? (
+          <div className="flex flex-wrap gap-2 mb-2">
+            {currentSportIds.map(id => {
+              const sport = sports.find(s => s.id === id);
+              return (
+                <div key={id} className="flex items-center gap-2 bg-[#E4F1FF] text-[#002147] border border-[#002147]/20 px-3 py-1 rounded-full text-xs font-bold shadow-2xs">
+                  <span>{sport?.name || 'Sport'}</span>
+                  <button 
+                    type="button" 
+                    onClick={() => handleRemoveSport(id)}
+                    className="text-slate-500 hover:text-rose-600 transition-colors"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              );
+            })}
           </div>
-        </div>
+        ) : (
+          <p className="text-xs text-slate-400 italic">Select at least one varsity sporting division.</p>
+        )}
+        {errors.sportIds && (
+          <span className="text-xs text-rose-600 font-semibold">{errors.sportIds.message}</span>
+        )}
 
-        <Input label="Password" type="password" {...register('password')} error={errors.password?.message} />
-      </CardContent>
-      <CardFooter className="flex flex-col gap-4">
-        <Button type="submit" className="w-full" isLoading={isSubmitting}>
-          Register as Athlete
-        </Button>
-        <div className="text-sm text-center text-on-surface-muted">
-          Already have an account? <Link to="/login" className="font-semibold text-primary hover:underline">Sign In</Link>
+        <div className="flex items-center gap-2 pt-1">
+          <div className="flex-1">
+            <Select 
+              value={pendingSportId} 
+              onChange={(e) => setPendingSportId(e.target.value)}
+              disabled={availableSports.length === 0}
+            >
+              <option value="">
+                {availableSports.length === 0 ? 'All sports added' : 'Select a sporting code...'}
+              </option>
+              {availableSports.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </Select>
+          </div>
+          <Button 
+            type="button" 
+            onClick={handleAddSport} 
+            disabled={!pendingSportId}
+            variant="outline"
+            size="md"
+            className="text-xs font-bold shrink-0"
+          >
+            <Plus className="w-4 h-4 mr-1" /> Add Sport
+          </Button>
         </div>
-      </CardFooter>
+      </div>
+
+      <Input label="Create Secure Password" type="password" placeholder="At least 5 characters" {...register('password')} error={errors.password?.message} />
+
+      <div className="pt-4 border-t border-slate-100 flex flex-col gap-3">
+        <Button type="submit" variant="accent" size="lg" className="w-full text-sm font-bold shadow-md" isLoading={isSubmitting}>
+          Complete Athlete Registration
+        </Button>
+        <div className="text-xs text-center text-slate-500">
+          Already have an account? <Link to="/login" className="font-bold text-[#002147] hover:underline">Sign In</Link>
+        </div>
+      </div>
     </form>
   );
 };
+

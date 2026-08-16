@@ -1,8 +1,8 @@
 import * as React from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Button } from '../../../../lib/components/common/Button';
-import { Spinner } from '../../../../lib/components/common/Spinner';
-import { useFormResponses } from '../../../../lib/hooks/useFormResponses';
+import { Button } from '../../../../lib/components/shared/Button';
+import { Spinner } from '../../../../lib/components/shared/Spinner';
+import { useFormResponses } from '../../../../lib/hooks/coach/useFormResponses';
 import { FormResponsesHeader } from '../../../../lib/components/coach/FormResponsesHeader';
 import { FormResponsesTable } from '../../../../lib/components/coach/FormResponsesTable';
 

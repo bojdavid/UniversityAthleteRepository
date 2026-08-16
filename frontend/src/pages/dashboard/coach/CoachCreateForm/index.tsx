@@ -1,13 +1,13 @@
 import * as React from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { Button } from '../../../../lib/components/common/Button';
-import { Spinner } from '../../../../lib/components/common/Spinner';
-import { ArrowLeft } from 'lucide-react';
+import { useNavigate, useParams, Link } from 'react-router-dom';
+import { Button } from '../../../../lib/components/shared/Button';
+import { Spinner } from '../../../../lib/components/shared/Spinner';
+import { ArrowLeft, Save, Send } from 'lucide-react';
 
-import { useCoachForm } from '../../../../lib/hooks/useCoachForm';
-import { BasicInfoSection } from './components/BasicInfoSection';
-import { TargetAudienceSection } from './components/TargetAudienceSection';
-import { CustomFieldsSection } from './components/CustomFieldsSection';
+import { useCoachForm } from '../../../../lib/hooks/coach/useCoachForm';
+import { BasicInfoSection } from '../../../../lib/components/coach/form-builder/BasicInfoSection';
+import { TargetAudienceSection } from '../../../../lib/components/coach/form-builder/TargetAudienceSection';
+import { CustomFieldsSection } from '../../../../lib/components/coach/form-builder/CustomFieldsSection';
 
 export const CoachCreateForm: React.FC = () => {
   const navigate = useNavigate();
@@ -39,21 +39,36 @@ export const CoachCreateForm: React.FC = () => {
     handleSubmit
   } = useCoachForm(editFormId);
 
-  if (loading) return <div className="flex justify-center p-8"><Spinner /></div>;
+  if (loading) {
+    return (
+      <div className="flex flex-col justify-center items-center py-20 gap-3">
+        <Spinner size="lg" />
+        <p className="text-sm font-semibold text-slate-500">Loading form builder configuration...</p>
+      </div>
+    );
+  }
 
   return (
-    <div className="flex flex-col gap-4 pb-12">
-      <div className="flex items-center gap-4">
-        <Button variant="ghost" onClick={() => navigate('/dashboard/registrations')} className="px-2">
-          <ArrowLeft className="w-5 h-5" />
-        </Button>
+    <div className="max-w-4xl mx-auto space-y-6 pb-16">
+      {/* Top Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
-          <h1 className="text-display font-bold text-primary">{editFormId ? 'Edit Form' : 'Create New Form'}</h1>
-          <p className="text-on-surface-muted mt-1">{editFormId ? 'Update your registration form.' : 'Design a registration form for your athletes.'}</p>
+          <Link to="/dashboard/registrations" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#002147] hover:text-blue-900 transition-colors mb-2">
+            <ArrowLeft className="w-4 h-4" />
+            Back to All Forms
+          </Link>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#002147] tracking-tight">
+            {editFormId ? 'Edit Clearance Form' : 'Design New Registration Form'}
+          </h1>
+          <p className="text-slate-500 text-sm mt-1">
+            {editFormId 
+              ? 'Update existing form fields, audience eligibility, and deadlines.' 
+              : 'Construct questionnaires and eligibility clearance protocols for your varsity roster.'}
+          </p>
         </div>
       </div>
 
-      <form className="flex flex-col gap-6">
+      <form className="space-y-6">
         <BasicInfoSection 
           title={title}
           setTitle={setTitle}
@@ -83,17 +98,39 @@ export const CoachCreateForm: React.FC = () => {
           updateField={updateField}
         />
 
-        <div className="flex justify-end gap-4 mt-4">
-          <Button type="button" variant="outline" onClick={() => navigate('/dashboard/registrations')}>Cancel</Button>
-          <Button type="button" variant="secondary" disabled={submitting} onClick={(e) => handleSubmit(e, 'DRAFT')}>
-            {submitting ? 'Saving...' : editFormId ? 'Save Draft' : 'Save as Draft'}
+        {/* Action Controls */}
+        <div className="flex flex-col sm:flex-row items-center justify-end gap-3 pt-6 border-t border-slate-200">
+          <Button 
+            type="button" 
+            variant="outline" 
+            onClick={() => navigate('/dashboard/registrations')}
+            className="w-full sm:w-auto text-xs font-bold"
+          >
+            Cancel
           </Button>
-          <Button type="button" disabled={submitting} onClick={(e) => handleSubmit(e, 'PUBLISHED')}>
-            {submitting ? <Spinner className="w-5 h-5 mr-2" /> : null}
-            {submitting ? 'Saving...' : editFormId ? 'Update & Publish' : 'Create & Publish'}
+          <Button 
+            type="button" 
+            variant="secondary" 
+            disabled={submitting} 
+            onClick={(e) => handleSubmit(e, 'DRAFT')}
+            className="w-full sm:w-auto text-xs font-bold gap-1.5"
+          >
+            <Save className="w-4 h-4" />
+            {submitting ? 'Saving...' : editFormId ? 'Save as Draft' : 'Save Draft'}
+          </Button>
+          <Button 
+            type="button" 
+            variant="accent"
+            disabled={submitting} 
+            onClick={(e) => handleSubmit(e, 'PUBLISHED')}
+            className="w-full sm:w-auto text-xs font-bold gap-1.5 shadow-sm"
+          >
+            {submitting ? <Spinner className="w-4 h-4" /> : <Send className="w-4 h-4" />}
+            {submitting ? 'Publishing...' : editFormId ? 'Update & Publish Form' : 'Create & Publish Form'}
           </Button>
         </div>
       </form>
     </div>
   );
 };
+

@@ -7,7 +7,8 @@ import { seedDocumentTypes } from './document-type.seeder';
 import { seedAchievementTypes } from './achievement-type.seeder';
 import { seedCompetitionCategories } from './competition-category.seeder';
 import { seedCompetitionLevels } from './competition-level.seeder';
-import { seedFormFieldTypes } from './form-field-type.seeder';
+import { seedCompetitionTypes } from './competition-type.seeder';
+import { seedCompetitionCriteria } from './competition-criteria.seeder';
 
 const runSeeders = async (): Promise<void> => {
     console.log('🚀 Initializing DataSource...');
@@ -50,9 +51,13 @@ const runSeeders = async (): Promise<void> => {
         await seedCompetitionLevels(dataSource);
         console.log('✅ Competition Levels seeded');
 
-        console.log('🌱 Seeding Form Field Types...');
-        await seedFormFieldTypes(dataSource);
-        console.log('✅ Form Field Types seeded');
+        console.log('🌱 Seeding Competition Types...');
+        await seedCompetitionTypes(dataSource);
+        console.log('✅ Competition Types seeded');
+
+        console.log('🌱 Seeding Competition Criteria...');
+        await seedCompetitionCriteria(dataSource);
+        console.log('✅ Competition Criteria seeded');
 
         await queryRunner.commitTransaction();
         console.log('\n🎉 Database seeded successfully.');

@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Link } from 'react-router-dom';
-import { Button } from '../common/Button';
-import { Spinner } from '../common/Spinner';
+import { Button } from '../shared/Button';
+import { Spinner } from '../shared/Spinner';
 import { ArrowLeft, Download } from 'lucide-react';
 
 interface FormResponsesHeaderProps {
@@ -18,26 +18,32 @@ export const FormResponsesHeader: React.FC<FormResponsesHeaderProps> = ({
   onExport,
 }) => {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div className="flex items-center gap-4">
-        <Link to="/dashboard/registrations">
-          <Button variant="ghost" className="px-2">
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+      <div>
+        <Link to="/dashboard/registrations" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#002147] hover:text-blue-900 transition-colors mb-2">
+          <ArrowLeft className="w-4 h-4" />
+          Back to Registration Catalog
         </Link>
-        <div>
-          <h1 className="text-display font-bold text-primary">Form Responses</h1>
-          <p className="text-on-surface-muted mt-1">{formTitle}</p>
+        <div className="flex items-center gap-2">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#002147] tracking-tight">
+            Form Submissions & Dossiers
+          </h1>
         </div>
+        <p className="text-slate-500 text-xs font-semibold mt-1 font-mono">
+          {formTitle}
+        </p>
       </div>
       <Button 
-        className="flex items-center gap-2" 
+        variant="accent"
+        size="sm"
+        className="flex items-center gap-2 text-xs font-bold shadow-xs" 
         onClick={onExport}
         disabled={disabledExport || exporting}
       >
-        {exporting ? <Spinner className="w-4 h-4" /> : <Download className="w-5 h-5" />}
-        Download CSV
+        {exporting ? <Spinner className="w-4 h-4" /> : <Download className="w-4 h-4" />}
+        Export Submissions (CSV)
       </Button>
     </div>
   );
 };
+

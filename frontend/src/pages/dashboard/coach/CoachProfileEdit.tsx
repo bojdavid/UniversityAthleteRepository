@@ -2,8 +2,9 @@ import * as React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiClient } from '../../../lib/api/client';
 import { useAuthStore } from '../../../lib/stores/authStore';
-import { Spinner } from '../../../lib/components/common/Spinner';
+import { Spinner } from '../../../lib/components/shared/Spinner';
 import { CoachProfileForm, type CoachFormValues } from '../../../lib/components/coach/CoachProfileForm';
+import { UserCheck } from 'lucide-react';
 
 export const CoachProfileEdit: React.FC = () => {
   const { user } = useAuthStore();
@@ -35,15 +36,16 @@ export const CoachProfileEdit: React.FC = () => {
           lastName: profile.lastName || '',
           otherName: profile.otherName || '',
           phoneNumber: profile.phoneNumber || '',
-          profilePhoto: profile.profilePhoto || '',
+          profilePhoto: profile.profilePhoto || profile.profileImageUrl || '',
           gender: profile.gender || '',
           biography: profile.biography || '',
           office: profile.office || '',
           staffId: profile.staffId || '',
           sportId: profile.sport?.id || '',
+          socialHandles: profile.socialHandles || { twitter: '', instagram: '', linkedin: '' }
         });
       } catch (err) {
-        setError('Failed to load profile data.');
+        setError('Failed to load coach profile.');
       } finally {
         setLoading(false);
       }
@@ -63,7 +65,7 @@ export const CoachProfileEdit: React.FC = () => {
 
       await apiClient.patch(`/coaches/${user?.coachProfileId}`, payload);
       setSuccess(true);
-      setTimeout(() => setSuccess(false), 3000);
+      setTimeout(() => setSuccess(false), 4000);
     } catch (err: any) {
       setError(err.response?.data?.message || 'Failed to update profile.');
     } finally {
@@ -73,17 +75,26 @@ export const CoachProfileEdit: React.FC = () => {
 
   if (loading || !defaultValues) {
     return (
-      <div className="flex justify-center items-center h-64">
+      <div className="flex flex-col justify-center items-center py-20 gap-3">
         <Spinner size="lg" />
+        <p className="text-sm font-semibold text-slate-500">Loading coach profile...</p>
       </div>
     );
   }
 
   return (
-    <div className="max-w-2xl mx-auto flex flex-col gap-s4">
-      <div>
-        <h1 className="text-display font-bold text-primary">Edit Profile</h1>
-        <p className="text-on-surface-muted mt-1">Update your personal contact information.</p>
+    <div className="max-w-4xl mx-auto space-y-6">
+      <div className="border-b border-slate-200 pb-5">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E4F1FF] text-[#002147] text-xs font-bold uppercase tracking-wider mb-2">
+          <UserCheck className="w-3.5 h-3.5" />
+          Coaching Directorate Profile
+        </div>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#002147] tracking-tight">
+          Edit Coaching Profile
+        </h1>
+        <p className="text-slate-500 text-sm mt-1">
+          Maintain your institutional headshot, official staff credentials, philosophy, and varsity contacts.
+        </p>
       </div>
 
       <CoachProfileForm
@@ -97,4 +108,5 @@ export const CoachProfileEdit: React.FC = () => {
     </div>
   );
 };
+
 

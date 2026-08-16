@@ -1,51 +1,71 @@
-import { IsUUID, IsString, IsOptional, IsDateString, IsEnum, MaxLength, IsNotEmpty } from 'class-validator';
-import { ReviewStatus } from '../../common/entities/base.entity';
+import { IsUUID, IsString, IsOptional, IsDateString, IsNotEmpty, IsInt, Min, Max, MaxLength } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateCompetitionDto {
-    @ApiProperty({ description: 'ID of the athlete participating', example: 'uuid-athlete-123' })
+    @ApiPropertyOptional({ description: 'ID of the athlete participating (optional for logged in athlete)', example: 'uuid-athlete-123' })
     @IsUUID()
-    @IsNotEmpty()
-    athleteProfileId: string;
+    @IsOptional()
+    athleteProfileId?: string;
 
     @ApiProperty({ description: 'ID of the sport for the competition', example: 'uuid-sport-456' })
     @IsUUID()
     @IsNotEmpty()
     sportId: string;
 
-    @ApiProperty({ description: 'Name of the competition', example: 'National Sports Festival' })
+    @ApiPropertyOptional({ description: 'ID of the coach-managed competition criteria', example: 'uuid-criteria-789' })
+    @IsUUID()
+    @IsOptional()
+    competitionCriteriaId?: string;
+
+    @ApiPropertyOptional({ description: 'ID of the competition type', example: 'uuid-type-101' })
+    @IsUUID()
+    @IsOptional()
+    competitionTypeId?: string;
+
+    @ApiProperty({ description: 'Name of the competition', example: 'NUGA Games 2024 - 100m Sprint' })
     @IsString()
     @MaxLength(255)
     @IsNotEmpty()
     name: string;
 
-    @ApiPropertyOptional({ description: 'Date of the event', example: '2023-11-20' })
+    @ApiPropertyOptional({ description: 'Year of the event', example: 2024 })
+    @IsInt()
+    @Min(1900)
+    @Max(2100)
+    @IsOptional()
+    year?: number;
+
+    @ApiPropertyOptional({ description: 'Month of the event (1-12)', example: 4 })
+    @IsInt()
+    @Min(1)
+    @Max(12)
+    @IsOptional()
+    month?: number;
+
+    @ApiPropertyOptional({ description: 'Date of the event', example: '2024-04-20' })
     @IsDateString()
     @IsOptional()
     eventDate?: string;
 
-    @ApiPropertyOptional({ description: 'Location of the competition', example: 'Lagos National Stadium' })
+    @ApiPropertyOptional({ description: 'Location of the competition', example: 'University Sports Complex, Jos' })
     @IsString()
     @MaxLength(255)
     @IsOptional()
-    @IsNotEmpty({ each: true })
     location?: string;
 
     @ApiPropertyOptional({ description: 'Position obtained', example: '1st Place' })
     @IsString()
     @MaxLength(100)
     @IsOptional()
-    @IsNotEmpty({ each: true })
     resultPosition?: string;
 
-    @ApiPropertyOptional({ description: 'Score or Time recorded', example: '9.58s' })
+    @ApiPropertyOptional({ description: 'Score or Time recorded', example: '10.24s' })
     @IsString()
     @MaxLength(100)
     @IsOptional()
-    @IsNotEmpty({ each: true })
     resultTimeScore?: string;
 
-    @ApiPropertyOptional({ description: 'Additional description of the competition', example: '100m sprint finals' })
+    @ApiPropertyOptional({ description: 'Additional description of the performance or event', example: 'Finalist round in Men 100m' })
     @IsString()
     @IsOptional()
     description?: string;
@@ -59,34 +79,4 @@ export class CreateCompetitionDto {
     @IsUUID()
     @IsOptional()
     competitionCategoryId?: string;
-
-    @ApiPropertyOptional({ description: 'Review status of the competition result', enum: ReviewStatus, example: ReviewStatus.PENDING })
-    @IsEnum(ReviewStatus)
-    @IsOptional()
-    reviewStatus?: ReviewStatus;
-
-    @ApiPropertyOptional({ description: 'ID of the reviewer' })
-    @IsUUID()
-    @IsOptional()
-    reviewedById?: string;
-
-    @ApiPropertyOptional({ description: 'Timestamp of the review', example: '2023-11-25T10:00:00Z' })
-    @IsDateString()
-    @IsOptional()
-    reviewedAt?: string;
-
-    @ApiPropertyOptional({ description: 'Comments from the reviewer', example: 'Verified from official records' })
-    @IsString()
-    @IsOptional()
-    reviewComments?: string;
-
-    @ApiPropertyOptional({ description: 'ID of the user who created the record' })
-    @IsUUID()
-    @IsOptional()
-    createdById?: string;
-
-    @ApiPropertyOptional({ description: 'ID of the user who last updated the record' })
-    @IsUUID()
-    @IsOptional()
-    updatedById?: string;
 }

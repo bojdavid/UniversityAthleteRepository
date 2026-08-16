@@ -1,8 +1,8 @@
 import * as React from 'react';
-import { Card, CardHeader, CardTitle, CardContent } from '../common/Card';
+import { Card, CardHeader, CardTitle, CardContent } from '../shared/Card';
 import { Users, Settings, Shield } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { Button } from '../common/Button';
+import { Button } from '../shared/Button';
 
 export const AdminQuickActions: React.FC = () => {
   return (

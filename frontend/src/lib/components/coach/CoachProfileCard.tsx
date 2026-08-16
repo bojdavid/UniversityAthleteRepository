@@ -1,6 +1,7 @@
 import * as React from 'react';
-import { Card, CardContent } from '../common/Card';
-import { Medal } from 'lucide-react';
+import { Card, CardContent } from '../shared/Card';
+import { Trophy } from 'lucide-react';
+import { Badge } from '../shared/Badge';
 
 interface CoachProfileCardProps {
   profile: any;
@@ -10,32 +11,57 @@ interface CoachProfileCardProps {
 export const CoachProfileCard: React.FC<CoachProfileCardProps> = ({ profile, sport }) => {
   if (!profile) return null;
 
+  const isVerified = profile.verificationStatus === 'approved';
+  const fullName = `${profile.firstName || ''} ${profile.lastName || ''}`.trim() || 'Head Coach';
+
   return (
-    <Card className="bg-surface border border-border shadow-sm">
-      <CardContent className="p-s4 flex flex-col md:flex-row gap-6">
-        <div className="w-24 h-24 shrink-0 rounded-full bg-ui-blue-tint text-primary flex items-center justify-center font-bold text-h2 overflow-hidden shadow-sm">
-          {profile.profilePhoto ? (
-            <img src={profile.profilePhoto} alt="Profile" className="w-full h-full object-cover" />
+    <Card className="rounded-2xl border-slate-200 shadow-xs bg-white overflow-hidden">
+      <div className="h-24 bg-gradient-to-r from-[#002147] via-[#001733] to-[#002147] relative p-4 flex items-center justify-between">
+        <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#FFD700_1px,transparent_1px)] [background-size:12px_12px]" />
+        <div className="relative z-10 text-xs font-bold text-[#FFD700] uppercase tracking-wider flex items-center gap-2">
+          <Trophy className="w-4 h-4" />
+          <span>Varsity Coaching Directorate</span>
+        </div>
+        <div className="relative z-10">
+          {isVerified ? (
+            <Badge variant="verified" className="shadow-xs font-bold text-xs">
+              Official Head Coach
+            </Badge>
           ) : (
-            profile.firstName?.charAt(0)
+            <Badge variant="pending" className="shadow-xs font-bold text-xs">
+              Verification Pending
+            </Badge>
           )}
         </div>
-        <div className="flex-1 flex flex-col justify-center">
-          <div className="flex items-center gap-3">
-            <h2 className="text-h2 font-bold text-primary">{profile.firstName} {profile.lastName}</h2>
+      </div>
+
+      <CardContent className="px-6 pb-6 pt-0 relative">
+        <div className="flex flex-col sm:flex-row items-start sm:items-end gap-5 -mt-10 mb-4">
+          <div className="w-20 h-20 rounded-2xl border-4 border-white bg-[#002147] text-white flex items-center justify-center font-extrabold text-2xl shadow-md overflow-hidden shrink-0">
+            {profile.profilePhoto || profile.profileImageUrl ? (
+              <img src={profile.profilePhoto || profile.profileImageUrl} alt={fullName} className="w-full h-full object-cover" />
+            ) : (
+              fullName.charAt(0)
+            )}
           </div>
-          <div className="flex flex-wrap items-center gap-4 text-sm text-on-surface-muted mt-2">
-            <div className="flex items-center gap-1">
-              <Medal className="w-4 h-4" /> 
-              <span className="font-medium text-on-surface">Assigned Sport:</span> 
-              {sport ? sport.name : 'Does not exist'}
+          <div>
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#002147] leading-tight">{fullName}</h2>
+            <div className="flex items-center gap-2 mt-1">
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Assigned Division:</span>
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#E4F1FF] text-[#002147] border border-[#002147]/15">
+                {sport ? sport.name : 'All Divisions'}
+              </span>
             </div>
           </div>
-          {profile.biography && (
-            <p className="mt-3 text-sm text-on-surface line-clamp-2">{profile.biography}</p>
-          )}
         </div>
+
+        {profile.biography && (
+          <p className="mt-3 text-xs text-slate-600 line-clamp-2 bg-slate-50 p-3 rounded-xl border border-slate-100 leading-relaxed">
+            {profile.biography}
+          </p>
+        )}
       </CardContent>
     </Card>
   );
 };
+

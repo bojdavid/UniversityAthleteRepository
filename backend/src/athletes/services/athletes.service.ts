@@ -95,6 +95,10 @@ export class AthletesService {
             .leftJoinAndSelect('sport.coachSports', 'coachSports', "coachSports.is_active = true")
             .leftJoinAndSelect('coachSports.coachProfile', 'coachProfile')
             .leftJoinAndSelect('coachProfile.user', 'coachUser')
+            .leftJoinAndSelect('athlete.achievements', 'achievements')
+            .leftJoinAndSelect('achievements.achievementType', 'achievementType')
+            .leftJoinAndSelect('athlete.competitions', 'competitions')
+            .leftJoinAndSelect('competitions.competitionType', 'competitionType')
             .where('athlete.id = :id', { id });
             
         const profile = await query.getOne();
@@ -119,6 +123,10 @@ export class AthletesService {
             .leftJoinAndSelect('sport.coachSports', 'coachSports', "coachSports.is_active = true")
             .leftJoinAndSelect('coachSports.coachProfile', 'coachProfile')
             .leftJoinAndSelect('coachProfile.user', 'coachUser')
+            .leftJoinAndSelect('athlete.achievements', 'achievements', "achievements.review_status = 'approved'")
+            .leftJoinAndSelect('achievements.achievementType', 'achievementType')
+            .leftJoinAndSelect('athlete.competitions', 'competitions', "competitions.review_status = 'approved'")
+            .leftJoinAndSelect('competitions.competitionType', 'competitionType')
             .where('athlete.id = :id', { id });
             
         const profile = await query.getOne();

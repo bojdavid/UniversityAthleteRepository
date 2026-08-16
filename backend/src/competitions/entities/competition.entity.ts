@@ -6,25 +6,20 @@ import { CompetitionLevel } from '../../sports/entities/competition-level.entity
 import { CompetitionCategory } from '../../sports/entities/competition-category.entity';
 import { AthleteProfile } from '../../athletes/entities/athlete-profile.entity';
 import { Achievement } from '../../achievements/entities/achievement.entity';
-
-// FILE: src/competitions/entities/competition.entity.ts
-// CHANGE:
-//   - athleteProfile relation changed CASCADE -> RESTRICT. An athlete's
-//     competition history must never be destroyed as a side effect of
-//     deleting the athlete's account. (Fix 1)
-//   - metadata / GIN index REMOVED, for the same reason as Achievement above:
-//     nothing in scope reads or writes arbitrary extra data here. (Fix,
-//     Optional #2)
-// ============================================================================
+import { CompetitionCriteria } from './competition-criteria.entity';
+import { CompetitionType } from './competition-type.entity';
 
 @Entity('competitions')
 @Index(['athleteProfile'])
 @Index(['sport'])
+@Index(['competitionCriteria'])
+@Index(['competitionType'])
 @Index(['competitionLevel'])
 @Index(['competitionCategory'])
 @Index(['reviewStatus'])
 @Index(['reviewedBy'])
 @Index(['eventDate'])
+@Index(['year'])
 export class Competition extends BaseEntity {
     @ManyToOne(() => AthleteProfile, (profile) => profile.competitions, { onDelete: 'RESTRICT' })
     @JoinColumn({ name: 'athlete_profile_id' })
@@ -34,11 +29,25 @@ export class Competition extends BaseEntity {
     @JoinColumn({ name: 'sport_id' })
     sport: Sport;
 
+    @ManyToOne(() => CompetitionCriteria, (crit) => crit.competitions, { onDelete: 'SET NULL', nullable: true })
+    @JoinColumn({ name: 'competition_criteria_id' })
+    competitionCriteria: CompetitionCriteria | null;
+
+    @ManyToOne(() => CompetitionType, (type) => type.competitions, { onDelete: 'SET NULL', nullable: true })
+    @JoinColumn({ name: 'competition_type_id' })
+    competitionType: CompetitionType | null;
+
     @Column({ type: 'varchar', length: 255 })
     name: string;
 
     @Column({ type: 'date', nullable: true, name: 'event_date' })
     eventDate: Date | null;
+
+    @Column({ type: 'int', nullable: true })
+    year: number | null;
+
+    @Column({ type: 'int', nullable: true })
+    month: number | null;
 
     @Column({ type: 'varchar', length: 255, nullable: true })
     location: string | null;
@@ -87,6 +96,3 @@ export class Competition extends BaseEntity {
     @OneToMany(() => Achievement, (ach) => ach.competition)
     achievements: Achievement[];
 }
-
-// ============================================================================
-// 21. DOCUMENT TYPE (Lookup)

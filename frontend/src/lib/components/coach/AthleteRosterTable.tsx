@@ -1,11 +1,11 @@
 import * as React from 'react';
-import { Badge } from '../common/Badge';
-import { Table } from '../common/Table';
-import { Button } from '../common/Button';
+import { Badge } from '../shared/Badge';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../shared/Table';
+import { Button } from '../shared/Button';
 import { Link } from 'react-router-dom';
 import { apiClient } from "../../api/client";
-import { Loader2 } from 'lucide-react';
-import { Card, CardContent } from '../common/Card';
+import { Loader2, CheckCircle2 } from 'lucide-react';
+import { Card, CardContent } from '../shared/Card';
 
 interface AthleteRosterTableProps {
   athletes: any[];
@@ -32,117 +32,140 @@ export const AthleteRosterTable: React.FC<AthleteRosterTableProps> = ({ athletes
     <>
       <div className="hidden md:block">
         <Table>
-          <thead>
-        <tr className="border-b border-border bg-surface-hover">
-          <th className="text-left p-s3 text-sm font-semibold text-on-surface-muted">Athlete Name</th>
-          <th className="text-left p-s3 text-sm font-semibold text-on-surface-muted">Matric Number</th>
-          <th className="text-left p-s3 text-sm font-semibold text-on-surface-muted">Status</th>
-          <th className="text-left p-s3 text-sm font-semibold text-on-surface-muted">Clearance</th>
-          <th className="text-right p-s3 text-sm font-semibold text-on-surface-muted">Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        {athletes.map((athlete) => (
-          <tr key={athlete.id} className="border-b border-border hover:bg-surface-hover/50 transition-colors">
-            <td className="p-s3">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-ui-blue-tint text-primary flex items-center justify-center font-bold text-xs overflow-hidden">
-                  {athlete.profilePhoto ? (
-                    <img src={athlete.profilePhoto} alt="Profile" className="w-full h-full object-cover" />
-                  ) : (
-                    athlete.firstName?.charAt(0)
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="font-semibold text-primary">{athlete.firstName} {athlete.lastName}</span>
-                  {athlete.sportStatus === 'graduated' && (
-                    <Badge variant="default">Graduated</Badge>
-                  )}
-                </div>
-              </div>
-            </td>
-            <td className="p-s3 text-sm text-on-surface-muted">{athlete.matricNumber || 'Does not exist'}</td>
-            <td className="p-s3">
-              <Badge variant={athlete.verificationStatus === 'approved' ? 'verified' : 'pending'}>
-                {athlete.verificationStatus === 'approved' ? 'Verified' : 'Pending'}
-              </Badge>
-            </td>
-            <td className="p-s3">
-              <Badge variant="pending">
-                Pending Forms
-              </Badge>
-            </td>
-            <td className="p-s3 text-right">
-              <div className="flex items-center justify-end gap-2">
-                {athlete.verificationStatus !== 'approved' && setAthletes && (
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={() => handleApprove(athlete.id)}
-                    disabled={approvingId === athlete.id}
-                  >
-                    {approvingId === athlete.id ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Approve'}
-                  </Button>
-                )}
-                <Link to={`/dashboard/roster/athlete/${athlete.id}`}>
-                  <Button variant="ghost" size="sm">View Profile</Button>
-                </Link>
-              </div>
-            </td>
-          </tr>
-        ))}
-        </tbody>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Student Athlete</TableHead>
+              <TableHead>Matriculation No</TableHead>
+              <TableHead>Verification Status</TableHead>
+              <TableHead>Sport Status</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {athletes.map((athlete) => {
+              const isApproved = athlete.verificationStatus === 'approved' || athlete.verificationStatus === 'verified';
+              const fullName = `${athlete.firstName || ''} ${athlete.lastName || ''}`.trim() || 'Student Athlete';
+
+              return (
+                <TableRow key={athlete.id} className="hover:bg-slate-50/80 transition-colors">
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-full bg-[#002147] text-white flex items-center justify-center font-bold text-xs overflow-hidden border border-slate-200 shadow-xs shrink-0">
+                        {athlete.profilePhoto ? (
+                          <img src={athlete.profilePhoto} alt={fullName} className="w-full h-full object-cover" />
+                        ) : (
+                          fullName.charAt(0).toUpperCase()
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <span className="font-bold text-sm text-[#002147] truncate block">{fullName}</span>
+                        <span className="text-xs text-slate-500 truncate block">{athlete.department?.name || athlete.department || 'General'}</span>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-xs font-mono font-semibold text-slate-600">
+                    #{athlete.matricNumber || 'Pending'}
+                  </TableCell>
+                  <TableCell>
+                    {isApproved ? (
+                      <Badge variant="verified" className="text-[11px] font-bold">
+                        <CheckCircle2 className="w-3 h-3 mr-1" />
+                        Verified
+                      </Badge>
+                    ) : (
+                      <Badge variant="pending" className="text-[11px] font-bold">
+                        Pending
+                      </Badge>
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={athlete.sportStatus === 'graduated' ? 'graduated' : 'active'} className="text-[11px]">
+                      {athlete.sportStatus === 'graduated' ? 'Graduated' : 'Active Squad'}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex items-center justify-end gap-2">
+                      {!isApproved && setAthletes && (
+                        <Button
+                          variant="accent"
+                          size="sm"
+                          className="text-xs font-bold"
+                          onClick={() => handleApprove(athlete.id)}
+                          disabled={approvingId === athlete.id}
+                        >
+                          {approvingId === athlete.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Approve'}
+                        </Button>
+                      )}
+                      <Link to={`/dashboard/roster/athlete/${athlete.id}`}>
+                        <Button variant="outline" size="sm" className="text-xs font-bold">
+                          View Roster Record
+                        </Button>
+                      </Link>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
         </Table>
       </div>
 
       {/* Mobile Card View */}
-      <div className="flex flex-col gap-4 md:hidden">
-        {athletes.map((athlete) => (
-          <Card key={athlete.id} className="bg-surface border border-border shadow-sm">
-            <CardContent className="p-s4 flex flex-col gap-4">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 shrink-0 rounded-full bg-ui-blue-tint text-primary flex items-center justify-center font-bold text-lg overflow-hidden">
-                  {athlete.profilePhoto ? (
-                    <img src={athlete.profilePhoto} alt="Profile" className="w-full h-full object-cover" />
-                  ) : (
-                    athlete.firstName?.charAt(0)
+      <div className="flex flex-col gap-4 md:hidden p-4">
+        {athletes.map((athlete) => {
+          const isApproved = athlete.verificationStatus === 'approved' || athlete.verificationStatus === 'verified';
+          const fullName = `${athlete.firstName || ''} ${athlete.lastName || ''}`.trim() || 'Athlete';
+
+          return (
+            <Card key={athlete.id} className="bg-white border border-slate-200 shadow-xs rounded-xl overflow-hidden">
+              <CardContent className="p-4 flex flex-col gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 shrink-0 rounded-full bg-[#002147] text-white flex items-center justify-center font-bold text-sm overflow-hidden border border-slate-200">
+                    {athlete.profilePhoto ? (
+                      <img src={athlete.profilePhoto} alt={fullName} className="w-full h-full object-cover" />
+                    ) : (
+                      fullName.charAt(0).toUpperCase()
+                    )}
+                  </div>
+                  <div className="flex flex-col min-w-0">
+                    <span className="font-bold text-sm text-[#002147] truncate">{fullName}</span>
+                    <span className="text-xs text-slate-500 font-mono">#{athlete.matricNumber || 'Pending'}</span>
+                  </div>
+                </div>
+                
+                <div className="flex flex-wrap gap-1.5">
+                  <Badge variant={isApproved ? 'verified' : 'pending'} className="text-[10px] font-bold">
+                    {isApproved ? 'Verified' : 'Pending Verification'}
+                  </Badge>
+                  {athlete.sportStatus === 'graduated' && (
+                    <Badge variant="graduated" className="text-[10px]">Graduated</Badge>
                   )}
                 </div>
-                <div className="flex flex-col">
-                  <span className="font-semibold text-primary">{athlete.firstName} {athlete.lastName}</span>
-                  <span className="text-sm text-on-surface-muted">{athlete.matricNumber || 'No Matric Number'}</span>
-                </div>
-              </div>
-              
-              <div className="flex flex-wrap gap-2">
-                <Badge variant={athlete.verificationStatus === 'approved' ? 'verified' : 'pending'}>
-                  {athlete.verificationStatus === 'approved' ? 'Verified' : 'Pending'}
-                </Badge>
-                <Badge variant="pending">Pending Forms</Badge>
-                {athlete.sportStatus === 'graduated' && (
-                  <Badge variant="default">Graduated</Badge>
-                )}
-              </div>
 
-              <div className="flex items-center justify-end gap-2 mt-2 pt-4 border-t border-border">
-                {athlete.verificationStatus !== 'approved' && setAthletes && (
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={() => handleApprove(athlete.id)}
-                    disabled={approvingId === athlete.id}
-                  >
-                    {approvingId === athlete.id ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Approve'}
-                  </Button>
-                )}
-                <Link to={`/dashboard/roster/athlete/${athlete.id}`} className="flex-1 text-center">
-                  <Button variant="outline" size="sm" className="w-full">View Profile</Button>
-                </Link>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+                <div className="flex items-center justify-end gap-2 mt-2 pt-3 border-t border-slate-100">
+                  {!isApproved && setAthletes && (
+                    <Button
+                      variant="accent"
+                      size="sm"
+                      className="text-xs font-bold"
+                      onClick={() => handleApprove(athlete.id)}
+                      disabled={approvingId === athlete.id}
+                    >
+                      {approvingId === athlete.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Approve'}
+                    </Button>
+                  )}
+                  <Link to={`/dashboard/roster/athlete/${athlete.id}`} className="flex-1 text-center">
+                    <Button variant="outline" size="sm" className="w-full text-xs font-bold">
+                      View Profile
+                    </Button>
+                  </Link>
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
     </>
   );
 };
+

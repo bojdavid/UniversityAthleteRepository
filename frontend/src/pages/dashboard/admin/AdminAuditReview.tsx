@@ -1,7 +1,7 @@
 import * as React from 'react';
-import { Card, CardHeader, CardTitle, CardContent } from '../../../lib/components/common/Card';
+import { Card, CardHeader, CardTitle, CardContent } from '../../../lib/components/shared/Card';
 
-import { Button } from '../../../lib/components/common/Button';
+import { Button } from '../../../lib/components/shared/Button';
 
 
 export const AdminAuditReview: React.FC = () => {

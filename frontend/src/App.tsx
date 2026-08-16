@@ -18,6 +18,7 @@ import { AthleteForms } from './pages/dashboard/athlete/AthleteForms';
 import { AthleteFillForm } from './pages/dashboard/athlete/AthleteFillForm/index';
 import { AthleteProfileEdit } from './pages/dashboard/athlete/AthleteProfileEdit';
 import { AthleteMembers } from './pages/dashboard/athlete/AthleteMembers';
+import { AthleteCompetitions } from './pages/dashboard/athlete/AthleteCompetitions/index';
 
 import { CoachDashboardHome } from './pages/dashboard/coach/CoachDashboardHome';
 import { CoachRoster } from './pages/dashboard/coach/CoachRoster';
@@ -26,6 +27,7 @@ import { CoachFormResponses } from './pages/dashboard/coach/CoachFormResponses/i
 import { CoachCreateForm } from './pages/dashboard/coach/CoachCreateForm/index';
 import { CoachProfileEdit } from './pages/dashboard/coach/CoachProfileEdit';
 import { CoachAthleteProfile } from './pages/dashboard/coach/CoachAthleteProfile';
+import { CoachCompetitions } from './pages/dashboard/coach/CoachCompetitions/index';
 
 import { AdminDashboardHome } from './pages/dashboard/admin/AdminDashboardHome';
 import { AdminUserManagement } from './pages/dashboard/admin/AdminUserManagement';
@@ -37,6 +39,14 @@ const RoleBasedDashboard = () => {
   if (user?.role === 'coach') return <CoachDashboardHome />;
   if (user?.role === 'sports_admin') return <AdminDashboardHome />;
   return <AthleteDashboardHome />;
+};
+
+const RoleBasedCompetitions = () => {
+  const { user } = useAuthStore();
+  if (user?.role === 'coach' || user?.role === 'sports_admin' || user?.isCaptain) {
+    return <CoachCompetitions />;
+  }
+  return <AthleteCompetitions />;
 };
 
 function App() {
@@ -57,6 +67,9 @@ function App() {
           <Route element={<DashboardLayout />}>
             {/* Dynamic Dashboard Home */}
             <Route path="/dashboard" element={<RoleBasedDashboard />} />
+
+            {/* Shared / Role-Adaptive Competitions Hub */}
+            <Route path="/dashboard/competitions" element={<RoleBasedCompetitions />} />
 
             {/* Athlete Routes */}
             <Route path="/dashboard/forms" element={<AthleteForms />} />

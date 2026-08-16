@@ -1,11 +1,11 @@
 import * as React from 'react';
 import { Link } from 'react-router-dom';
-import { Button } from '../../../lib/components/common/Button';
-import { Spinner } from '../../../lib/components/common/Spinner';
+import { Button } from '../../../lib/components/shared/Button';
+import { Spinner } from '../../../lib/components/shared/Spinner';
 import { AthleteProfileSummary } from '../../../lib/components/athlete/AthleteProfileSummary';
 import { AthleteDashboardStats } from '../../../lib/components/athlete/AthleteDashboardStats';
 import { AthleteTeams } from '../../../lib/components/athlete/AthleteTeams';
-import { useAthleteDashboard } from '../../../lib/hooks/useAthleteDashboard';
+import { useAthleteDashboard } from '../../../lib/hooks/athletes/useAthleteDashboard';
 
 export const AthleteDashboardHome: React.FC = () => {
   const { user, profile, pendingFormsCount, loading } = useAthleteDashboard();

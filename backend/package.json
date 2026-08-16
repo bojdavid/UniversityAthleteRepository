@@ -23,7 +23,9 @@
     "migration:generate": "npm run typeorm migration:generate",
     "migration:run": "npm run typeorm migration:run",
     "migration:revert": "npm run typeorm migration:revert",
-    "seed": "ts-node src/database/seeders/seed.ts"
+    "seed": "ts-node src/database/seeders/seed.ts",
+    "openapi:generate": "ts-node scripts/generate-openapi.ts",
+    "postman:generate": "ts-node scripts/generate-postman.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",

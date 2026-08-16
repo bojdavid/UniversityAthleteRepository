@@ -1,70 +1,149 @@
 import * as React from 'react';
-import { Card, CardHeader, CardTitle, CardContent } from '../../../lib/components/common/Card';
-import { Button } from '../../../lib/components/common/Button';
-import { Plus, Edit2, Trash2 } from 'lucide-react';
-import { apiClient } from '../../../lib/api/client';
-
-interface Sport {
-  id: string;
-  name: string;
-  description: string;
-  isActive: boolean;
-}
+import { Button } from '../../../lib/components/shared/Button';
+import { Spinner } from '../../../lib/components/shared/Spinner';
+import { Plus, Trophy, Layers } from 'lucide-react';
+import { useAdminSportsManagement } from '../../../lib/hooks/admin/useAdminSportsManagement';
+import { AdminSportsList } from '../../../lib/components/admin/AdminSportsList';
+import { AdminCompetitionTypesList } from '../../../lib/components/admin/AdminCompetitionTypesList';
+import { AdminSportModal } from '../../../lib/components/admin/AdminSportModal';
+import { AdminCompetitionTypeModal } from '../../../lib/components/admin/AdminCompetitionTypeModal';
 
 export const AdminSportsManagement: React.FC = () => {
-  const [sports, setSports] = React.useState<Sport[]>([]);
+  const {
+    activeTab,
+    setActiveTab,
+    sports,
+    competitionTypes,
+    loading,
+    isSportModalOpen,
+    setIsSportModalOpen,
+    editingSport,
+    sportForm,
+    setSportForm,
+    handleOpenCreateSport,
+    handleOpenEditSport,
+    handleSaveSport,
+    handleDeleteSport,
+    isTypeModalOpen,
+    setIsTypeModalOpen,
+    editingType,
+    typeForm,
+    setTypeForm,
+    handleOpenCreateType,
+    handleOpenEditType,
+    handleSaveType,
+  } = useAdminSportsManagement();
 
-  React.useEffect(() => {
-    const fetchSports = async () => {
-      try {
-        const res = await apiClient.get<{data: Sport[]}>('/sports');
-        setSports(res.data.data);
-      } catch (e) {
-        console.error(e);
-      }
-    };
-    fetchSports();
-  }, []);
+  if (loading) {
+    return (
+      <div className="flex flex-col justify-center items-center py-20 gap-3">
+        <Spinner size="lg" />
+        <p className="text-sm font-semibold text-slate-500">Loading sports & competition architecture...</p>
+      </div>
+    );
+  }
 
   return (
-    <div className="flex flex-col gap-s4">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
-          <h1 className="text-display font-bold text-primary">Sports Management</h1>
-          <p className="text-on-surface-muted mt-1">Configure available sports and activities.</p>
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E4F1FF] text-[#002147] text-xs font-bold uppercase tracking-wider mb-2">
+            <Trophy className="w-3.5 h-3.5" />
+            University Sporting Administration
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#002147] tracking-tight">
+            Sports & Competition Architecture
+          </h1>
+          <p className="text-slate-500 text-sm mt-1">
+            Configure active university sports divisions and standard tournament types (NUGA, FISU, WAUG, etc.).
+          </p>
         </div>
-        <Button leftIcon={<Plus className="w-4 h-4" />}>
-          Add Sport
-        </Button>
+
+        {activeTab === 'types' ? (
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={handleOpenCreateType}
+            className="font-bold text-xs shrink-0 flex items-center gap-1.5"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Add Competition Type</span>
+          </Button>
+        ) : (
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={handleOpenCreateSport}
+            className="font-bold text-xs shrink-0 flex items-center gap-1.5"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Add Sport Code</span>
+          </Button>
+        )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-s4">
-        {sports.map((sport) => (
-          <Card key={sport.id} className="flex flex-col">
-            <CardHeader className="pb-2">
-              <CardTitle className="flex justify-between items-start">
-                <span className="truncate pr-2">{sport.name}</span>
-                <span className={`text-xs px-2 py-1 rounded-full border ${sport.isActive ? 'bg-success/10 text-success border-success/20' : 'bg-surface-hover text-on-surface-muted border-border'}`}>
-                  {sport.isActive ? 'Active' : 'Inactive'}
-                </span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="flex-1 flex flex-col justify-between">
-              <p className="text-sm text-on-surface-muted mb-4 line-clamp-2">
-                {sport.description || 'No description provided.'}
-              </p>
-              <div className="flex justify-end gap-2 mt-auto pt-4 border-t border-border">
-                <Button variant="ghost" size="sm" className="px-2" title="Edit">
-                  <Edit2 className="w-4 h-4 text-secondary" />
-                </Button>
-                <Button variant="ghost" size="sm" className="px-2" title="Delete">
-                  <Trash2 className="w-4 h-4 text-error" />
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+      {/* Tabs */}
+      <div className="flex gap-4 border-b border-slate-200">
+        <button
+          onClick={() => setActiveTab('sports')}
+          className={`pb-3 text-xs sm:text-sm font-bold transition-all relative flex items-center gap-2 ${
+            activeTab === 'sports'
+              ? 'text-[#002147] border-b-2 border-[#002147]'
+              : 'text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <Trophy className="w-4 h-4" />
+          <span>Sporting Codes ({sports.length})</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('types')}
+          className={`pb-3 text-xs sm:text-sm font-bold transition-all relative flex items-center gap-2 ${
+            activeTab === 'types'
+              ? 'text-[#002147] border-b-2 border-[#002147]'
+              : 'text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <Layers className="w-4 h-4" />
+          <span>Competition Types ({competitionTypes.length})</span>
+        </button>
       </div>
+
+      {/* Tab Content */}
+      {activeTab === 'sports' && (
+        <AdminSportsList
+          sports={sports}
+          onEdit={handleOpenEditSport}
+          onDelete={handleDeleteSport}
+        />
+      )}
+
+      {activeTab === 'types' && (
+        <AdminCompetitionTypesList
+          types={competitionTypes}
+          onEdit={handleOpenEditType}
+        />
+      )}
+
+      {/* Modals */}
+      <AdminSportModal
+        isOpen={isSportModalOpen}
+        onClose={() => setIsSportModalOpen(false)}
+        editingSport={editingSport}
+        form={sportForm}
+        setForm={setSportForm}
+        onSave={handleSaveSport}
+      />
+
+      <AdminCompetitionTypeModal
+        isOpen={isTypeModalOpen}
+        onClose={() => setIsTypeModalOpen(false)}
+        editingType={editingType}
+        form={typeForm}
+        setForm={setTypeForm}
+        onSave={handleSaveType}
+      />
     </div>
   );
 };

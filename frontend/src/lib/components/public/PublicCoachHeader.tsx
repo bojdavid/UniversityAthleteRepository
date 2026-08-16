@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { Link } from 'react-router-dom';
-import { Shield } from 'lucide-react';
-import { Button } from '../common/Button';
+import { Button } from '../shared/Button';
 
 interface PublicCoachHeaderProps {
   token: string | null;
@@ -9,22 +8,40 @@ interface PublicCoachHeaderProps {
 
 export const PublicCoachHeader: React.FC<PublicCoachHeaderProps> = ({ token }) => {
   return (
-    <header className="h-16 bg-surface border-b border-border flex items-center justify-between px-s4 lg:px-s5">
-      <Link to="/" className="flex items-center gap-2">
-        <Shield className="w-8 h-8 text-primary" />
-        <h1 className="text-h3 font-bold text-primary">AthleteRepo</h1>
-      </Link>
-      <nav className="flex items-center gap-4">
-        {!token ? (
-          <Link to="/login">
-            <Button variant="ghost" size="sm">Sign In</Button>
+    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+        <Link to="/" className="flex items-center gap-3.5 group">
+          <div className="w-10 h-10 rounded-xl bg-[#002147] flex items-center justify-center text-white shadow-sm group-hover:bg-[#001733] transition-all">
+            <span className="font-extrabold text-base tracking-wider text-[#FFD700]">UI</span>
+          </div>
+          <div>
+            <span className="text-base font-extrabold text-[#002147] tracking-tight block">Athlete Repository</span>
+            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">University of Ibadan</span>
+          </div>
+        </Link>
+
+        <div className="flex items-center gap-3">
+          <Link to="/directory">
+            <Button variant="ghost" size="sm" className="font-semibold text-slate-700">
+              Directory
+            </Button>
           </Link>
-        ) : (
-          <Link to="/dashboard">
-            <Button variant="ghost" size="sm">Dashboard</Button>
-          </Link>
-        )}
-      </nav>
+          {!token ? (
+            <Link to="/login">
+              <Button variant="primary" size="sm" className="font-bold text-xs">
+                Sign In
+              </Button>
+            </Link>
+          ) : (
+            <Link to="/dashboard">
+              <Button variant="primary" size="sm" className="font-bold text-xs">
+                My Dashboard
+              </Button>
+            </Link>
+          )}
+        </div>
+      </div>
     </header>
   );
 };
+

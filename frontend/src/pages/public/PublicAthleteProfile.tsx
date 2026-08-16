@@ -1,9 +1,9 @@
 import * as React from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Button } from '../../lib/components/common/Button';
+import { Button } from '../../lib/components/shared/Button';
 import { Shield, ArrowLeft } from 'lucide-react';
 import { apiClient } from '../../lib/api/client';
-import { Spinner } from '../../lib/components/common/Spinner';
+import { Spinner } from '../../lib/components/shared/Spinner';
 import { useAuthStore } from '../../lib/stores/authStore';
 import { PublicAthleteHero } from '../../lib/components/public/PublicAthleteHero';
 import { PublicAthleteDetails } from '../../lib/components/public/PublicAthleteDetails';
