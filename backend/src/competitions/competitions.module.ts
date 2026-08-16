@@ -1,7 +1,10 @@
-import { Module, forwardRef } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CompetitionsController } from './controllers/competitions.controller';
 import { CompetitionsService } from './services/competitions.service';
+import { CompetitionTypesService } from './services/competition-types.service';
+import { CompetitionCriteriaService } from './services/competition-criteria.service';
+import { CompetitionPerformanceService } from './services/competition-performance.service';
 import { CompetitionRepository } from './repositories/competition.repository';
 import { CompetitionCriteriaRepository } from './repositories/competition-criteria.repository';
 import { CompetitionTypeRepository } from './repositories/competition-type.repository';
@@ -18,6 +21,7 @@ import { AthleteProfile } from '../athletes/entities/athlete-profile.entity';
 import { CoachProfile } from '../coaches/entities/coach-profile.entity';
 import { CaptainHistory } from '../athletes/entities/captain-history.entity';
 import { Achievement } from '../achievements/entities/achievement.entity';
+import { SportsModule } from '../sports/sports.module';
 
 @Module({
     imports: [
@@ -31,21 +35,28 @@ import { Achievement } from '../achievements/entities/achievement.entity';
             CaptainHistory,
             Achievement,
         ]),
+        SportsModule,
     ],
     controllers: [CompetitionsController],
     providers: [
         CompetitionsService,
+        CompetitionTypesService,
+        CompetitionCriteriaService,
+        CompetitionPerformanceService,
         CompetitionRepository,
         CompetitionCriteriaRepository,
         CompetitionTypeRepository,
-        AchievementRepository,
         UserRepository,
         AthleteProfileRepository,
         CoachProfileRepository,
         CaptainHistoryRepository,
+        AchievementRepository,
     ],
     exports: [
         CompetitionsService,
+        CompetitionTypesService,
+        CompetitionCriteriaService,
+        CompetitionPerformanceService,
         CompetitionRepository,
         CompetitionCriteriaRepository,
         CompetitionTypeRepository,

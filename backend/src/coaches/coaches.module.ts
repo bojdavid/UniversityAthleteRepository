@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CoachesController } from './controllers/coaches.controller';
 import { CoachesService } from './services/coaches.service';
+import { CoachSportsService } from './services/coach-sports.service';
+import { CoachCaptainsService } from './services/coach-captains.service';
 import { CoachProfile } from './entities/coach-profile.entity';
 import { CoachSport } from './entities/coach-sport.entity';
 import { CoachProfileRepository } from './repositories/coach-profile.repository';
@@ -15,7 +17,22 @@ import { CaptainHistoryRepository } from '../athletes/repositories/captain-histo
 @Module({
     imports: [TypeOrmModule.forFeature([CoachProfile, CoachSport, User, Sport, CaptainHistory])],
     controllers: [CoachesController],
-    providers: [CoachesService, CoachProfileRepository, CoachSportRepository, UserRepository, CaptainHistoryRepository],
-    exports: [CoachesService, CoachProfileRepository, CoachSportRepository, CaptainHistoryRepository],
+    providers: [
+        CoachesService,
+        CoachSportsService,
+        CoachCaptainsService,
+        CoachProfileRepository,
+        CoachSportRepository,
+        UserRepository,
+        CaptainHistoryRepository,
+    ],
+    exports: [
+        CoachesService,
+        CoachSportsService,
+        CoachCaptainsService,
+        CoachProfileRepository,
+        CoachSportRepository,
+        CaptainHistoryRepository,
+    ],
 })
 export class CoachesModule {}

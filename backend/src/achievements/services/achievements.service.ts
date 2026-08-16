@@ -4,9 +4,8 @@ import { AchievementRepository } from '../repositories/achievement.repository';
 import { AchievementTypeRepository } from '../repositories/achievement-type.repository';
 import { UserRepository } from '../../users/repositories/user.repository';
 import { AthleteProfileRepository } from '../../athletes/repositories/athlete-profile.repository';
-import { CoachProfileRepository } from '../../coaches/repositories/coach-profile.repository';
-import { CaptainHistoryRepository } from '../../athletes/repositories/captain-history.repository';
 import { CompetitionCriteriaRepository } from '../../competitions/repositories/competition-criteria.repository';
+import { SportAccessService } from '../../sports/services/sport-access.service';
 import { CreateAchievementDto } from '../dto/create-achievement.dto';
 import { UpdateAchievementDto } from '../dto/update-achievement.dto';
 import { ReviewStatus, UserRole } from '../../common/entities/base.entity';
@@ -22,76 +21,17 @@ export class AchievementsService {
         private readonly competitionCriteriaRepository: CompetitionCriteriaRepository,
         private readonly userRepository: UserRepository,
         private readonly athleteProfileRepository: AthleteProfileRepository,
-        private readonly coachProfileRepository: CoachProfileRepository,
-        private readonly captainHistoryRepository: CaptainHistoryRepository,
+        private readonly sportAccessService: SportAccessService,
         private readonly dataSource: DataSource,
     ) {}
-
-    // =========================================================================
-    // HELPER: Sport Authorization Scoping
-    // =========================================================================
-
-    private async getUserAssignedSportIds(user: any): Promise<string[]> {
-        if (!user) return [];
-        if (user.role === UserRole.SPORTS_ADMIN) return []; // Full access
-
-        const sportIds: string[] = [];
-
-        if (user.role === UserRole.COACH) {
-            const coachProfile = await this.coachProfileRepository.findOne({ user: { id: user.id } } as any, [
-                'coachSports',
-                'coachSports.sport',
-            ]);
-            if (coachProfile?.coachSports) {
-                coachProfile.coachSports
-                    .filter((cs: any) => cs.isActive)
-                    .forEach((cs: any) => {
-                        if (cs.sport?.id) sportIds.push(cs.sport.id);
-                    });
-            }
-        }
-
-        if (user.isCaptain || user.role === UserRole.ATHLETE) {
-            const athleteProfile = await this.athleteProfileRepository.findOne({ user: { id: user.id } } as any);
-            if (athleteProfile) {
-                const captainHistories = await this.captainHistoryRepository.getRepository().find({
-                    where: { athleteProfile: { id: athleteProfile.id }, isCurrent: true },
-                    relations: { sport: true },
-                });
-                captainHistories.forEach((ch: any) => {
-                    if (ch.sport?.id) sportIds.push(ch.sport.id);
-                });
-            }
-        }
-
-        return sportIds;
-    }
-
-    private async validateSportAccess(user: any, sportId: string): Promise<void> {
-        if (user.role === UserRole.SPORTS_ADMIN) return;
-
-        const assignedSports = await this.getUserAssignedSportIds(user);
-        if (!assignedSports.includes(sportId)) {
-            throw new ForbiddenException('You do not have permission to manage or review achievements for this sport');
-        }
-    }
-
-    // =========================================================================
-    // 1. ACHIEVEMENT TYPES (Reference)
-    // =========================================================================
 
     async getAchievementTypes(): Promise<AchievementType[]> {
         return this.achievementTypeRepository.findActive();
     }
 
-    // =========================================================================
-    // 2. ATHLETE ACHIEVEMENTS CRUD & SUBMISSION
-    // =========================================================================
-
     async createAchievement(dto: CreateAchievementDto, user: any): Promise<Achievement> {
         let athleteProfileId = dto.athleteProfileId;
 
-        // If logged in as athlete, resolve athleteProfileId automatically
         if (user.role === UserRole.ATHLETE) {
             const athleteProfile = await this.athleteProfileRepository.findOne({ user: { id: user.id } } as any);
             if (!athleteProfile) throw new NotFoundException('Athlete profile not found for current user');
@@ -124,7 +64,7 @@ export class AchievementsService {
 
             const isAuthorizedReviewer = user.role === UserRole.COACH || user.role === UserRole.SPORTS_ADMIN || user.isCaptain;
             if (isAuthorizedReviewer && sportId) {
-                await this.validateSportAccess(user, sportId);
+                await this.sportAccessService.validateSportAccess(user, sportId);
             }
 
             const achievement = repo.create({
@@ -231,7 +171,7 @@ export class AchievementsService {
         if (user.role === UserRole.SPORTS_ADMIN) {
             return this.achievementRepository.findPendingReview();
         }
-        const sportIds = await this.getUserAssignedSportIds(user);
+        const sportIds = await this.sportAccessService.getUserAssignedSportIds(user);
         if (sportIds.length === 0) return [];
         return this.achievementRepository.findPendingReview(sportIds);
     }
@@ -248,7 +188,6 @@ export class AchievementsService {
             });
             if (!ach) throw new NotFoundException('Achievement not found');
 
-            // Athlete editing restriction
             if (user.role === UserRole.ATHLETE) {
                 if (ach.athleteProfile?.user?.id !== user.id) {
                     throw new ForbiddenException('You can only update your own achievements');
@@ -293,7 +232,7 @@ export class AchievementsService {
         });
         if (!ach) throw new NotFoundException('Achievement record not found');
 
-        await this.validateSportAccess(reviewerUser, ach.sport?.id || '');
+        await this.sportAccessService.validateSportAccess(reviewerUser, ach.sport?.id || '');
 
         return this.dataSource.transaction(async (manager: EntityManager) => {
             const achRepo = this.achievementRepository.getRepository(manager);
@@ -321,7 +260,7 @@ export class AchievementsService {
             throw new ForbiddenException('You cannot delete this achievement');
         }
         if (user.role === UserRole.COACH || user.isCaptain) {
-            await this.validateSportAccess(user, ach.sport?.id || '');
+            await this.sportAccessService.validateSportAccess(user, ach.sport?.id || '');
         }
 
         await repo.softDelete(id);

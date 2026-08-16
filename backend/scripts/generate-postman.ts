@@ -37,7 +37,7 @@ async function generatePostman() {
       collection.info.description =
         '### University of Ibadan — Athlete Repository API Documentation\n\n' +
         '**Elite Scholastic Athletics Management System**\n' +
-        'RESTful API suite serving Varsity Athletes, Coaches, and Sports Administrators.\n\n' +
+        'RESTful API suite serving Varsity Athletes, Coaches, Captains, and Sports Administrators.\n\n' +
         '#### Authentication\n' +
         'Protected endpoints require a **Bearer JWT Token**. Use the `POST /auth/login` or `POST /auth/register/*` endpoints to authenticate. The collection includes automated test scripts that save the `jwtToken` environment variable upon successful login.\n\n' +
         '#### Default Credentials\n' +
@@ -224,8 +224,38 @@ function generateEnvironment() {
         enabled: true,
       },
       {
+        key: 'athleteProfileId',
+        value: 'sample-athlete-uuid',
+        type: 'default',
+        enabled: true,
+      },
+      {
         key: 'coachId',
         value: 'sample-coach-uuid',
+        type: 'default',
+        enabled: true,
+      },
+      {
+        key: 'competitionId',
+        value: 'sample-competition-uuid',
+        type: 'default',
+        enabled: true,
+      },
+      {
+        key: 'competitionTypeId',
+        value: 'sample-competition-type-uuid',
+        type: 'default',
+        enabled: true,
+      },
+      {
+        key: 'criteriaId',
+        value: 'sample-criteria-uuid',
+        type: 'default',
+        enabled: true,
+      },
+      {
+        key: 'achievementId',
+        value: 'sample-achievement-uuid',
         type: 'default',
         enabled: true,
       },
@@ -266,4 +296,3 @@ generatePostman().catch((err) => {
   console.error('❌ Error generating Postman collection:', err);
   process.exit(1);
 });
-

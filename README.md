@@ -1,13 +1,15 @@
 # University of Ibadan — Athlete Repository 🏛️⚡
 
 > **Elite Scholastic Athletics Management System**  
-> A centralized digital ecosystem connecting the University of Ibadan Directorate of Sports, varsity coaches, and collegiate student-athletes.
+> A centralized digital ecosystem connecting the University of Ibadan Directorate of Sports, varsity coaches, team captains, and collegiate student-athletes.
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactjs.org/)
 [![NestJS](https://img.shields.io/badge/NestJS-E0234E?style=for-the-badge&logo=nestjs&logoColor=white)](https://nestjs.com/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![OpenAPI](https://img.shields.io/badge/OpenAPI-3.0-6BA539?style=for-the-badge&logo=openapi-initiative&logoColor=white)](https://swagger.io/)
+[![Postman](https://img.shields.io/badge/Postman-Collection-FF6C37?style=for-the-badge&logo=postman&logoColor=white)](https://www.postman.com/)
 
 ---
 
@@ -15,16 +17,20 @@
 - [Project Overview](#-project-overview)
 - [Design System & Aesthetics](#-design-system--aesthetics)
 - [Key Features & Role Suites](#-key-features--role-suites)
-  - [Public Showcase & Talent Discovery](#1-public-showcase--talent-discovery)
-  - [Student Athlete Suite](#2-student-athlete-suite)
-  - [Coach & Roster Suite](#3-coach--roster-suite)
-  - [Sports Directorate Administration](#4-sports-directorate-administration)
-- [System Architecture](#-system-architecture)
+  - [1. Public Showcase & Talent Discovery](#1-public-showcase--talent-discovery)
+  - [2. Student Athlete Suite](#2-student-athlete-suite)
+  - [3. Competition & Achievement Engine](#3-competition--achievement-engine)
+  - [4. Coach & Captain Suite](#4-coach--captain-suite)
+  - [5. Sports Directorate Administration](#5-sports-directorate-administration)
+- [Architecture & Code Organization](#-architecture--code-organization)
+  - [NestJS Backend Architecture](#nestjs-backend-architecture)
+  - [Frontend Architecture](#frontend-architecture)
 - [Tech Stack](#-tech-stack)
 - [Getting Started](#-getting-started)
   - [Prerequisites](#prerequisites)
   - [Backend Setup](#backend-setup)
   - [Frontend Setup](#frontend-setup)
+- [API Documentation & Postman Generation](#-api-documentation--postman-generation)
 - [Default Seed Credentials](#-default-seed-credentials)
 - [API Endpoints Overview](#-api-endpoints-overview)
 - [License](#-license)
@@ -33,12 +39,14 @@
 
 ## 🌟 Project Overview
 
-The **University Athlete Repository** digitizes and elevates collegiate athletics operations for the **University of Ibadan**. It eliminates paper-based clearance forms, provides verifiable athlete dossiers, streamlines team roster approvals, and showcases athletic talent to national scouts, university alumni, and the academic community.
+The **University Athlete Repository** digitizes and elevates collegiate athletics operations for the **University of Ibadan**. It eliminates paper-based clearance forms, provides verifiable athlete dossiers, streamlines team roster approvals, tracks tournament performance across official competitions (NUGA, FISU, WAUG, etc.), and showcases athletic talent to national scouts, university alumni, and the academic community.
 
 ### Core Objectives:
 * **Centralized Eligibility & Clearance**: Digital compliance workflows, medical waivers, and physical clearance questionnaires.
-* **Varsity Roster Management**: One-click athlete approvals, division assignments, and team management.
-* **Public Talent Discovery**: Verified public profiles highlighting academic achievements, tournament medals, and athletic metrics.
+* **Competition & Tournament Tracking**: Dynamic tournament criteria catalog managed by coaches, athlete participation logging, and multi-dimensional performance statistics (podium rates, medal counts, event histories).
+* **Achievement & Medal Governance**: Official verification workflows for medals and individual honors.
+* **Varsity Roster & Captaincy Management**: One-click athlete approvals, sport assignments, and captain nominations.
+* **Public Talent Discovery**: Verified public profiles highlighting academic standing, tournament medals, and athletic metrics.
 * **Institutional Governance**: Full audit logging, coach certification reviews, and role-based access control (RBAC).
 
 ---
@@ -64,11 +72,12 @@ Inspired by the Google Stitch project **"UI Athlete Repository Main"** (*Elite S
 ```mermaid
 graph TD
     A[UI Athletics Platform] --> B[Public Portals]
-    A --> C[Athlete Dashboard]
-    A --> D[Coach Dashboard]
-    A --> E[Admin Directorate]
+    A --> C[Athlete Suite]
+    A --> D[Competition & Achievement Engine]
+    A --> E[Coach & Captain Suite]
+    A --> F[Admin Directorate]
 
-    B --> B1[Landing Page Hero & Bento Grid]
+    B --> B1[Landing Page & Bento Grid]
     B --> B2[Public Athlete Directory & Filters]
     B --> B3[Athlete & Coach Profiles]
 
@@ -76,45 +85,135 @@ graph TD
     C --> C2[Compliance Clearance Forms]
     C --> C3[Varsity Teammates Roster]
 
-    D --> D1[Roster Management & Approvals]
-    D --> D2[Custom Form Builder]
-    D --> D3[Submissions Table & CSV Export]
-    D --> D4[Coaching Credentials & Philosophy]
+    D --> D1[Tournament Criteria Catalog]
+    D --> D2[Participation & Medal Logging]
+    D --> D3[Review & Approval Queue]
+    D --> D4[Performance & Podium Analytics]
 
-    E --> E1[Directorate Overview & Analytics]
-    E --> E2[Coach Verification Queue]
-    E --> E3[User & Role Management]
-    E --> E4[Sports Catalog & Audit Logs]
+    E --> E1[Roster Management & Approvals]
+    E --> E2[Team Captaincy Nominations]
+    E --> E3[Custom Clearance Form Builder]
+    E --> E4[Submissions & CSV Export]
+
+    F --> F1[Directorate Overview & Metrics]
+    F --> F2[Coach Verification Queue]
+    F --> F3[User & Role Management]
+    F --> F4[Sports Catalog & Audit Logs]
 ```
 
 ### 1. Public Showcase & Talent Discovery
-* **Institutional Landing Page**: Search by name or matriculation number, quick varsity statistics ribbon (1,200+ Athletes, 18 Sport Divisions, 100% Verified Registry), and Bento "Browse by Sport" cards.
+* **Institutional Landing Page**: Search by athlete name or matriculation number, varsity statistics ribbon (1,200+ Athletes, 18 Sport Divisions, 100% Verified Registry), and Bento "Browse by Sport" cards.
 * **Public Athlete Directory**: Multi-filter toolbar (Search, Sport Division, Verification Status), Bento cards with header patterns, avatars, academic faculty/department tags, and direct profile links.
-* **Public Athlete Profile**: Hero banner, verified badge, academic meta ribbon (Faculty, Department, Level, Class), assigned coaching staff contact CTA, achievements showcase, and social links.
+* **Public Athlete Profile**: Hero banner, verified badge, academic meta ribbon (Faculty, Department, Level), assigned coaching staff contact CTA, achievements showcase, competition history, and social links.
 * **Public Coach Dossier**: Institutional staff ID, assigned varsity division, coaching philosophy/bio, and direct contact channels.
 
 ### 2. Student Athlete Suite
-* **Dashboard Overview**: Clearance status cards, assigned head coaches grid, and quick links.
-* **Clearance & Forms**: Action Required clearances with deadline badges and submission history.
-* **Teammates & Squad Directory**: High-density teammate roster table with division switcher tabs.
-* **Profile & Dossier Editor**: Official headshot uploader, personal credentials, dynamic faculty/department cascaded dropdowns, and multi-sport tag selector.
+* **Dashboard Overview**: Clearance status cards, upcoming deadlines, assigned head coaches grid, and quick links.
+* **Personal Dossier & Profile Editor**: Official headshot uploader, personal credentials, cascaded faculty/department dropdowns, and multi-sport tag selector.
+* **Clearance & Dynamic Forms**: Action Required clearances with deadline countdowns, submission history, and response updates.
+* **Varsity Teammates Directory**: High-density teammate roster table with sport switcher tabs.
 
-### 3. Coach & Roster Suite
-* **Directorate Dashboard**: Real-time squad roster count, pending registrations counter, and verification status.
-* **Roster Management**: Searchable roster table with one-click inline varsity approval and dossier review.
+### 3. Competition & Achievement Engine
+* **Predefined Competition Types**: Full support for **NUGA**, **FISU**, **WAUG**, **NATIONALS**, **INTERFACULTY**, **INTERHALL**, **BILATERALS**, and **OTHER**.
+* **Tournament Criteria Catalog**: Coaches and Admins create and maintain competition criteria options (Competition Name, Sport, Date/Month/Year, Location, Level/Category, Result Options, Description) so athletes always select from accurate, up-to-date tournaments without hardcoding.
+* **Athlete Participation Recording**: Athletes log their event participations (sport, tournament, event, result/position, score/time, level, evidence upload) with intuitive sport, date, and competition type filtering.
+* **Medals & Honors Logging**: Athletes record official tournament achievements (Gold, Silver, Bronze, MVP, Best Offensive/Defensive Player, Certificate of Participation).
+* **Review & Verification Queue**: Coaches, Captains, and Admins review submitted competitions and achievements with one-click approval, rejection, or feedback comments.
+* **Performance Analytics**: Aggregated podium rates, gold/silver/bronze medal summaries, yearly breakdown, and competitive history graphs.
+
+### 4. Coach & Captain Suite
+* **Directorate Dashboard**: Real-time squad roster count, pending registrations counter, pending competition/achievement reviews, and verification status.
+* **Roster Management**: Searchable roster table with one-click inline varsity approval and dossier inspection.
+* **Team Captaincy Governance**: Coaches nominate and revoke sport captains who act as co-pilots with sport-scoped review permissions.
 * **Dynamic Form Builder**: Custom form creator supporting:
   * Short text, numeric fields, date pickers, dropdown selects, and required checkboxes.
-  * Target audience configuration (*"All Sports I Manage"* vs *"Specific Sport"*, and specific athlete pickers).
+  * Target audience configuration (*"All Sports I Manage"*, *"Specific Sport"*, or specific individual athletes).
   * Submission deadline scheduling and draft/publish controls.
-* **Form Submissions & Dossiers**: Real-time submissions table with athlete search and 1-click **CSV Export**.
-* **Coaching Profile Editor**: Maintain official staff ID, office location, bio, and contact channels.
+* **Form Submissions & CSV Export**: Real-time submissions table with athlete search and 1-click **CSV Export**.
 
-### 4. Sports Directorate Administration
-* **Analytics & Oversight**: System metrics covering registered athletes, verified coaches, active sport codes, and institutional compliance.
+### 5. Sports Directorate Administration
+* **Analytics & Oversight**: System-wide metrics covering registered athletes, verified coaches, active sport codes, and institutional compliance.
 * **Coach Verification Queue**: Review and approve coach applications before they gain roster management privileges.
+* **Legacy Athlete Registration**: Bulk or individual administrative entry for verified varsity alumni and legacy athletes.
 * **User & Role Management**: Searchable user registry with instant role switching (`athlete`, `coach`, `sports_admin`) and account status controls (`active`, `suspended`).
-* **Sports Codes Catalog**: Manage varsity athletic codes (Football, Athletics, Basketball, etc.), assign head coaches, and manage sport descriptions.
-* **System Audit Logging**: Track sensitive administrative events, clearances, and role updates.
+* **Sports Catalog**: Manage varsity athletic codes (Football, Athletics, Basketball, etc.), assign head coaches, and manage sport descriptions.
+* **System Audit Logging**: Track administrative events, clearances, and role updates.
+
+---
+
+## 🏗️ Architecture & Code Organization
+
+### NestJS Backend Architecture
+
+The backend strictly preserves a clean, modular **feature-based structure** under `backend/src/` with clear layer boundaries and single-responsibility sub-services under ~200 lines:
+
+```text
+backend/src/
+├── auth/                       - Authentication, sessions, password reset, JWT strategy
+├── sports/                     - Varsity sports, competition levels & SportAccessService (centralized authorization)
+├── competitions/               - Competitions, criteria catalog, types & performance stats
+│   ├── services/
+│   │   ├── competitions.service.ts            - Orchestrator & participation logging
+│   │   ├── competition-types.service.ts       - Standard competition types CRUD
+│   │   ├── competition-criteria.service.ts    - Tournament criteria catalog management
+│   │   └── competition-performance.service.ts - Athlete podium rates & performance groupings
+│   └── competitions.module.ts
+├── achievements/               - Athlete medals, honors, certificates & verification queue
+├── coaches/                    - Coach profiles, sport assignments & captain management
+│   ├── services/
+│   │   ├── coaches.service.ts         - Profile manager & public directory
+│   │   ├── coach-sports.service.ts    - Sport assignments & tenure history
+│   │   └── coach-captains.service.ts  - Captain nominations & revocations
+│   └── coaches.module.ts
+├── athletes/                   - Athlete dossiers, registrations, rosters & verifications
+│   ├── services/
+│   │   ├── athletes.service.ts             - Profile queries & dossier mapping
+│   │   ├── athlete-sports.service.ts       - Sport membership & roster status
+│   │   ├── athlete-registration.service.ts - Self and legacy registration workflows
+│   │   └── verification.service.ts         - Academic verification & badges
+│   └── athletes.module.ts
+├── registration-forms/         - Dynamic clearance form builder, targeting & responses
+│   ├── services/
+│   │   ├── registration-forms.service.ts - Form templates & targeting
+│   │   └── form-responses.service.ts     - Athlete submissions & CSV export
+│   └── registration-forms.module.ts
+├── users/                      - Accounts & authentication status management
+├── sports-administrators/      - Administrative staff profiles
+├── documents/                  - Dossier attachments & Cloudinary media integration
+├── faculties/                  - University faculties & academic divisions
+├── departments/                - Academic departments
+├── audit/                      - System audit logs
+├── settings/                   - System configurations
+└── common/                     - Guards, decorators (@CurrentUser, @Roles), repositories & DTOs
+```
+
+### Frontend Architecture
+
+The frontend follows a modern, scalable structure with **domain-grouped custom hooks** under `src/lib/hooks/` and UI component separation:
+
+```text
+frontend/src/
+├── components/                 - Reusable UI & feature-specific components
+│   ├── layout/                 - Main layout, navbar, sidebar navigation rail
+│   ├── ui/                     - Buttons, cards, modals, tables, badges, toast notifications
+│   ├── competitions/           - Criteria managers, participation dialogs, filters
+│   └── achievements/           - Medal showcases, review modals, award dialogs
+├── lib/
+│   ├── api/                    - Axios HTTP services mapped to backend resources
+│   ├── hooks/                  - Modular custom hooks grouped by feature domain
+│   │   ├── achievements/       - useAthleteAchievements, useCoachAchievements
+│   │   ├── admin/              - useAdminUsers, useAdminSports, useAdminStats
+│   │   ├── athletes/           - useAthleteProfile, useAthleteRoster, useAthleteVerification
+│   │   ├── auth/               - useAuth, useSession
+│   │   ├── captain/            - useCaptainManagement
+│   │   ├── coach/              - useCoachRoster, useCoachVerification
+│   │   ├── competitions/       - useAthleteCompetitions, useCoachCompetitions, useCompetitionCriteria
+│   │   ├── shared/             - useDebounce, usePagination, useToast
+│   │   ├── teams/              - useTeamRoster, useSportsList
+│   │   └── users/              - useUserManagement
+│   └── stores/                 - Zustand auth & persistent state stores
+└── pages/                      - Pure page composition (Public, Athlete, Coach, Admin)
+```
 
 ---
 
@@ -128,11 +227,11 @@ graph TD
 * **Icons & UI**: Lucide React, Custom Bento Components
 
 ### Backend
-* **Core**: NestJS 10, TypeScript, Node.js
+* **Core**: NestJS 11, TypeScript, Node.js
 * **Database & ORM**: PostgreSQL, TypeORM (Entities, Migrations, Subscriptions)
 * **Authentication**: Passport.js, JWT (`@nestjs/jwt`), bcryptjs
 * **Media Storage**: Cloudinary SDK (Direct image uploads & transformations)
-* **Email & Notifications**: Resend API
+* **API Documentation**: NestJS Swagger / OpenAPI 3.0, openapi-to-postmanv2
 
 ---
 
@@ -141,7 +240,7 @@ graph TD
 ### Prerequisites
 * **Node.js**: `v18.x` or higher
 * **npm**: `v9.x` or higher
-* **PostgreSQL**: `v14.x` or higher (running locally or in Docker)
+* **PostgreSQL**: `v14.x` or higher (running locally or via Docker)
 
 ---
 
@@ -226,45 +325,101 @@ graph TD
 
 ---
 
+## 📄 API Documentation & Postman Generation
+
+The backend includes built-in scripts to automatically generate OpenAPI 3.0 specs and a ready-to-import Postman Collection with automated test scripts and environment variables:
+
+```bash
+cd backend
+
+# 1. Generate OpenAPI JSON and YAML specifications
+npm run openapi:generate
+
+# 2. Generate Postman Collection & Environment
+npm run postman:generate
+```
+
+### Generated Artifacts:
+* **OpenAPI 3.0**: [backend/openapi.json](backend/openapi.json) & [backend/openapi.yaml](backend/openapi.yaml)
+* **Postman Collection**: [backend/postman_collection.json](backend/postman_collection.json)
+* **Postman Environment**: [backend/postman_environment.json](backend/postman_environment.json)
+
+---
+
 ## 🔐 Default Seed Credentials
 
 When the database seed is executed (`npm run seed`), the following default accounts are provisioned:
 
 | Role | Email | Password | Permissions |
 | :--- | :--- | :--- | :--- |
-| **Sports Administrator** | `admin@university.edu.ng` | `Admin@1234` | Full system oversight, coach verification, user management, audit logs |
-| **Varsity Coach** | `coach@university.edu.ng` | `Coach@1234` | Team roster approval, form creation, submission export |
-| **Student Athlete** | `athlete@university.edu.ng` | `Athlete@1234` | Profile management, teammate viewing, clearance submissions |
+| **Sports Administrator** | `admin@university.edu.ng` | `Admin@1234` | Full system oversight, coach verification, user management, tournament cataloging, audit logs |
+| **Varsity Coach** | `coach@university.edu.ng` | `Coach@1234` | Team roster approval, tournament criteria management, captaincy assignment, clearance form creation, medal review |
+| **Student Athlete** | `athlete@university.edu.ng` | `Athlete@1234` | Profile management, competition logging, medal recording, teammate viewing, clearance submissions |
 
 > [!IMPORTANT]
 > Change the default administrator and coach passwords immediately upon deployment in production.
 
 ---
 
-## 📡 API Endpoints Overview
+## 📡 API Endpoints Overview (68 Operations)
 
+### Authentication & Users
 | Method | Endpoint | Description | Auth Required |
 | :--- | :--- | :--- | :--- |
 | `POST` | `/auth/login` | Authenticate user & return JWT token | Public |
-| `POST` | `/auth/register` | Register new Athlete or Coach | Public |
-| `POST` | `/auth/forgot-password` | Request password reset email | Public |
-| `POST` | `/auth/reset-password` | Reset password using reset token | Public |
+| `POST` | `/auth/register/coach` | Self-register as a coach | Public |
+| `POST` | `/auth/register/athlete` | Self-register as an athlete | Public |
+| `POST` | `/auth/refresh` | Refresh JWT access token | Authenticated |
+| `GET` | `/auth/me` | Get currently authenticated user details | Authenticated |
+| `POST` | `/users/admin` | Create a new administrator | Sports Admin |
+| `POST` | `/users/me/profile-image` | Upload user profile photo | Authenticated |
+
+### Competitions & Tournaments
+| Method | Endpoint | Description | Auth Required |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/competitions/types` | List standard competition types (NUGA, FISU, etc.) | Public |
+| `GET` | `/competitions/criteria` | List active competition criteria filtered by sport/type | Public |
+| `POST` | `/competitions/criteria` | Create a competition criteria option | Coach / Admin |
+| `PATCH` | `/competitions/criteria/:id` | Update competition criteria | Coach / Admin |
+| `DELETE`| `/competitions/criteria/:id` | Delete competition criteria | Coach / Admin |
+| `POST` | `/competitions` | Record competition participation | Athlete / Coach / Admin |
+| `GET` | `/competitions` | List competitions with filters (sport, status, year) | Authenticated |
+| `GET` | `/competitions/pending` | Review queue of pending competitions | Coach / Captain / Admin |
+| `PATCH` | `/competitions/:id/review` | Approve, reject, or return record with comments | Coach / Captain / Admin |
+| `GET` | `/competitions/performance/athlete/:id` | Multi-dimensional performance analytics | Authenticated |
+
+### Achievements & Medals
+| Method | Endpoint | Description | Auth Required |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/achievements/types` | List standard achievement types (Medals, MVP, etc.) | Public |
+| `POST` | `/achievements` | Record a new tournament achievement | Athlete / Coach / Admin |
+| `GET` | `/achievements` | List achievements with filters | Authenticated |
+| `GET` | `/achievements/pending` | Review queue of pending achievements | Coach / Captain / Admin |
+| `PATCH` | `/achievements/:id/review` | Approve, reject, or return achievement | Coach / Captain / Admin |
+
+### Athletes & Coaches
+| Method | Endpoint | Description | Auth Required |
+| :--- | :--- | :--- | :--- |
 | `GET` | `/athletes` | List all verified varsity athletes | Public |
-| `GET` | `/athletes/:id` | Fetch athlete detailed dossier | Public |
+| `GET` | `/athletes/:id/public` | Fetch public athlete dossier | Public |
+| `GET` | `/athletes/:id` | Fetch full athlete dossier | Authenticated |
 | `PATCH` | `/athletes/:id` | Update athlete profile & sports | Athlete / Admin |
-| `PATCH` | `/athletes/:id/approve` | Approve athlete into varsity roster | Coach / Admin |
+| `PATCH` | `/athletes/:id/approve` | Approve athlete into varsity roster | Coach / Captain |
+| `GET` | `/coaches` | List all public coaches | Public |
 | `GET` | `/coaches/:id` | Fetch public coach details | Public |
-| `PATCH` | `/coaches/:id` | Update coach credentials & bio | Coach / Admin |
-| `PATCH` | `/coaches/:id/verify` | Verify coach account | Sports Admin |
-| `GET` | `/sports` | List all official university sporting codes | Public |
-| `POST` | `/sports` | Create a new varsity sport code | Sports Admin |
-| `GET` | `/forms` | List clearance forms assigned to athlete / created by coach | Auth |
-| `POST` | `/forms` | Create a new registration / clearance form | Coach / Admin |
-| `GET` | `/forms/:id/responses` | Fetch all athlete answers for a form | Coach / Admin |
-| `POST` | `/forms/:id/submit` | Submit responses for a clearance form | Athlete |
-| `GET` | `/admin/users` | List and search all platform users | Sports Admin |
-| `PATCH` | `/admin/users/:id/role` | Update user access role | Sports Admin |
-| `GET` | `/admin/audit-logs` | Retrieve platform audit history | Sports Admin |
+| `POST` | `/coaches/:coachId/captain/:athleteId/sport/:sportId` | Assign athlete as team captain | Coach |
+| `DELETE`| `/coaches/:coachId/captain/:athleteId/sport/:sportId` | Revoke captaincy nomination | Coach |
+
+### Clearance Forms & Sports
+| Method | Endpoint | Description | Auth Required |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/forms` | List clearance forms | Authenticated |
+| `POST` | `/forms` | Create a new clearance form template | Coach / Captain |
+| `POST` | `/forms/:id/submit` | Submit answers to a clearance form | Athlete |
+| `GET` | `/forms/:id/export` | Export form responses to CSV | Coach / Captain |
+| `GET` | `/sports` | List varsity sports catalog | Public |
+| `POST` | `/sports` | Register a new sport code | Sports Admin |
+| `GET` | `/faculties/with-departments`| List all faculties with cascaded departments | Public |
 
 ---
 

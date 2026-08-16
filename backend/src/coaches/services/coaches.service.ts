@@ -2,8 +2,9 @@ import { Injectable, ConflictException, NotFoundException, ForbiddenException } 
 import { DataSource, EntityManager } from 'typeorm';
 import { CoachProfileRepository } from '../repositories/coach-profile.repository';
 import { CoachSportRepository } from '../repositories/coach-sport.repository';
-import { CaptainHistoryRepository } from '../../athletes/repositories/captain-history.repository';
 import { UserRepository } from '../../users/repositories/user.repository';
+import { CoachSportsService } from './coach-sports.service';
+import { CoachCaptainsService } from './coach-captains.service';
 import { CreateCoachRequestDto } from '../dto/create-coach-request.dto';
 import { UpdateCoachProfileDto } from '../dto/update-coach-profile.dto';
 import { CreateCoachSportDto } from '../dto/create-coach-sport.dto';
@@ -17,10 +18,18 @@ export class CoachesService {
     constructor(
         private readonly coachProfileRepository: CoachProfileRepository,
         private readonly coachSportRepository: CoachSportRepository,
-        private readonly captainHistoryRepository: CaptainHistoryRepository,
         private readonly userRepository: UserRepository,
+        private readonly coachSportsService: CoachSportsService,
+        private readonly coachCaptainsService: CoachCaptainsService,
         private readonly dataSource: DataSource,
     ) {}
+
+    // Delegations for sport assignments and captain operations
+    assignCoachToSport = (dto: CreateCoachSportDto) => this.coachSportsService.assignCoachToSport(dto);
+    getSportCoachesHistory = (sportId: string) => this.coachSportsService.getSportCoachesHistory(sportId);
+    removeCoachFromSport = (coachProfileId: string, sportId: string) => this.coachSportsService.removeCoachFromSport(coachProfileId, sportId);
+    assignCaptain = (coachUserId: string, athleteProfileId: string, sportId: string) => this.coachCaptainsService.assignCaptain(coachUserId, athleteProfileId, sportId);
+    revokeCaptain = (coachUserId: string, athleteProfileId: string, sportId: string) => this.coachCaptainsService.revokeCaptain(coachUserId, athleteProfileId, sportId);
 
     private mapCoachProfile(profile: any): any {
         if (!profile) return profile;
@@ -72,15 +81,14 @@ export class CoachesService {
         const repo = this.coachProfileRepository.getRepository();
         const profile = await repo.createQueryBuilder('coach')
             .leftJoin('coach.user', 'user')
-            .addSelect(['user.profileImageUrl', 'user.id']) // Need user.id for authorization check below
+            .addSelect(['user.profileImageUrl', 'user.id'])
             .leftJoinAndSelect('coach.coachSports', 'coachSports')
             .leftJoinAndSelect('coachSports.sport', 'sport')
             .where('coach.id = :id', { id })
             .getOne();
-        
+
         if (!profile) throw new NotFoundException('Coach not found');
-        
-        // A coach can only view their own full profile; Admin sees all
+
         if (requestUser && requestUser.role === UserRole.COACH && profile.user.id !== requestUser.id) {
             throw new ForbiddenException('You do not have permission to view this profile');
         }
@@ -88,7 +96,6 @@ export class CoachesService {
         return this.mapCoachProfile(profile);
     }
 
-    // Returns only non-sensitive fields — safe for unauthenticated callers
     async findAllPublic(paginationDto: PaginationDto) {
         const { limit = 10, offset = 0, search } = paginationDto;
         const repo = this.coachProfileRepository.getRepository();
@@ -134,7 +141,7 @@ export class CoachesService {
             .getOne();
 
         if (!profile) throw new NotFoundException('Coach not found');
-        
+
         const mapped = this.mapCoachProfile(profile);
 
         if (requestUser) {
@@ -213,7 +220,7 @@ export class CoachesService {
         return this.dataSource.transaction(async (manager: EntityManager) => {
             const coachRepo = this.coachProfileRepository.getRepository(manager);
             const profile = await coachRepo.findOne({ where: { id }, relations: { user: true } });
-            
+
             if (!profile) {
                 throw new NotFoundException('Coach profile not found');
             }
@@ -224,13 +231,12 @@ export class CoachesService {
 
             if (updateDto.sportId) {
                 const coachSportRepo = this.coachSportRepository.getRepository(manager);
-                
-                // Deactivate coach from previous sports
+
                 const previousSports = await coachSportRepo.find({
                     where: { coachProfile: { id: profile.id }, isActive: true },
                     relations: { sport: true }
                 });
-                
+
                 for (const oldSport of previousSports) {
                     if (oldSport.sport.id !== updateDto.sportId) {
                         oldSport.isActive = false;
@@ -239,7 +245,6 @@ export class CoachesService {
                     }
                 }
 
-                // Deactivate current coach of the new sport if it's someone else
                 const currentActiveCoach = await coachSportRepo.findOne({
                     where: { sport: { id: updateDto.sportId }, isActive: true },
                     relations: { coachProfile: true }
@@ -251,12 +256,11 @@ export class CoachesService {
                     await coachSportRepo.save(currentActiveCoach);
                 }
 
-                // Assign this coach to the new sport if not already
                 const existingAssignment = await coachSportRepo.findOne({
                     where: { coachProfile: { id: profile.id }, sport: { id: updateDto.sportId } },
                     withDeleted: true
                 });
-                
+
                 if (!existingAssignment) {
                     const assignment = coachSportRepo.create({
                         coachProfile: profile,
@@ -279,178 +283,17 @@ export class CoachesService {
         });
     }
 
-    async assignCoachToSport(dto: CreateCoachSportDto) {
-        return this.dataSource.transaction(async (manager: EntityManager) => {
-            const coachSportRepo = this.coachSportRepository.getRepository(manager);
-            
-            // Check if this coach is already assigned to this sport
-            const existingAssignment = await coachSportRepo.findOne({
-                where: { coachProfile: { id: dto.coachProfileId }, sport: { id: dto.sportId } },
-                withDeleted: true
-            });
-            
-            if (existingAssignment && existingAssignment.isActive && !existingAssignment.deletedAt) {
-                return existingAssignment; // Already assigned and active
-            }
-
-            // Find current active coach for this sport
-            const currentActiveCoach = await coachSportRepo.findOne({
-                where: { sport: { id: dto.sportId }, isActive: true }
-            });
-
-            if (currentActiveCoach && currentActiveCoach.coachProfile.id !== dto.coachProfileId) {
-                // Deactivate current coach (making them an ex-coach)
-                currentActiveCoach.isActive = false;
-                currentActiveCoach.endDate = new Date();
-                await coachSportRepo.save(currentActiveCoach);
-            }
-
-            if (existingAssignment) {
-                existingAssignment.isActive = true;
-                existingAssignment.deletedAt = null;
-                existingAssignment.startDate = new Date();
-                existingAssignment.endDate = null;
-                return coachSportRepo.save(existingAssignment);
-            }
-
-            const assignment = coachSportRepo.create({
-                ...dto,
-                coachProfile: { id: dto.coachProfileId } as any,
-                sport: { id: dto.sportId } as any,
-                isActive: true,
-                startDate: new Date(),
-            });
-            return coachSportRepo.save(assignment);
-        });
-    }
-
-    async getSportCoachesHistory(sportId: string) {
-        const repo = this.coachSportRepository.getRepository();
-        const coaches = await repo.createQueryBuilder('cs')
-            .leftJoinAndSelect('cs.coachProfile', 'coach')
-            .where('cs.sport_id = :sportId', { sportId })
-            .orderBy('cs.start_date', 'DESC')
-            .getMany();
-
-        return coaches.map(cs => ({
-            id: cs.id,
-            coachId: cs.coachProfile.id,
-            firstName: cs.coachProfile.firstName,
-            lastName: cs.coachProfile.lastName,
-            startDate: cs.startDate,
-            endDate: cs.endDate,
-            isActive: cs.isActive,
-            isPrimary: cs.isPrimary,
-        }));
-    }
-
-    async removeCoachFromSport(coachProfileId: string, sportId: string) {
-        return this.dataSource.transaction(async (manager: EntityManager) => {
-            const coachSportRepo = this.coachSportRepository.getRepository(manager);
-            
-            const assignment = await coachSportRepo.findOne({
-                where: { coachProfile: { id: coachProfileId }, sport: { id: sportId }, isActive: true }
-            });
-            
-            if (!assignment) {
-                throw new NotFoundException('Coach is not assigned or already removed from this sport');
-            }
-
-            assignment.endDate = new Date();
-            assignment.isActive = false;
-            return coachSportRepo.save(assignment);
-        });
-    }
-
-    async assignCaptain(coachUserId: string, athleteProfileId: string, sportId: string) {
-        return this.dataSource.transaction(async (manager: EntityManager) => {
-            const captainRepo = this.captainHistoryRepository.getRepository(manager);
-            const coachRepo = this.coachProfileRepository.getRepository(manager);
-            const coachSportRepo = this.coachSportRepository.getRepository(manager);
-            
-            const coach = await coachRepo.findOne({ where: { user: { id: coachUserId } } });
-            if (!coach) throw new NotFoundException('Coach profile not found for the given user');
-
-            // Verify the coach is actually assigned to this sport
-            const coachSport = await coachSportRepo.findOne({
-                where: { coachProfile: { id: coach.id }, sport: { id: sportId } }
-            });
-
-            if (!coachSport) {
-                throw new ForbiddenException('You can only assign a captain for a sport you are coaching');
-            }
-
-            // Find current captain if exists and end their tenure
-            const currentCaptain = await captainRepo.findOne({
-                where: { sport: { id: sportId } as any, isCurrent: true }
-            });
-
-            if (currentCaptain) {
-                currentCaptain.isCurrent = false;
-                currentCaptain.endDate = new Date();
-                await captainRepo.save(currentCaptain);
-            }
-
-            const newCaptain = captainRepo.create({
-                athleteProfile: { id: athleteProfileId } as any,
-                sport: { id: sportId } as any,
-                assignedBy: coach,
-                startDate: new Date(),
-                isCurrent: true,
-            });
-
-            return captainRepo.save(newCaptain);
-        });
-    }
-
-    async revokeCaptain(coachUserId: string, athleteProfileId: string, sportId: string) {
-        return this.dataSource.transaction(async (manager: EntityManager) => {
-            const captainRepo = this.captainHistoryRepository.getRepository(manager);
-            const coachRepo = this.coachProfileRepository.getRepository(manager);
-            const coachSportRepo = this.coachSportRepository.getRepository(manager);
-            
-            const coach = await coachRepo.findOne({ where: { user: { id: coachUserId } } });
-            if (!coach) throw new NotFoundException('Coach profile not found');
-
-            // Verify the coach is actually assigned to this sport
-            const coachSport = await coachSportRepo.findOne({
-                where: { coachProfile: { id: coach.id }, sport: { id: sportId } }
-            });
-
-            if (!coachSport) {
-                throw new ForbiddenException('You can only revoke a captain for a sport you are coaching');
-            }
-
-            const currentCaptain = await captainRepo.findOne({
-                where: { 
-                    athleteProfile: { id: athleteProfileId } as any,
-                    sport: { id: sportId } as any,
-                    isCurrent: true 
-                }
-            });
-
-            if (!currentCaptain) {
-                throw new NotFoundException('This athlete is not currently a captain for this sport');
-            }
-
-            currentCaptain.isCurrent = false;
-            currentCaptain.endDate = new Date();
-            
-            return captainRepo.save(currentCaptain);
-        });
-    }
-
     async activateCoach(id: string) {
         return this.dataSource.transaction(async (manager: EntityManager) => {
             const coachRepo = this.coachProfileRepository.getRepository(manager);
             const userRepo = this.userRepository.getRepository(manager);
-            
+
             const profile = await coachRepo.findOne({ where: { id }, relations: { user: true } });
             if (!profile) throw new NotFoundException('Coach profile not found');
-            
+
             profile.user.accountStatus = AccountStatus.ACTIVE;
             await userRepo.save(profile.user);
-            
+
             return { message: 'Coach activated successfully' };
         });
     }
@@ -459,13 +302,13 @@ export class CoachesService {
         return this.dataSource.transaction(async (manager: EntityManager) => {
             const coachRepo = this.coachProfileRepository.getRepository(manager);
             const userRepo = this.userRepository.getRepository(manager);
-            
+
             const profile = await coachRepo.findOne({ where: { id }, relations: { user: true } });
             if (!profile) throw new NotFoundException('Coach profile not found');
-            
+
             profile.user.accountStatus = AccountStatus.SUSPENDED;
             await userRepo.save(profile.user);
-            
+
             return { message: 'Coach suspended successfully' };
         });
     }
@@ -474,15 +317,15 @@ export class CoachesService {
         return this.dataSource.transaction(async (manager: EntityManager) => {
             const coachRepo = this.coachProfileRepository.getRepository(manager);
             const userRepo = this.userRepository.getRepository(manager);
-            
+
             const profile = await coachRepo.findOne({ where: { id }, relations: { user: true } });
             if (!profile) throw new NotFoundException('Coach profile not found');
-            
+
             await coachRepo.softDelete(id);
             if (profile.user) {
                 await userRepo.softDelete(profile.user.id);
             }
-            
+
             return { message: 'Coach deleted successfully' };
         });
     }
@@ -491,10 +334,10 @@ export class CoachesService {
         const repo = this.coachProfileRepository.getRepository();
         const profile = await repo.findOne({ where: { id } });
         if (!profile) throw new NotFoundException('Coach profile not found');
-        
+
         profile.verificationStatus = VerificationStatus.APPROVED;
         await repo.save(profile);
-        
+
         return { message: 'Coach approved successfully' };
     }
 }

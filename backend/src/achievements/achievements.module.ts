@@ -7,15 +7,12 @@ import { AchievementTypeRepository } from './repositories/achievement-type.repos
 import { CompetitionCriteriaRepository } from '../competitions/repositories/competition-criteria.repository';
 import { UserRepository } from '../users/repositories/user.repository';
 import { AthleteProfileRepository } from '../athletes/repositories/athlete-profile.repository';
-import { CoachProfileRepository } from '../coaches/repositories/coach-profile.repository';
-import { CaptainHistoryRepository } from '../athletes/repositories/captain-history.repository';
 import { Achievement } from './entities/achievement.entity';
 import { AchievementType } from './entities/achievement-type.entity';
 import { User } from '../users/entities/user.entity';
 import { AthleteProfile } from '../athletes/entities/athlete-profile.entity';
-import { CoachProfile } from '../coaches/entities/coach-profile.entity';
-import { CaptainHistory } from '../athletes/entities/captain-history.entity';
 import { CompetitionCriteria } from '../competitions/entities/competition-criteria.entity';
+import { SportsModule } from '../sports/sports.module';
 
 @Module({
     imports: [
@@ -24,10 +21,9 @@ import { CompetitionCriteria } from '../competitions/entities/competition-criter
             AchievementType,
             User,
             AthleteProfile,
-            CoachProfile,
-            CaptainHistory,
             CompetitionCriteria,
         ]),
+        SportsModule,
     ],
     controllers: [AchievementsController],
     providers: [
@@ -37,8 +33,6 @@ import { CompetitionCriteria } from '../competitions/entities/competition-criter
         CompetitionCriteriaRepository,
         UserRepository,
         AthleteProfileRepository,
-        CoachProfileRepository,
-        CaptainHistoryRepository,
     ],
     exports: [
         AchievementsService,

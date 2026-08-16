@@ -2063,8 +2063,8 @@ paths:
 info:
   title: University of Ibadan — Athlete Repository API
   description: >
-    The API for Athlete Repository management, supporting Athletes, Coaches, and
-    Sports Administrators.
+    The unified REST API for Varsity Athlete Repository management, supporting
+    Athletes, Coaches, Captains, and Sports Administrators.
 
 
     ### Authentication
@@ -2075,17 +2075,48 @@ info:
 
     ### Roles & Permissions
 
-    - `sports_admin`: Full system oversight, coach verification, user
-    management, and sports cataloging.
+    - `sports_admin`: Full system oversight, tournament/sport cataloging, coach
+    approval, and user management.
 
-    - `coach`: Team roster management, dynamic form creation, submissions
-    review, and CSV export.
+    - `coach`: Team roster oversight, tournament criteria creation, direct
+    event/medal logging, clearance forms, and submission reviews.
 
-    - `athlete`: Personal profile, clearance form completion, and varsity team
-    directory.
+    - `captain`: Sport co-pilot with permission to assist in criteria creation,
+    athlete approvals, and pending reviews for their assigned sport.
+
+    - `athlete`: Personal athletic dossier, competition participation records,
+    achievement medal logging, and dynamic form answering.
   version: 1.0.0
   contact: {}
-tags: []
+tags:
+  - name: Authentication
+    description: Session tokens, user sign in, multi-role registration, and password
+      recovery workflows.
+  - name: Athletes
+    description: Student-athlete dossiers, public registry search, sporting
+      divisions, and academic verifications.
+  - name: Coaches
+    description: Coach profiles, varsity sports assignments, history, and team
+      captain nominations.
+  - name: Competitions
+    description: Competition participation records, coach-managed tournament
+      criteria catalog, types (NUGA, FISU, WAUG, etc.), and multi-dimensional
+      performance tracking.
+  - name: Achievements
+    description: Student-athlete medals, awards, honors, and coach verification queues.
+  - name: Registration Forms
+    description: Custom clearance form builder, audience targeting, athlete
+      responses, and CSV exports.
+  - name: Sports
+    description: Varsity sports catalog, competition levels, and competition categories.
+  - name: Faculties
+    description: University faculties and academic divisions.
+  - name: Departments
+    description: Academic department directory.
+  - name: Documents
+    description: Medical clearance, academic transcripts, and document verification.
+  - name: Users
+    description: User accounts, profile photos, and account activation/suspension.
 servers: []
 components:
   securitySchemes:

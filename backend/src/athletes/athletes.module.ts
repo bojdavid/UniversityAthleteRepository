@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AthletesController } from './controllers/athletes.controller';
 import { AthletesService } from './services/athletes.service';
+import { AthleteSportsService } from './services/athlete-sports.service';
+import { AthleteRegistrationService } from './services/athlete-registration.service';
 import { VerificationService } from './services/verification.service';
 import { AthleteProfile } from './entities/athlete-profile.entity';
 import { AthleteSport } from './entities/athlete-sport.entity';
@@ -21,12 +23,38 @@ import { SportsModule } from '../sports/sports.module';
 
 @Module({
     imports: [
-        TypeOrmModule.forFeature([AthleteProfile, AthleteSport, AthleteStatistics, User, Document, AdminProfile, CoachProfile, CaptainHistory]),
-        SportsModule
+        TypeOrmModule.forFeature([
+            AthleteProfile,
+            AthleteSport,
+            AthleteStatistics,
+            User,
+            Document,
+            AdminProfile,
+            CoachProfile,
+            CaptainHistory,
+        ]),
+        SportsModule,
     ],
     controllers: [AthletesController],
-    providers: [AthletesService, VerificationService, AthleteProfileRepository, AthleteSportRepository, UserRepository, DocumentRepository, AdminProfileRepository, CoachProfileRepository],
-    exports: [AthletesService, VerificationService, AthleteProfileRepository],
+    providers: [
+        AthletesService,
+        AthleteSportsService,
+        AthleteRegistrationService,
+        VerificationService,
+        AthleteProfileRepository,
+        AthleteSportRepository,
+        UserRepository,
+        DocumentRepository,
+        AdminProfileRepository,
+        CoachProfileRepository,
+    ],
+    exports: [
+        AthletesService,
+        AthleteSportsService,
+        AthleteRegistrationService,
+        VerificationService,
+        AthleteProfileRepository,
+        AthleteSportRepository,
+    ],
 })
 export class AthletesModule {}
-
