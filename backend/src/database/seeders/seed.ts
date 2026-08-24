@@ -13,6 +13,8 @@ import { seedCompetitionCriteria } from './competition-criteria.seeder';
 const runSeeders = async (): Promise<void> => {
     console.log('🚀 Initializing DataSource...');
     await dataSource.initialize();
+    console.log('🔄 Synchronizing schema tables...');
+    await dataSource.synchronize();
 
     const queryRunner = dataSource.createQueryRunner();
     await queryRunner.connect();

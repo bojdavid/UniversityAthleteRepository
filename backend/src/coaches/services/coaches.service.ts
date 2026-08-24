@@ -30,6 +30,7 @@ export class CoachesService {
     removeCoachFromSport = (coachProfileId: string, sportId: string) => this.coachSportsService.removeCoachFromSport(coachProfileId, sportId);
     assignCaptain = (coachUserId: string, athleteProfileId: string, sportId: string) => this.coachCaptainsService.assignCaptain(coachUserId, athleteProfileId, sportId);
     revokeCaptain = (coachUserId: string, athleteProfileId: string, sportId: string) => this.coachCaptainsService.revokeCaptain(coachUserId, athleteProfileId, sportId);
+    getCurrentCaptains = (coachUserId: string, sportId: string) => this.coachCaptainsService.getCurrentCaptains(coachUserId, sportId);
 
     private mapCoachProfile(profile: any): any {
         if (!profile) return profile;

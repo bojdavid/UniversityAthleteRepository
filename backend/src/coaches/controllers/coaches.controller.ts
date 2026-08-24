@@ -112,6 +112,20 @@ export class CoachesController {
         return this.coachesService.revokeCaptain(user.id, athleteId, sportId);
     }
 
+    @Get(':coachId/captains/sport/:sportId')
+    @Roles(UserRole.COACH, UserRole.SPORTS_ADMIN)
+    @ApiOperation({ summary: 'Get current captains for a sport', description: '[Coach, Admin] Retrieve all current captains for the given sport.' })
+    @ApiOkResponse({ description: 'Returns current CaptainHistory records with athlete details' })
+    @ApiNotFoundResponse({ description: 'Coach or sport not found' })
+    @ApiForbiddenResponse({ description: 'Forbidden - Coach must be assigned to this sport' })
+    async getCurrentCaptains(
+        @Param('coachId') coachId: string,
+        @Param('sportId') sportId: string,
+        @CurrentUser() user: any,
+    ) {
+        return this.coachesService.getCurrentCaptains(user.id, sportId);
+    }
+
     @Post('sport')
     @Roles(UserRole.SPORTS_ADMIN)
     @ApiOperation({ summary: 'Assign coach to a sport', description: '[Admin Only] Assign a coach to manage a sport. Automatically deactivates the previous active coach for this sport.' })

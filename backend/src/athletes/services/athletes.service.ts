@@ -108,6 +108,9 @@ export class AthletesService {
             .leftJoinAndSelect('achievements.achievementType', 'achievementType')
             .leftJoinAndSelect('athlete.competitions', 'competitions')
             .leftJoinAndSelect('competitions.competitionType', 'competitionType')
+            .leftJoinAndSelect('athlete.captainHistories', 'captainHistories')
+            .leftJoinAndSelect('captainHistories.sport', 'captainSport')
+            .leftJoinAndSelect('captainHistories.assignedBy', 'captainAssignedBy')
             .where('athlete.id = :id', { id });
 
         const profile = await query.getOne();
@@ -135,6 +138,8 @@ export class AthletesService {
             .leftJoinAndSelect('achievements.achievementType', 'achievementType')
             .leftJoinAndSelect('athlete.competitions', 'competitions', "competitions.review_status = 'approved'")
             .leftJoinAndSelect('competitions.competitionType', 'competitionType')
+            .leftJoinAndSelect('athlete.captainHistories', 'captainHistories')
+            .leftJoinAndSelect('captainHistories.sport', 'captainSport')
             .where('athlete.id = :id', { id });
 
         const profile = await query.getOne();

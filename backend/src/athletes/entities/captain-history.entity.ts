@@ -28,7 +28,6 @@ import { CoachProfile } from '../../coaches/entities/coach-profile.entity';
 @Index(['sport'])
 @Index(['isCurrent'])
 @Index(['endDate'])
-@Index(['sport'], { unique: true, where: '"is_current" = true' })
 export class CaptainHistory extends BaseEntity {
     @ManyToOne(() => AthleteProfile, (profile) => profile.captainHistories, { onDelete: 'RESTRICT' })
     @JoinColumn({ name: 'athlete_profile_id' })

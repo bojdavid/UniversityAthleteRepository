@@ -145,4 +145,22 @@ export class CaptainHistoryRepository extends BaseRepository<CaptainHistory> {
     async countByAthlete(athleteProfileId: string): Promise<number> {
         return this.count({ athleteProfile: { id: athleteProfileId } } as any);
     }
+
+    /**
+     * Find all current captains for a given sport (max 2 expected)
+     */
+    async findCurrentBySport(sportId: string): Promise<CaptainHistory[]> {
+        return this.repository.find({
+            where: {
+                sport: { id: sportId } as any,
+                isCurrent: true,
+            },
+            relations: {
+                athleteProfile: { user: true } as any,
+                sport: true,
+                assignedBy: true,
+            } as any,
+            order: { startDate: 'ASC' } as any,
+        });
+    }
 }

@@ -29,13 +29,14 @@ import { CloudinaryModule } from './cloudinary/cloudinary.module';
       inject: [ConfigService],
       useFactory: (cfg: ConfigService) => ({
         type: 'postgres',
-        host: cfg.get('DB_HOST'),
-        port: cfg.get<number>('DB_PORT'),
-        username: cfg.get('DB_USER'),
-        password: cfg.get('DB_PASS'),
-        database: cfg.get('DB_NAME'),
-        autoLoadEntities: true, 
-        synchronize: false, // Disabled for production safety. Use migrations!
+        url: cfg.get('DB_URI'),
+        //host: cfg.get('DB_HOST'),
+        //port: cfg.get<number>('DB_PORT'),
+        //username: cfg.get('DB_USER'),
+        //password: cfg.get('DB_PASS'),
+        //database: cfg.get('DB_NAME'),
+        autoLoadEntities: true,
+        synchronize: cfg.get('DB_SYNC') === 'true' || cfg.get('NODE_ENV') !== 'production', // Auto-creates tables on new databases in dev
       }),
     }),
     UsersModule,
