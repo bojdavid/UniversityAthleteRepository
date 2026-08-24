@@ -3,7 +3,9 @@ import { Card, CardContent } from '../../../lib/components/shared/Card';
 import { Spinner } from '../../../lib/components/shared/Spinner';
 import { AthleteRosterTable } from '../../../lib/components/coach/AthleteRosterTable';
 import { CoachRosterHeader } from '../../../lib/components/coach/CoachRosterHeader';
+import { CaptainRosterSection } from '../../../lib/components/coach/CaptainRosterSection';
 import { useCoachRoster } from '../../../lib/hooks/coach/useCoachRoster';
+import { useCaptainManagement } from '../../../lib/hooks/captain/useCaptainManagement';
 
 export const CoachRoster: React.FC = () => {
   const {
@@ -16,7 +18,23 @@ export const CoachRoster: React.FC = () => {
     filterStatus,
     setFilterStatus,
     filteredAthletes,
+    sportId,
   } = useCoachRoster();
+
+  const {
+    currentCaptains,
+    loading: captainLoading,
+    revokeCapt,
+    submitting: captainSubmitting,
+    actionError: captainError,
+  } = useCaptainManagement({ sportId });
+
+  // Derive past captains from athletes list (isCurrent = false)
+  const pastCaptains = athletes
+    .flatMap((a: any) => (a.captainHistories ?? []).filter((h: any) => !h.isCurrent).map((h: any) => ({
+      ...h,
+      athleteProfile: { id: a.id, firstName: a.firstName, lastName: a.lastName, profilePhoto: a.profilePhoto },
+    })));
 
   if (loading) {
     return (
@@ -51,6 +69,19 @@ export const CoachRoster: React.FC = () => {
         filterStatus={filterStatus}
         onFilterStatusChange={setFilterStatus}
       />
+
+      {/* Captain management section */}
+      {sportId && (
+        <CaptainRosterSection
+          currentCaptains={currentCaptains}
+          pastCaptains={pastCaptains}
+          loading={captainLoading}
+          canManage
+          onRevoke={revokeCapt}
+          revoking={captainSubmitting}
+          actionError={captainError}
+        />
+      )}
 
       <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         {filteredAthletes.length === 0 ? (

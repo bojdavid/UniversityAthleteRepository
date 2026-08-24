@@ -13,9 +13,17 @@ import {
   Compass, 
   Bell, 
   Trophy,
-  UserCheck
+  UserCheck,
+  Shield,
 } from 'lucide-react';
 import { cn } from '../utils/cn';
+
+interface NavItem {
+  name: string;
+  path: string;
+  icon: React.ReactNode;
+  badge?: string;
+}
 
 export const DashboardLayout: React.FC = () => {
   const { user, logout } = useAuthStore();
@@ -28,9 +36,12 @@ export const DashboardLayout: React.FC = () => {
     navigate('/login');
   };
 
-  const getNavItems = () => {
-    const role = user?.role;
-    const items = [
+  const isCaptain = Boolean(user?.isCaptain);
+  const role = user?.role;
+
+  // Main primary role navigation items
+  const getMainNavItems = (): NavItem[] => {
+    const items: NavItem[] = [
       { name: 'Dashboard', path: '/dashboard', icon: <LayoutDashboard className="w-4 h-4" /> }
     ];
 
@@ -50,10 +61,15 @@ export const DashboardLayout: React.FC = () => {
         { name: 'Edit Profile', path: '/dashboard/profile/coach/edit', icon: <Settings className="w-4 h-4" /> }
       );
     } else if (role === 'athlete') {
+      // If athlete is NOT a captain, Competitions & Honors is in main nav
+      if (!isCaptain) {
+        items.push(
+          { name: 'Competitions & Honors', path: '/dashboard/competitions', icon: <Trophy className="w-4 h-4" /> }
+        );
+      }
       items.push(
-        { name: 'Competitions & Honors', path: '/dashboard/competitions', icon: <Trophy className="w-4 h-4" /> },
         { name: 'My Forms', path: '/dashboard/forms', icon: <ClipboardList className="w-4 h-4" /> },
-        { name: 'Sports & Coaches', path: '/dashboard/members', icon: <Users className="w-4 h-4" /> },
+        { name: 'Sports & Teammates', path: '/dashboard/members', icon: <Users className="w-4 h-4" /> },
         { name: 'Edit Profile', path: '/dashboard/profile/athlete/edit', icon: <Settings className="w-4 h-4" /> }
       );
     }
@@ -61,7 +77,78 @@ export const DashboardLayout: React.FC = () => {
     return items;
   };
 
-  const roleFormatted = user?.role ? user.role.replace('_', ' ') : 'User';
+  // Coach-inherited functions for Athletes who are appointed as Team Captains
+  const getCaptainCoachNavItems = (): NavItem[] => {
+    if (role !== 'athlete' || !isCaptain) return [];
+
+    return [
+      { 
+        name: 'Squad Roster', 
+        path: '/dashboard/roster', 
+        icon: <Users className="w-4 h-4" />,
+        badge: 'Roster'
+      },
+      { 
+        name: 'Review Queue & Honors', 
+        path: '/dashboard/competitions', 
+        icon: <Trophy className="w-4 h-4" />,
+        badge: 'Review'
+      },
+      { 
+        name: 'Squad Registrations', 
+        path: '/dashboard/registrations', 
+        icon: <UserCheck className="w-4 h-4" />,
+        badge: 'Forms'
+      },
+    ];
+  };
+
+  const roleFormatted = isCaptain 
+    ? 'Team Captain' 
+    : (user?.role ? user.role.replace('_', ' ') : 'User');
+
+  const mainNavItems = getMainNavItems();
+  const captainCoachItems = getCaptainCoachNavItems();
+
+  const renderNavLink = (item: NavItem) => {
+    const isActive = item.path === '/dashboard' 
+      ? location.pathname === '/dashboard' 
+      : location.pathname === item.path || location.pathname.startsWith(item.path + '/');
+
+    return (
+      <Link
+        key={item.path + item.name}
+        to={item.path}
+        onClick={() => setIsMobileMenuOpen(false)}
+        className={cn(
+          'flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-semibold transition-all relative group',
+          isActive
+            ? 'bg-[#002147] text-white shadow-xs'
+            : 'text-slate-600 hover:bg-slate-100/80 hover:text-[#002147]'
+        )}
+      >
+        <div className="flex items-center gap-3">
+          {isActive && (
+            <span className="absolute left-0 top-2 bottom-2 w-1 bg-[#FFD700] rounded-r-full" />
+          )}
+          <span className={cn(isActive ? 'text-[#FFD700]' : 'text-slate-400 group-hover:text-[#002147]')}>
+            {item.icon}
+          </span>
+          <span>{item.name}</span>
+        </div>
+        {item.badge && (
+          <span className={cn(
+            "text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded-full",
+            isActive 
+              ? "bg-[#FFD700] text-[#002147]" 
+              : "bg-slate-100 text-slate-500 group-hover:bg-[#E4F1FF] group-hover:text-[#002147]"
+          )}>
+            {item.badge}
+          </span>
+        )}
+      </Link>
+    );
+  };
 
   return (
     <div className="flex h-screen bg-[#F8FAFC] overflow-hidden relative font-sans">
@@ -100,39 +187,33 @@ export const DashboardLayout: React.FC = () => {
         </div>
 
         {/* Navigation Items */}
-        <div className="p-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider px-4 pt-4">
-          Main Navigation
-        </div>
-        <nav className="flex-1 overflow-y-auto px-3 space-y-1">
-          {getNavItems().map((item) => {
-            const isActive = item.path === '/dashboard' 
-              ? location.pathname === '/dashboard' 
-              : location.pathname === item.path || location.pathname.startsWith(item.path + '/');
-            return (
-              <Link
-                key={item.path}
-                to={item.path}
-                onClick={() => setIsMobileMenuOpen(false)}
-                className={cn(
-                  'flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold transition-all relative group',
-                  isActive
-                    ? 'bg-[#002147] text-white shadow-xs'
-                    : 'text-slate-600 hover:bg-slate-100/80 hover:text-[#002147]'
-                )}
-              >
-                {isActive && (
-                  <span className="absolute left-0 top-2 bottom-2 w-1 bg-[#FFD700] rounded-r-full" />
-                )}
-                <span className={cn(isActive ? 'text-[#FFD700]' : 'text-slate-400 group-hover:text-[#002147]')}>
-                  {item.icon}
-                </span>
-                <span>{item.name}</span>
-              </Link>
-            );
-          })}
+        <div className="flex-1 overflow-y-auto px-3 py-3 space-y-4">
+          <div>
+            <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-3 pb-2 pt-1">
+              Main Navigation
+            </div>
+            <nav className="space-y-1">
+              {mainNavItems.map(renderNavLink)}
+            </nav>
+          </div>
 
-          <div className="pt-4 pb-1 px-1">
-            <div className="h-px bg-slate-100 my-2" />
+          {/* Captaincy & Coach Delegated Functions */}
+          {captainCoachItems.length > 0 && (
+            <div className="pt-2">
+              <div className="h-px bg-slate-100 mb-3" />
+              <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#002147] uppercase tracking-wider px-3 pb-2">
+                <Shield className="w-3.5 h-3.5 text-[#FFD700] shrink-0" />
+                <span>Coach Delegations</span>
+              </div>
+              <nav className="space-y-1">
+                {captainCoachItems.map(renderNavLink)}
+              </nav>
+            </div>
+          )}
+
+          {/* Public Portal Section */}
+          <div className="pt-2">
+            <div className="h-px bg-slate-100 mb-3" />
             <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-3 pb-2">
               Public Portal
             </div>
@@ -144,12 +225,15 @@ export const DashboardLayout: React.FC = () => {
               <span>Public Directory</span>
             </Link>
           </div>
-        </nav>
+        </div>
 
         {/* User Card & Logout */}
         <div className="p-3 border-t border-slate-100 bg-slate-50/50">
           <div className="flex items-center gap-3 px-2 py-2 mb-2">
-            <div className="w-8 h-8 rounded-full bg-[#002147] text-white flex items-center justify-center font-bold text-xs overflow-hidden border border-slate-200 shrink-0">
+            <div className={cn(
+              "w-8 h-8 rounded-full bg-[#002147] text-white flex items-center justify-center font-bold text-xs overflow-hidden border shrink-0",
+              isCaptain ? "border-[#FFD700] ring-1 ring-[#FFD700]/50" : "border-slate-200"
+            )}>
               {user?.profileImageUrl ? (
                 <img src={user.profileImageUrl} alt="Profile" className="w-full h-full object-cover" />
               ) : (
@@ -158,7 +242,14 @@ export const DashboardLayout: React.FC = () => {
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-xs font-semibold text-slate-800 truncate">{user?.email}</p>
-              <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider truncate">{roleFormatted}</p>
+              {isCaptain ? (
+                <span className="inline-flex items-center gap-1 text-[9px] font-extrabold text-[#002147] bg-[#FFD700]/25 px-1.5 py-0.2 rounded border border-[#FFD700]/40 uppercase tracking-wider">
+                  <Shield className="w-2.5 h-2.5 text-[#002147]" />
+                  Team Captain
+                </span>
+              ) : (
+                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider truncate">{roleFormatted}</p>
+              )}
             </div>
           </div>
           <button 
@@ -209,7 +300,10 @@ export const DashboardLayout: React.FC = () => {
             <div className="h-6 w-px bg-slate-200" />
 
             <div className="flex items-center gap-2.5 pl-1">
-              <div className="w-8 h-8 rounded-full bg-[#002147] text-white flex items-center justify-center font-bold text-xs overflow-hidden border border-slate-200 shadow-xs">
+              <div className={cn(
+                "w-8 h-8 rounded-full bg-[#002147] text-white flex items-center justify-center font-bold text-xs overflow-hidden border shadow-xs",
+                isCaptain ? "border-[#FFD700] ring-1 ring-[#FFD700]/50" : "border-slate-200"
+              )}>
                 {user?.profileImageUrl ? (
                   <img src={user.profileImageUrl} alt="Profile" className="w-full h-full object-cover" />
                 ) : (
@@ -218,9 +312,16 @@ export const DashboardLayout: React.FC = () => {
               </div>
               <div className="hidden lg:block text-left">
                 <span className="block text-xs font-semibold text-slate-800 leading-tight truncate max-w-[140px]">{user?.email}</span>
-                <span className="inline-block px-1.5 py-0.2 rounded text-[9px] font-bold bg-[#E4F1FF] text-[#002147] uppercase tracking-wider">
-                  {roleFormatted}
-                </span>
+                {isCaptain ? (
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[9px] font-extrabold bg-[#002147] text-[#FFD700] border border-[#FFD700]/30 uppercase tracking-wider">
+                    <Shield className="w-2.5 h-2.5 text-[#FFD700]" />
+                    Team Captain
+                  </span>
+                ) : (
+                  <span className="inline-block px-1.5 py-0.2 rounded text-[9px] font-bold bg-[#E4F1FF] text-[#002147] uppercase tracking-wider">
+                    {roleFormatted}
+                  </span>
+                )}
               </div>
             </div>
           </div>
@@ -236,4 +337,3 @@ export const DashboardLayout: React.FC = () => {
     </div>
   );
 };
-

@@ -1,2 +1,2 @@
 // Captain domain hooks
-export {};
+export * from './useCaptainManagement';

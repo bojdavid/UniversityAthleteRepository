@@ -16,5 +16,23 @@ export const coachesApi = {
   approveCoach: async (id: string) => {
     const { data } = await apiClient.patch(`/coaches/${id}/approve`);
     return data;
-  }
+  },
+  assignCaptain: async (coachId: string, athleteId: string, sportId: string) => {
+    const { data } = await apiClient.post(
+      `/coaches/${coachId}/captain/${athleteId}/sport/${sportId}`,
+    );
+    return data;
+  },
+  revokeCaptain: async (coachId: string, athleteId: string, sportId: string) => {
+    const { data } = await apiClient.delete(
+      `/coaches/${coachId}/captain/${athleteId}/sport/${sportId}`,
+    );
+    return data;
+  },
+  getCurrentCaptains: async (coachId: string, sportId: string) => {
+    const { data } = await apiClient.get(
+      `/coaches/${coachId}/captains/sport/${sportId}`,
+    );
+    return data;
+  },
 };

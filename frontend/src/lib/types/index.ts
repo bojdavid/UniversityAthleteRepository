@@ -17,6 +17,29 @@ export interface Sport {
   isActive?: boolean;
 }
 
+export interface CaptainHistory {
+  id: string;
+  startDate: string;
+  endDate: string | null;
+  isCurrent: boolean;
+  notes: string | null;
+  sport: Sport;
+  athleteProfile?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    matricNumber: string;
+    profilePhoto?: string;
+    profileImageUrl?: string;
+  };
+  assignedBy?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+  };
+  createdAt?: string;
+}
+
 export interface Department {
   id: string;
   name: string;
@@ -155,6 +178,7 @@ export interface AthleteProfile {
   sports?: Sport[];
   achievements?: Achievement[];
   competitions?: Competition[];
+  captainHistories?: CaptainHistory[];
   phoneNumber?: string;
   gender?: string;
   biography?: string;

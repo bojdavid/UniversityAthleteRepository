@@ -12,17 +12,50 @@ export const useCoachRoster = () => {
 
   useEffect(() => {
     const fetchData = async () => {
-      if (!user?.coachProfileId) {
+      if (!user) {
         setLoading(false);
         return;
       }
+
       try {
-        const coachRes = await apiClient.get(`/coaches/${user.coachProfileId}`);
-        setProfile(coachRes.data);
-        const sportId = coachRes.data.sport?.id;
-        if (sportId) {
-          const res = await apiClient.get(`/athletes/sport/${sportId}`);
-          setAthletes(res.data || []);
+        if (user.coachProfileId) {
+          // Coach flow
+          const coachRes = await apiClient.get(`/coaches/${user.coachProfileId}`);
+          const coachData = coachRes.data;
+          setProfile(coachData);
+
+          const sportId: string | undefined =
+            coachData.coachSports?.find((cs: any) => cs.isActive)?.sport?.id ??
+            coachData.sport?.id ??
+            undefined;
+
+          if (sportId) {
+            const res = await apiClient.get(`/athletes/sport/${sportId}`);
+            setAthletes(res.data || []);
+          } else {
+            setAthletes([]);
+          }
+        } else if (user.isCaptain && user.athleteProfileId) {
+          // Captain flow: resolve captain sport from athlete profile
+          const athleteRes = await apiClient.get(`/athletes/${user.athleteProfileId}`);
+          const athleteData = athleteRes.data;
+          
+          const captainHistory = athleteData.captainHistories?.find((h: any) => h.isCurrent);
+          const activeSport = captainHistory?.sport ?? athleteData.sports?.[0] ?? athleteData.athleteSports?.[0]?.sport;
+          const sportId = activeSport?.id;
+
+          setProfile({
+            verificationStatus: 'approved',
+            sport: activeSport,
+            isCaptainView: true,
+          });
+
+          if (sportId) {
+            const res = await apiClient.get(`/athletes/sport/${sportId}`);
+            setAthletes(res.data || []);
+          } else {
+            setAthletes([]);
+          }
         } else {
           setAthletes([]);
         }
@@ -57,6 +90,12 @@ export const useCoachRoster = () => {
     });
   }, [athletes, searchQuery, filterStatus]);
 
+  // Derive sport ID to expose to consumers (roster page, captain section)
+  const sportId: string | undefined =
+    profile?.coachSports?.find((cs: any) => cs.isActive)?.sport?.id ??
+    profile?.sport?.id ??
+    undefined;
+
   return {
     profile,
     athletes,
@@ -67,5 +106,6 @@ export const useCoachRoster = () => {
     filterStatus,
     setFilterStatus,
     filteredAthletes,
+    sportId,
   };
 };

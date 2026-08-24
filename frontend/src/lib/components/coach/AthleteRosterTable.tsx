@@ -4,8 +4,9 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '.
 import { Button } from '../shared/Button';
 import { Link } from 'react-router-dom';
 import { apiClient } from "../../api/client";
-import { Loader2, CheckCircle2 } from 'lucide-react';
+import { Loader2, CheckCircle2, Shield } from 'lucide-react';
 import { Card, CardContent } from '../shared/Card';
+
 
 interface AthleteRosterTableProps {
   athletes: any[];
@@ -58,11 +59,19 @@ export const AthleteRosterTable: React.FC<AthleteRosterTableProps> = ({ athletes
                         )}
                       </div>
                       <div className="min-w-0">
-                        <span className="font-bold text-sm text-[#002147] truncate block">{fullName}</span>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="font-bold text-sm text-[#002147] truncate">{fullName}</span>
+                          {athlete.captainHistories?.some((h: any) => h.isCurrent) && (
+                            <span className="inline-flex items-center gap-0.5 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-[#002147] text-[#FFD700] border border-[#FFD700]/30 shrink-0">
+                              <Shield className="w-2.5 h-2.5" /> Captain
+                            </span>
+                          )}
+                        </div>
                         <span className="text-xs text-slate-500 truncate block">{athlete.department?.name || athlete.department || 'General'}</span>
                       </div>
                     </div>
                   </TableCell>
+
                   <TableCell className="text-xs font-mono font-semibold text-slate-600">
                     #{athlete.matricNumber || 'Pending'}
                   </TableCell>
