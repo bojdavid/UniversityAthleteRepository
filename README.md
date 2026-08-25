@@ -1,22 +1,31 @@
 # University of Ibadan — Athlete Repository 🏛️⚡
 
 > **Elite Scholastic Athletics Management System**  
-> A centralized digital ecosystem connecting the University of Ibadan Directorate of Sports, varsity coaches, team captains, and collegiate student-athletes.
+> A centralized digital ecosystem connecting the University of Ibadan Directorate of Sports, varsity coaches, team captains, collegiate student-athletes, and public talent scouts.
 
+[![Live Web Application](https://img.shields.io/badge/Live_Demo-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://university-athlete-repository.vercel.app)
 [![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactjs.org/)
-[![NestJS](https://img.shields.io/badge/NestJS-E0234E?style=for-the-badge&logo=nestjs&logoColor=white)](https://nestjs.com/)
+[![React](https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactjs.org/)
+[![NestJS](https://img.shields.io/badge/NestJS_11-E0234E?style=for-the-badge&logo=nestjs&logoColor=white)](https://nestjs.com/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_v4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![OpenAPI](https://img.shields.io/badge/OpenAPI-3.0-6BA539?style=for-the-badge&logo=openapi-initiative&logoColor=white)](https://swagger.io/)
 [![Postman](https://img.shields.io/badge/Postman-Collection-FF6C37?style=for-the-badge&logo=postman&logoColor=white)](https://www.postman.com/)
+
+---
+
+## 🌐 Live Deployment
+
+* 🚀 **Web Application (Frontend)**: [https://university-athlete-repository.vercel.app](https://university-athlete-repository.vercel.app)
+* 📡 **REST API (Backend)**: [https://university-athlete-repository.onrender.com](https://university-athlete-repository.onrender.com)
+* 📑 **Interactive API Docs (Swagger)**: [https://university-athlete-repository.onrender.com/api/docs](https://university-athlete-repository.onrender.com/api/docs)
 
 ---
 
 ## 📖 Table of Contents
 - [Project Overview](#-project-overview)
 - [Design System & Aesthetics](#-design-system--aesthetics)
-- [Key Features & Role Suites](#-key-features--role-suites)
+- [Key Features Implemented](#-key-features-implemented)
   - [1. Public Showcase & Talent Discovery](#1-public-showcase--talent-discovery)
   - [2. Student Athlete Suite](#2-student-athlete-suite)
   - [3. Competition & Achievement Engine](#3-competition--achievement-engine)
@@ -24,7 +33,7 @@
   - [5. Sports Directorate Administration](#5-sports-directorate-administration)
 - [Architecture & Code Organization](#-architecture--code-organization)
   - [NestJS Backend Architecture](#nestjs-backend-architecture)
-  - [Frontend Architecture](#frontend-architecture)
+  - [React Frontend Architecture](#react-frontend-architecture)
 - [Tech Stack](#-tech-stack)
 - [Getting Started](#-getting-started)
   - [Prerequisites](#prerequisites)
@@ -39,15 +48,15 @@
 
 ## 🌟 Project Overview
 
-The **University Athlete Repository** digitizes and elevates collegiate athletics operations for the **University of Ibadan**. It eliminates paper-based clearance forms, provides verifiable athlete dossiers, streamlines team roster approvals, tracks tournament performance across official competitions (NUGA, FISU, WAUG, etc.), and showcases athletic talent to national scouts, university alumni, and the academic community.
+The **University Athlete Repository** digitizes and elevates collegiate athletics operations for the **University of Ibadan**. It eliminates paper-based clearance workflows, provides verifiable athlete dossiers, streamlines squad roster approvals, tracks tournament performance across national/international competitions (NUGA, FISU, WAUG, etc.), and showcases athletic talent to national scouts, university alumni, and the academic community.
 
 ### Core Objectives:
 * **Centralized Eligibility & Clearance**: Digital compliance workflows, medical waivers, and physical clearance questionnaires.
 * **Competition & Tournament Tracking**: Dynamic tournament criteria catalog managed by coaches, athlete participation logging, and multi-dimensional performance statistics (podium rates, medal counts, event histories).
-* **Achievement & Medal Governance**: Official verification workflows for medals and individual honors.
-* **Varsity Roster & Captaincy Management**: One-click athlete approvals, sport assignments, and captain nominations.
-* **Public Talent Discovery**: Verified public profiles highlighting academic standing, tournament medals, and athletic metrics.
-* **Institutional Governance**: Full audit logging, coach certification reviews, and role-based access control (RBAC).
+* **Achievement & Medal Governance**: Official verification workflows for medals, MVP honors, and individual distinctions.
+* **Varsity Roster & Captaincy Management**: One-click athlete approvals, sport division assignments, and captain nominations.
+* **Public Talent Discovery**: Verified public athlete profiles highlighting academic standing, tournament medals, and athletic metrics.
+* **Institutional Governance**: Full audit logging, coach certification reviews, and fine-grained role-based access control (RBAC).
 
 ---
 
@@ -64,10 +73,11 @@ Inspired by the Google Stitch project **"UI Athlete Repository Main"** (*Elite S
 | **Clearance Amber (`--color-warning`)** | `#F59E0B` | Pending reviews, deadline countdowns, action required alerts |
 | **Typography** | `Inter (300-800)` | Clean modern typography, `.label-caps` uppercase tracking |
 | **Layouts** | Bento Grid & Rails | High-density information display, glassmorphism headers, tactile states |
+| **Feedback** | Sonner Toasts | Zero disruptive `window.alert()` modals; contextual, color-coded notifications |
 
 ---
 
-## 🚀 Key Features & Role Suites
+## 🚀 Key Features Implemented
 
 ```mermaid
 graph TD
@@ -79,7 +89,7 @@ graph TD
 
     B --> B1[Landing Page & Bento Grid]
     B --> B2[Public Athlete Directory & Filters]
-    B --> B3[Athlete & Coach Profiles]
+    B --> B3[Athlete & Coach Dossiers]
 
     C --> C1[Academic & Athletic Dossier]
     C --> C2[Compliance Clearance Forms]
@@ -102,20 +112,20 @@ graph TD
 ```
 
 ### 1. Public Showcase & Talent Discovery
-* **Institutional Landing Page**: Search by athlete name or matriculation number, varsity statistics ribbon (1,200+ Athletes, 18 Sport Divisions, 100% Verified Registry), and Bento "Browse by Sport" cards.
+* **Institutional Landing Page**: Search by athlete name or matriculation number, live varsity statistics ribbon, and Bento "Browse by Sport" cards.
 * **Public Athlete Directory**: Multi-filter toolbar (Search, Sport Division, Verification Status), Bento cards with header patterns, avatars, academic faculty/department tags, and direct profile links.
 * **Public Athlete Profile**: Hero banner, verified badge, academic meta ribbon (Faculty, Department, Level), assigned coaching staff contact CTA, achievements showcase, competition history, and social links.
 * **Public Coach Dossier**: Institutional staff ID, assigned varsity division, coaching philosophy/bio, and direct contact channels.
 
 ### 2. Student Athlete Suite
 * **Dashboard Overview**: Clearance status cards, upcoming deadlines, assigned head coaches grid, and quick links.
-* **Personal Dossier & Profile Editor**: Official headshot uploader, personal credentials, cascaded faculty/department dropdowns, and multi-sport tag selector.
+* **Personal Dossier & Profile Editor**: Official headshot uploader via Cloudinary, personal credentials, cascaded faculty/department dropdowns, and multi-sport tag selector.
 * **Clearance & Dynamic Forms**: Action Required clearances with deadline countdowns, submission history, and response updates.
 * **Varsity Teammates Directory**: High-density teammate roster table with sport switcher tabs.
 
 ### 3. Competition & Achievement Engine
 * **Predefined Competition Types**: Full support for **NUGA**, **FISU**, **WAUG**, **NATIONALS**, **INTERFACULTY**, **INTERHALL**, **BILATERALS**, and **OTHER**.
-* **Tournament Criteria Catalog**: Coaches and Admins create and maintain competition criteria options (Competition Name, Sport, Date/Month/Year, Location, Level/Category, Result Options, Description) so athletes always select from accurate, up-to-date tournaments without hardcoding.
+* **Tournament Criteria Catalog**: Coaches and Admins create and maintain competition criteria options (Competition Name, Sport, Date/Month/Year, Location, Level/Category, Result Options, Description) so athletes always select from accurate, up-to-date tournaments.
 * **Athlete Participation Recording**: Athletes log their event participations (sport, tournament, event, result/position, score/time, level, evidence upload) with intuitive sport, date, and competition type filtering.
 * **Medals & Honors Logging**: Athletes record official tournament achievements (Gold, Silver, Bronze, MVP, Best Offensive/Defensive Player, Certificate of Participation).
 * **Review & Verification Queue**: Coaches, Captains, and Admins review submitted competitions and achievements with one-click approval, rejection, or feedback comments.
@@ -133,7 +143,7 @@ graph TD
 
 ### 5. Sports Directorate Administration
 * **Analytics & Oversight**: System-wide metrics covering registered athletes, verified coaches, active sport codes, and institutional compliance.
-* **Coach Verification Queue**: Review and approve coach applications before they gain roster management privileges.
+* **Coach Verification Queue**: Review and approve coach credentials before granting roster management privileges.
 * **Legacy Athlete Registration**: Bulk or individual administrative entry for verified varsity alumni and legacy athletes.
 * **User & Role Management**: Searchable user registry with instant role switching (`athlete`, `coach`, `sports_admin`) and account status controls (`active`, `suspended`).
 * **Sports Catalog**: Manage varsity athletic codes (Football, Athletics, Basketball, etc.), assign head coaches, and manage sport descriptions.
@@ -145,12 +155,12 @@ graph TD
 
 ### NestJS Backend Architecture
 
-The backend strictly preserves a clean, modular **feature-based structure** under `backend/src/` with clear layer boundaries and single-responsibility sub-services under ~200 lines:
+The backend strictly preserves a clean, modular **feature-based structure** under `backend/src/` with clear layer boundaries and single-responsibility sub-services:
 
 ```text
 backend/src/
 ├── auth/                       - Authentication, sessions, password reset, JWT strategy
-├── sports/                     - Varsity sports, competition levels & SportAccessService (centralized authorization)
+├── sports/                     - Varsity sports, competition levels & SportAccessService
 ├── competitions/               - Competitions, criteria catalog, types & performance stats
 │   ├── services/
 │   │   ├── competitions.service.ts            - Orchestrator & participation logging
@@ -187,32 +197,31 @@ backend/src/
 └── common/                     - Guards, decorators (@CurrentUser, @Roles), repositories & DTOs
 ```
 
-### Frontend Architecture
+### React Frontend Architecture
 
 The frontend follows a modern, scalable structure with **domain-grouped custom hooks** under `src/lib/hooks/` and UI component separation:
 
 ```text
 frontend/src/
-├── components/                 - Reusable UI & feature-specific components
-│   ├── layout/                 - Main layout, navbar, sidebar navigation rail
-│   ├── ui/                     - Buttons, cards, modals, tables, badges, toast notifications
-│   ├── competitions/           - Criteria managers, participation dialogs, filters
-│   └── achievements/           - Medal showcases, review modals, award dialogs
+├── App.tsx                     - Root router, Sonner <Toaster />, and role-based redirector
 ├── lib/
-│   ├── api/                    - Axios HTTP services mapped to backend resources
+│   ├── api/                    - Axios HTTP services mapped to backend endpoints
+│   ├── components/             - Domain-specific and shared UI components
+│   │   ├── shared/             - UI Kit (Button, Card, Input, Select, Table, Badge, ProfileImageUpload, etc.)
+│   │   ├── auth/               - LoginForm, AthleteRegistrationForm, CoachRegistrationForm, etc.
+│   │   ├── athlete/            - AthleteProfileForm, AthleteCompetitionsTable, AthleteAchievementsTable, etc.
+│   │   ├── coach/              - AthleteRosterTable, CoachReviewModal, CoachCriteriaModal, FormResponsesTable, etc.
+│   │   ├── admin/              - AdminPendingCoaches, AdminUserTable, AdminSportsList, etc.
+│   │   └── public/             - PublicAthleteHero, PublicCoachHero, PublicAthleteDetails, etc.
 │   ├── hooks/                  - Modular custom hooks grouped by feature domain
-│   │   ├── achievements/       - useAthleteAchievements, useCoachAchievements
-│   │   ├── admin/              - useAdminUsers, useAdminSports, useAdminStats
-│   │   ├── athletes/           - useAthleteProfile, useAthleteRoster, useAthleteVerification
-│   │   ├── auth/               - useAuth, useSession
-│   │   ├── captain/            - useCaptainManagement
-│   │   ├── coach/              - useCoachRoster, useCoachVerification
-│   │   ├── competitions/       - useAthleteCompetitions, useCoachCompetitions, useCompetitionCriteria
-│   │   ├── shared/             - useDebounce, usePagination, useToast
-│   │   ├── teams/              - useTeamRoster, useSportsList
-│   │   └── users/              - useUserManagement
-│   └── stores/                 - Zustand auth & persistent state stores
-└── pages/                      - Pure page composition (Public, Athlete, Coach, Admin)
+│   │   ├── auth/               - useLogin, useRegistration
+│   │   ├── athletes/           - useAthleteProfileEdit, useAthleteForm, useAthleteForms
+│   │   ├── coach/              - useCoachAthleteProfile, useCoachForm, useCoachRoster
+│   │   ├── competitions/       - useAthleteRecordCompetition, useAthleteSubmitAchievement, useCoachCriteriaCatalog, useCoachReviewQueue, useCoachDirectLog
+│   │   └── admin/              - useAdminSportsManagement, useAdminUserManagement
+│   ├── layout/                 - Main layout, navbar, sidebar navigation rail
+│   └── stores/                 - Zustand auth & persistent session store
+└── pages/                      - Pure page composition (Public, Auth, Athlete, Coach, Admin)
 ```
 
 ---
@@ -220,17 +229,19 @@ frontend/src/
 ## 🛠️ Tech Stack
 
 ### Frontend
-* **Core**: React 18, TypeScript, Vite
-* **Styling**: Tailwind CSS, CSS Custom Properties, Inter Typography
-* **State & Routing**: Zustand (Auth store), React Router v7
+* **Core**: React 19, TypeScript, Vite
+* **Styling**: Tailwind CSS v4, CSS Custom Properties, Inter Typography
+* **Notifications**: Sonner (Rich Toast system)
+* **State & Routing**: Zustand (Persistent auth store), React Router v7
 * **Forms & Validation**: React Hook Form, Zod schema validation
 * **Icons & UI**: Lucide React, Custom Bento Components
 
 ### Backend
 * **Core**: NestJS 11, TypeScript, Node.js
 * **Database & ORM**: PostgreSQL, TypeORM (Entities, Migrations, Subscriptions)
-* **Authentication**: Passport.js, JWT (`@nestjs/jwt`), bcryptjs
-* **Media Storage**: Cloudinary SDK (Direct image uploads & transformations)
+* **Authentication**: Passport.js, JWT (`@nestjs/jwt`), bcrypt
+* **Media Storage**: Cloudinary SDK (Direct image uploads & stream processing)
+* **Transactional Email**: Resend SDK
 * **API Documentation**: NestJS Swagger / OpenAPI 3.0, openapi-to-postmanv2
 
 ---
@@ -257,9 +268,8 @@ frontend/src/
    ```
 
 3. **Configure Environment Variables:**  
-   Create a `.env` file in `backend/` with the following variables:
+   Create a `.env` file in `backend/`:
    ```env
-   # Application
    PORT=3000
    NODE_ENV=development
 
@@ -274,12 +284,12 @@ frontend/src/
    JWT_SECRET=ui_athletics_super_secret_jwt_key_2026
    JWT_EXPIRY=7d
 
-   # Cloudinary Media Storage (Optional for local testing)
+   # Cloudinary Media Storage
    CLOUDINARY_CLOUD_NAME=your_cloud_name
    CLOUDINARY_API_KEY=your_api_key
    CLOUDINARY_API_SECRET=your_api_secret
 
-   # Resend Email Service (Optional for local testing)
+   # Resend Email Service
    RESEND_API_KEY=your_resend_api_key
    ```
 
@@ -288,7 +298,7 @@ frontend/src/
    # Run database migrations
    npm run migration:run
 
-   # (Optional) Seed platform with sports, faculties, departments, and default admin
+   # Seed platform with sports, faculties, departments, and default accounts
    npm run seed
    ```
 
@@ -312,9 +322,10 @@ frontend/src/
    npm install
    ```
 
-3. **Validate TypeScript & Build:**
-   ```bash
-   npm run build
+3. **Configure Environment Variables:**  
+   Create a `.env` file in `frontend/`:
+   ```env
+   VITE_API_URL=http://localhost:3000
    ```
 
 4. **Start Development Server:**
@@ -323,11 +334,16 @@ frontend/src/
    ```
    *The frontend application will be running at `http://localhost:5173`.*
 
+5. **Production Build:**
+   ```bash
+   npm run build
+   ```
+
 ---
 
 ## 📄 API Documentation & Postman Generation
 
-The backend includes built-in scripts to automatically generate OpenAPI 3.0 specs and a ready-to-import Postman Collection with automated test scripts and environment variables:
+The backend includes built-in scripts to automatically generate OpenAPI 3.0 specs and a ready-to-import Postman Collection:
 
 ```bash
 cd backend
@@ -348,16 +364,13 @@ npm run postman:generate
 
 ## 🔐 Default Seed Credentials
 
-When the database seed is executed (`npm run seed`), the following default accounts are provisioned:
+When the database seeder is executed (`npm run seed`), the following default accounts are provisioned:
 
 | Role | Email | Password | Permissions |
 | :--- | :--- | :--- | :--- |
-| **Sports Administrator** | `admin@university.edu.ng` | `Admin@1234` | Full system oversight, coach verification, user management, tournament cataloging, audit logs |
+| **Sports Administrator** | `admin@university.edu.ng` | `Admin@1234` | System-wide oversight, coach verification, user management, tournament cataloging, audit logs |
 | **Varsity Coach** | `coach@university.edu.ng` | `Coach@1234` | Team roster approval, tournament criteria management, captaincy assignment, clearance form creation, medal review |
 | **Student Athlete** | `athlete@university.edu.ng` | `Athlete@1234` | Profile management, competition logging, medal recording, teammate viewing, clearance submissions |
-
-> [!IMPORTANT]
-> Change the default administrator and coach passwords immediately upon deployment in production.
 
 ---
 
@@ -369,7 +382,8 @@ When the database seed is executed (`npm run seed`), the following default accou
 | `POST` | `/auth/login` | Authenticate user & return JWT token | Public |
 | `POST` | `/auth/register/coach` | Self-register as a coach | Public |
 | `POST` | `/auth/register/athlete` | Self-register as an athlete | Public |
-| `POST` | `/auth/refresh` | Refresh JWT access token | Authenticated |
+| `POST` | `/auth/forgot-password` | Request password reset token | Public |
+| `POST` | `/auth/reset-password` | Reset password using token | Public |
 | `GET` | `/auth/me` | Get currently authenticated user details | Authenticated |
 | `POST` | `/users/admin` | Create a new administrator | Sports Admin |
 | `POST` | `/users/me/profile-image` | Upload user profile photo | Authenticated |
@@ -430,5 +444,6 @@ Distributed under the **MIT License**. See `LICENSE` for more information.
 ---
 
 <div align="center">
-  <sub>Built with 💛 for the University of Ibadan Directorate of Sports.</sub>
+  <sub>Built with 💛 for the University of Ibadan Directorate of Sports.</sub><br>
+  <sub>Live Deployment: <a href="https://university-athlete-repository.vercel.app">university-athlete-repository.vercel.app</a></sub>
 </div>
