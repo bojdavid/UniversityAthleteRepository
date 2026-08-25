@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { toast } from 'sonner';
 import { apiClient } from '../../api/client';
 import { useAuthStore } from '../../stores/authStore';
 import type { CaptainHistory } from '../../types';
@@ -42,9 +43,10 @@ export const useCoachAthleteProfile = (id?: string) => {
       await apiClient.patch(`/athletes/${profile.id}/approve`, {
         notes: 'Approved from coach roster management',
       });
+      toast.success('Athlete approved successfully.');
       await fetchProfile();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to approve athlete');
+      toast.error(err.response?.data?.message || 'Failed to approve athlete');
     } finally {
       setApproving(false);
     }

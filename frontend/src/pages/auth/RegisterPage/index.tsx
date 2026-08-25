@@ -11,7 +11,6 @@ import { Trophy, User, ShieldCheck } from 'lucide-react';
 export const RegisterPage: React.FC = () => {
   const { token } = useAuthStore();
   const {
-    serverError,
     activeTab,
     faculties,
     sports,
@@ -88,14 +87,12 @@ export const RegisterPage: React.FC = () => {
             {activeTab === 'ATHLETE' ? (
               <AthleteRegistrationForm 
                 onSubmit={onAthleteSubmit} 
-                serverError={serverError} 
                 faculties={faculties} 
                 sports={sports} 
               />
             ) : (
               <CoachRegistrationForm 
                 onSubmit={onCoachSubmit} 
-                serverError={serverError} 
                 sports={sports} 
               />
             )}

@@ -7,8 +7,6 @@ import { useAthleteProfileEdit } from '../../../lib/hooks/athletes/useAthletePro
 export const AthleteProfileEdit: React.FC = () => {
   const {
     loading,
-    success,
-    error,
     isEditing,
     setIsEditing,
     isSubmitting,
@@ -52,8 +50,6 @@ export const AthleteProfileEdit: React.FC = () => {
         setIsEditing={setIsEditing}
         onSubmit={onSubmit}
         isLoading={isSubmitting}
-        error={error || undefined}
-        success={success}
       />
     </div>
   );

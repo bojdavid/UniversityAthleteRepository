@@ -1,5 +1,6 @@
 import * as React from 'react';
-import { Upload, X, Loader2 } from 'lucide-react';
+import { Upload, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 import { cn } from '../../utils/cn';
 import { apiClient } from '../../api/client';
 import { useAuthStore } from '../../stores/authStore';
@@ -17,7 +18,6 @@ export const ProfileImageUpload: React.FC<ProfileImageUploadProps> = ({
 }) => {
   const [isHovered, setIsHovered] = React.useState(false);
   const [isUploading, setIsUploading] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
   const { user, setAuth, token } = useAuthStore();
   
   const fileInputRef = React.useRef<HTMLInputElement>(null);
@@ -28,19 +28,18 @@ export const ProfileImageUpload: React.FC<ProfileImageUploadProps> = ({
 
     // Validate size (5MB limit)
     if (file.size > 5 * 1024 * 1024) {
-      setError('Image must be less than 5MB');
+      toast.error('Image must be less than 5MB');
       return;
     }
 
     // Validate type
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      setError('Only JPEG, PNG, or WebP images are allowed');
+      toast.error('Only JPEG, PNG, or WebP images are allowed');
       return;
     }
 
     try {
       setIsUploading(true);
-      setError(null);
 
       const formData = new FormData();
       formData.append('file', file);
@@ -61,9 +60,10 @@ export const ProfileImageUpload: React.FC<ProfileImageUploadProps> = ({
       if (onUploadSuccess) {
         onUploadSuccess(newImageUrl);
       }
+      toast.success('Profile photo uploaded successfully.');
     } catch (err: any) {
       console.error('Failed to upload image:', err);
-      setError(err.response?.data?.message || 'Failed to upload image. Please try again.');
+      toast.error(err.response?.data?.message || 'Failed to upload image. Please try again.');
     } finally {
       setIsUploading(false);
       // Reset input
@@ -125,11 +125,7 @@ export const ProfileImageUpload: React.FC<ProfileImageUploadProps> = ({
         )}
       </div>
 
-      {error && (
-        <span className="text-sm text-ui-error-main text-center flex items-center gap-1">
-          <X className="w-4 h-4" /> {error}
-        </span>
-      )}
+
       
       <input 
         type="file" 

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { achievementsApi } from '../../api/achievements';
 import { competitionsApi } from '../../api/competitions';
 import type { Competition, Achievement, CompetitionCriteria, MedalResultType, Sport } from '../../types';
@@ -83,7 +84,7 @@ export const useCoachDirectLog = ({
   const handleSubmitDirectLog = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!directLogForm.athleteProfileId || !directLogForm.sportId) {
-      alert('Please select an athlete and sport.');
+      toast.error('Please select an athlete and a sport.');
       return;
     }
     setSubmittingDirectLog(true);
@@ -115,9 +116,10 @@ export const useCoachDirectLog = ({
         });
       }
       setIsDirectLogModalOpen(false);
+      toast.success('Athlete record logged successfully.');
       await refreshData();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to directly log record for athlete');
+      toast.error(err.response?.data?.message || 'Failed to directly log record for athlete');
     } finally {
       setSubmittingDirectLog(false);
     }

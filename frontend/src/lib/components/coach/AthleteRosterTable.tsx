@@ -3,6 +3,7 @@ import { Badge } from '../shared/Badge';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../shared/Table';
 import { Button } from '../shared/Button';
 import { Link } from 'react-router-dom';
+import { toast } from 'sonner';
 import { apiClient } from "../../api/client";
 import { Loader2, CheckCircle2, Shield } from 'lucide-react';
 import { Card, CardContent } from '../shared/Card';
@@ -22,8 +23,9 @@ export const AthleteRosterTable: React.FC<AthleteRosterTableProps> = ({ athletes
     try {
       await apiClient.patch(`/athletes/${id}/approve`, { notes: 'Approved from coach roster' });
       setAthletes((prev) => prev.map(a => a.id === id ? { ...a, verificationStatus: 'approved' } : a));
+      toast.success('Athlete approved successfully.');
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to approve athlete');
+      toast.error(err.response?.data?.message || 'Failed to approve athlete');
     } finally {
       setApprovingId(null);
     }

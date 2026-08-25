@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import { coachesApi, formsApi, athletesApi } from '../../api';
 import { useAuthStore } from '../../stores/authStore';
@@ -163,12 +164,15 @@ export const useCoachForm = (editFormId?: string) => {
 
       if (editFormId) {
         await formsApi.updateForm(editFormId, payload);
+        toast.success('Form updated successfully.');
       } else {
         await formsApi.createForm(payload);
+        toast.success('Form published successfully.');
       }
       navigate('/dashboard/registrations');
     } catch (err) {
       console.error('Error saving form', err);
+      toast.error('Failed to save form. Please try again.');
     } finally {
       setSubmitting(false);
     }

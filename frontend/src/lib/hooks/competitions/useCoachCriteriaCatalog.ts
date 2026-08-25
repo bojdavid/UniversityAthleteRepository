@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { toast } from 'sonner';
 import { competitionsApi } from '../../api/competitions';
 import type { CompetitionCriteria, Sport } from '../../types';
 
@@ -89,13 +90,15 @@ export const useCoachCriteriaCatalog = ({
     try {
       if (editingCriteria) {
         await competitionsApi.updateCriteria(editingCriteria.id, criteriaForm);
+        toast.success('Competition criteria updated.');
       } else {
         await competitionsApi.createCriteria(criteriaForm);
+        toast.success('Competition criteria created.');
       }
       setIsCriteriaModalOpen(false);
       await refreshData();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to save tournament criteria option');
+      toast.error(err.response?.data?.message || 'Failed to save tournament criteria option');
     }
   };
 
@@ -103,9 +106,10 @@ export const useCoachCriteriaCatalog = ({
     if (!confirm('Are you sure you want to deactivate / remove this competition criteria?')) return;
     try {
       await competitionsApi.deleteCriteria(id);
+      toast.success('Competition criteria removed.');
       await refreshData();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to delete criteria');
+      toast.error(err.response?.data?.message || 'Failed to delete criteria');
     }
   };
 

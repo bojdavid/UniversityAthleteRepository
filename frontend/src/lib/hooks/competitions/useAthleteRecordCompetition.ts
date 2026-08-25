@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { toast } from 'sonner';
 import { competitionsApi } from '../../api/competitions';
 import type { CompetitionCriteria, Sport } from '../../types';
 
@@ -88,7 +89,7 @@ export const useAthleteRecordCompetition = ({
   const handleSubmitCompetition = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!competitionForm.sportId) {
-      alert('Please select a sport');
+      toast.error('Please select a sport before submitting.');
       return;
     }
     setSubmitting(true);
@@ -104,9 +105,10 @@ export const useAthleteRecordCompetition = ({
         description: competitionForm.description || undefined,
       });
       setIsCompetitionModalOpen(false);
+      toast.success('Competition record submitted for coach review.');
       await refreshData();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to submit competition participation record');
+      toast.error(err.response?.data?.message || 'Failed to submit competition participation record');
     } finally {
       setSubmitting(false);
     }

@@ -7,7 +7,7 @@ import { Input } from '../shared/Input';
 import { Select } from '../shared/Select';
 import { Textarea } from '../shared/Textarea';
 import { Card, CardContent, CardFooter } from '../shared/Card';
-import { AlertCircle, CheckCircle2, Plus, X, Edit2, Trophy, GraduationCap } from 'lucide-react';
+import { Edit2, Trophy, GraduationCap, Plus, X } from 'lucide-react';
 import { ProfileImageUpload } from '../shared/ProfileImageUpload';
 
 export const athleteSchema = z.object({
@@ -39,8 +39,6 @@ interface AthleteProfileFormProps {
   setIsEditing: (val: boolean) => void;
   onSubmit: (data: AthleteFormValues) => Promise<void>;
   isLoading: boolean;
-  error?: string;
-  success?: boolean;
 }
 
 export const AthleteProfileForm: React.FC<AthleteProfileFormProps> = ({
@@ -51,8 +49,6 @@ export const AthleteProfileForm: React.FC<AthleteProfileFormProps> = ({
   setIsEditing,
   onSubmit,
   isLoading,
-  error,
-  success
 }) => {
   const [pendingSportId, setPendingSportId] = React.useState('');
 
@@ -123,18 +119,6 @@ export const AthleteProfileForm: React.FC<AthleteProfileFormProps> = ({
         </div>
 
         <CardContent className="p-6 sm:p-8 space-y-6">
-          {error && (
-            <div className="flex items-center gap-2.5 p-4 bg-rose-50 text-rose-700 rounded-2xl text-xs font-semibold border border-rose-200">
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <p>{error}</p>
-            </div>
-          )}
-          {success && (
-            <div className="flex items-center gap-2.5 p-4 bg-emerald-50 text-emerald-800 rounded-2xl text-xs font-semibold border border-emerald-200">
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
-              <p>Athlete record saved successfully!</p>
-            </div>
-          )}
 
           {/* Headshot Section */}
           <div className="flex flex-col items-center justify-center p-6 bg-slate-50 rounded-2xl border border-slate-100">

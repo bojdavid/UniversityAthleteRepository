@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import { apiClient } from '../../../lib/api/client';
 import { useAuthStore } from '../../../lib/stores/authStore';
 import { Spinner } from '../../../lib/components/shared/Spinner';
@@ -11,8 +12,6 @@ export const CoachProfileEdit: React.FC = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = React.useState(true);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
-  const [success, setSuccess] = React.useState(false);
-  const [error, setError] = React.useState('');
   const [sports, setSports] = React.useState<any[]>([]);
   const [defaultValues, setDefaultValues] = React.useState<CoachFormValues | null>(null);
 
@@ -45,7 +44,7 @@ export const CoachProfileEdit: React.FC = () => {
           socialHandles: profile.socialHandles || { twitter: '', instagram: '', linkedin: '' }
         });
       } catch (err) {
-        setError('Failed to load coach profile.');
+        toast.error('Failed to load coach profile.');
       } finally {
         setLoading(false);
       }
@@ -56,18 +55,15 @@ export const CoachProfileEdit: React.FC = () => {
   const onSubmit = async (data: CoachFormValues) => {
     try {
       setIsSubmitting(true);
-      setError('');
-      setSuccess(false);
 
       const payload = { ...data };
       if (!payload.sportId) payload.sportId = undefined;
       if (!payload.gender) payload.gender = undefined;
 
       await apiClient.patch(`/coaches/${user?.coachProfileId}`, payload);
-      setSuccess(true);
-      setTimeout(() => setSuccess(false), 4000);
+      toast.success('Coaching profile updated successfully.');
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to update profile.');
+      toast.error(err.response?.data?.message || 'Failed to update profile.');
     } finally {
       setIsSubmitting(false);
     }
@@ -102,8 +98,6 @@ export const CoachProfileEdit: React.FC = () => {
         sports={sports}
         onSubmit={onSubmit}
         isLoading={isSubmitting}
-        error={error}
-        success={success}
       />
     </div>
   );

@@ -6,7 +6,6 @@ import { Lock, Mail, ArrowRight } from 'lucide-react';
 import type { UseFormRegister, FieldErrors } from 'react-hook-form';
 
 interface LoginFormProps {
-  serverError?: string;
   register: UseFormRegister<any>;
   handleSubmit: any;
   onSubmit: (data: any) => void;
@@ -15,7 +14,6 @@ interface LoginFormProps {
 }
 
 export const LoginForm: React.FC<LoginFormProps> = ({
-  serverError,
   register,
   handleSubmit,
   onSubmit,
@@ -28,11 +26,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         <div className="h-2 bg-gradient-to-r from-[#002147] via-[#FFD700] to-[#002147]" />
 
         <CardContent className="space-y-4 pt-6 px-6 sm:px-8">
-          {serverError && (
-            <div className="bg-rose-50 text-rose-700 p-3.5 rounded-xl text-xs font-semibold border border-rose-200">
-              {serverError}
-            </div>
-          )}
 
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-[#002147] uppercase tracking-wider block">

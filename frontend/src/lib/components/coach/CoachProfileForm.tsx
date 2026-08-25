@@ -8,7 +8,7 @@ import { Input } from '../shared/Input';
 import { Card, CardContent, CardFooter } from '../shared/Card';
 import { Select } from '../shared/Select';
 import { Textarea } from '../shared/Textarea';
-import { AlertCircle, CheckCircle2, Edit2 } from 'lucide-react';
+import { Edit2 } from 'lucide-react';
 import { ProfileImageUpload } from '../shared/ProfileImageUpload';
 
 export const coachSchema = z.object({
@@ -36,8 +36,6 @@ interface CoachProfileFormProps {
   sports: any[];
   onSubmit: (data: CoachFormValues) => Promise<void>;
   isLoading: boolean;
-  error?: string;
-  success?: boolean;
 }
 
 export const CoachProfileForm: React.FC<CoachProfileFormProps> = ({
@@ -45,8 +43,6 @@ export const CoachProfileForm: React.FC<CoachProfileFormProps> = ({
   sports,
   onSubmit,
   isLoading,
-  error,
-  success
 }) => {
   const [isEditing, setIsEditing] = React.useState(false);
 
@@ -62,11 +58,6 @@ export const CoachProfileForm: React.FC<CoachProfileFormProps> = ({
     defaultValues,
   });
 
-  React.useEffect(() => {
-    if (success) {
-      setIsEditing(false);
-    }
-  }, [success]);
 
   const handleCancel = () => {
     reset(defaultValues);
@@ -101,18 +92,6 @@ export const CoachProfileForm: React.FC<CoachProfileFormProps> = ({
         </div>
 
         <CardContent className="p-6 sm:p-8 space-y-6">
-          {error && (
-            <div className="flex items-center gap-2.5 p-4 bg-rose-50 text-rose-700 rounded-2xl text-xs font-semibold border border-rose-200">
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <p>{error}</p>
-            </div>
-          )}
-          {success && (
-            <div className="flex items-center gap-2.5 p-4 bg-emerald-50 text-emerald-800 rounded-2xl text-xs font-semibold border border-emerald-200">
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
-              <p>Your coaching profile details have been saved successfully!</p>
-            </div>
-          )}
 
           {/* Headshot Section */}
           <div className="flex flex-col items-center justify-center p-6 bg-slate-50 rounded-2xl border border-slate-100">

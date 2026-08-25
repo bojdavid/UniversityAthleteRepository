@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import { authApi } from '../../lib/api/auth';
 import { Button } from '../../lib/components/shared/Button';
 import { Card, CardHeader, CardTitle, CardContent } from '../../lib/components/shared/Card';
@@ -28,7 +29,6 @@ export const ResetPasswordPage: React.FC = () => {
 
   const [loading, setLoading] = React.useState(false);
   const [success, setSuccess] = React.useState(false);
-  const [apiError, setApiError] = React.useState('');
 
   const {
     register,
@@ -43,12 +43,11 @@ export const ResetPasswordPage: React.FC = () => {
 
     try {
       setLoading(true);
-      setApiError('');
       await authApi.resetPassword({ token, newPassword: data.newPassword });
       setSuccess(true);
       setTimeout(() => navigate('/login'), 3000);
     } catch (err: any) {
-      setApiError(err.response?.data?.message || 'Failed to reset password. The token may be invalid or expired.');
+      toast.error(err.response?.data?.message || 'Failed to reset password. The token may be invalid or expired.');
     } finally {
       setLoading(false);
     }
@@ -93,7 +92,6 @@ export const ResetPasswordPage: React.FC = () => {
 
         <ResetPasswordForm
           success={success}
-          apiError={apiError}
           register={register}
           handleSubmit={handleSubmit}
           onSubmit={onSubmit}

@@ -13,7 +13,6 @@ export const AthleteFillForm: React.FC = () => {
     form,
     loading,
     submitting,
-    error,
     responses,
     isUpdating,
     handleChange,
@@ -37,7 +36,6 @@ export const AthleteFillForm: React.FC = () => {
         handleSubmit={handleSubmit}
         isUpdating={isUpdating}
         submitting={submitting}
-        error={error}
       />
     </div>
   );

@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { toast } from 'sonner';
 import { Card, CardHeader, CardTitle, CardContent } from '../shared/Card';
 import { Button } from '../shared/Button';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../shared/Table';
@@ -33,8 +34,9 @@ export const AdminPendingCoaches: React.FC = () => {
       setApprovingId(id);
       await apiClient.patch(`/coaches/${id}/approve`);
       setCoaches((prev) => prev.filter((c) => c.id !== id));
+      toast.success('Coach credentials approved successfully.');
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to approve coach');
+      toast.error(err.response?.data?.message || 'Failed to approve coach');
     } finally {
       setApprovingId(null);
     }

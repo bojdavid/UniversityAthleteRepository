@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Link } from 'react-router-dom';
+import { toast } from 'sonner';
 import { authApi } from '../../lib/api/auth';
 import { Trophy } from 'lucide-react';
 import { ForgotPasswordForm } from '../../lib/components/auth/ForgotPasswordForm';
@@ -16,7 +17,6 @@ type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
 export const ForgotPasswordPage: React.FC = () => {
   const [loading, setLoading] = React.useState(false);
   const [success, setSuccess] = React.useState(false);
-  const [apiError, setApiError] = React.useState('');
 
   const {
     register,
@@ -29,11 +29,10 @@ export const ForgotPasswordPage: React.FC = () => {
   const onSubmit = async (data: ForgotPasswordFormData) => {
     try {
       setLoading(true);
-      setApiError('');
       await authApi.forgotPassword(data);
       setSuccess(true);
     } catch (err: any) {
-      setApiError(err.response?.data?.message || 'Failed to process request');
+      toast.error(err.response?.data?.message || 'Failed to process request');
     } finally {
       setLoading(false);
     }
@@ -58,7 +57,6 @@ export const ForgotPasswordPage: React.FC = () => {
 
         <ForgotPasswordForm
           success={success}
-          apiError={apiError}
           register={register}
           handleSubmit={handleSubmit}
           onSubmit={onSubmit}

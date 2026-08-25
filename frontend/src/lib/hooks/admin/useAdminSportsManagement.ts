@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { toast } from 'sonner';
 import { sportsApi } from '../../api/sports';
 import { competitionsApi } from '../../api/competitions';
 import type { Sport, CompetitionType } from '../../types';
@@ -70,13 +71,15 @@ export const useAdminSportsManagement = () => {
     try {
       if (editingSport) {
         await sportsApi.update(editingSport.id, sportForm);
+        toast.success('Sport updated successfully.');
       } else {
         await sportsApi.create(sportForm);
+        toast.success('Sport created successfully.');
       }
       setIsSportModalOpen(false);
       await fetchData();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to save sport');
+      toast.error(err.response?.data?.message || 'Failed to save sport');
     }
   };
 
@@ -84,9 +87,10 @@ export const useAdminSportsManagement = () => {
     if (!confirm('Are you sure you want to delete this sport?')) return;
     try {
       await sportsApi.delete(id);
+      toast.success('Sport deleted successfully.');
       await fetchData();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to delete sport');
+      toast.error(err.response?.data?.message || 'Failed to delete sport');
     }
   };
 
@@ -113,13 +117,15 @@ export const useAdminSportsManagement = () => {
     try {
       if (editingType) {
         await competitionsApi.updateType(editingType.id, typeForm);
+        toast.success('Competition type updated successfully.');
       } else {
         await competitionsApi.createType(typeForm);
+        toast.success('Competition type created successfully.');
       }
       setIsTypeModalOpen(false);
       await fetchData();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to save competition type');
+      toast.error(err.response?.data?.message || 'Failed to save competition type');
     }
   };
 

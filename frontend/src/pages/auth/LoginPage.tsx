@@ -7,7 +7,6 @@ import { LoginForm } from '../../lib/components/auth/LoginForm';
 export const LoginPage: React.FC = () => {
   const {
     token,
-    serverError,
     register,
     handleSubmit,
     errors,
@@ -46,7 +45,6 @@ export const LoginPage: React.FC = () => {
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md relative z-10">
         <LoginForm
-          serverError={serverError || undefined}
           register={register}
           handleSubmit={handleSubmit}
           onSubmit={onSubmit}

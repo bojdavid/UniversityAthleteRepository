@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { achievementsApi } from '../../api/achievements';
 import { competitionsApi } from '../../api/competitions';
 import type { ReviewStatusType } from '../../types';
@@ -41,9 +42,10 @@ export const useCoachReviewQueue = ({
         });
       }
       setIsReviewModalOpen(false);
+      toast.success('Review submitted successfully.');
       await refreshData();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to submit review decision');
+      toast.error(err.response?.data?.message || 'Failed to submit review decision');
     } finally {
       setSubmittingReview(false);
     }

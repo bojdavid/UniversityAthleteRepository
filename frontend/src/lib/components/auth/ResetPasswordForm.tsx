@@ -6,7 +6,6 @@ import type { UseFormRegister, FieldErrors } from 'react-hook-form';
 
 interface ResetPasswordFormProps {
   success: boolean;
-  apiError?: string;
   register: UseFormRegister<any>;
   handleSubmit: any;
   onSubmit: (data: any) => void;
@@ -16,7 +15,6 @@ interface ResetPasswordFormProps {
 
 export const ResetPasswordForm: React.FC<ResetPasswordFormProps> = ({
   success,
-  apiError,
   register,
   handleSubmit,
   onSubmit,
@@ -39,11 +37,6 @@ export const ResetPasswordForm: React.FC<ResetPasswordFormProps> = ({
           </div>
         ) : (
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            {apiError && (
-              <div className="p-3 text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl font-semibold">
-                {apiError}
-              </div>
-            )}
 
             <Input
               label="New Password"

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import { useAuthStore } from '../../stores/authStore';
 import { facultiesApi } from '../../api/faculties';
 import { sportsApi } from '../../api/sports';
@@ -10,8 +11,6 @@ export const useRegistration = () => {
   const [role, setRole] = useState<'ATHLETE' | 'COACH'>('ATHLETE');
   const [faculties, setFaculties] = useState<Faculty[]>([]);
   const [sports, setSports] = useState<Sport[]>([]);
-  const [serverError, setServerError] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const { setAuth } = useAuthStore();
@@ -34,7 +33,6 @@ export const useRegistration = () => {
   }, []);
 
   const handleAthleteSubmit = async (data: any) => {
-    setServerError(null);
     setLoading(true);
     try {
       const payload = {
@@ -58,20 +56,20 @@ export const useRegistration = () => {
       };
       await authApi.registerAthlete(payload);
 
-      // Auto-login with the same credentials so the session is established
       const loginResponse = await authApi.login({ email: data.email, password: data.password });
       setAuth(loginResponse.accessToken || loginResponse.token!, loginResponse.user);
-      setSuccess(true);
+      toast.success('Registration successful! Welcome aboard.');
       navigate('/dashboard');
     } catch (err: any) {
-      setServerError(err.response?.data?.message || 'Failed to complete athlete registration');
+      const msg = err.response?.data?.message;
+      const text = Array.isArray(msg) ? msg.join(', ') : msg || 'Failed to complete athlete registration';
+      toast.error(text);
     } finally {
       setLoading(false);
     }
   };
 
   const handleCoachSubmit = async (data: any) => {
-    setServerError(null);
     setLoading(true);
     try {
       const payload = {
@@ -90,13 +88,14 @@ export const useRegistration = () => {
       };
       await authApi.registerCoach(payload);
 
-      // Auto-login with the same credentials so the session is established
       const loginResponse = await authApi.login({ email: data.email, password: data.password });
       setAuth(loginResponse.accessToken || loginResponse.token!, loginResponse.user);
-      setSuccess(true);
+      toast.success('Registration successful! Welcome aboard.');
       navigate('/dashboard');
     } catch (err: any) {
-      setServerError(err.response?.data?.message || 'Failed to complete coach registration');
+      const msg = err.response?.data?.message;
+      const text = Array.isArray(msg) ? msg.join(', ') : msg || 'Failed to complete coach registration';
+      toast.error(text);
     } finally {
       setLoading(false);
     }
@@ -104,7 +103,6 @@ export const useRegistration = () => {
 
   const handleTabSwitch = (tab: 'ATHLETE' | 'COACH' | 'athlete' | 'coach') => {
     setRole(tab.toUpperCase() as 'ATHLETE' | 'COACH');
-    setServerError(null);
   };
 
   return {
@@ -115,8 +113,6 @@ export const useRegistration = () => {
     handleTabSwitch,
     faculties,
     sports,
-    serverError: serverError || undefined,
-    success,
     loading,
     handleAthleteSubmit,
     handleCoachSubmit,

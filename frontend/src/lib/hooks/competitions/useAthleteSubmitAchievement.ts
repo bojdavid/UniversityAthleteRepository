@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { toast } from 'sonner';
 import { achievementsApi } from '../../api/achievements';
 import type { CompetitionCriteria, Sport, MedalResultType } from '../../types';
 
@@ -89,7 +90,7 @@ export const useAthleteSubmitAchievement = ({
   const handleSubmitAchievement = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!achievementForm.sportId) {
-      alert('Please select a sport');
+      toast.error('Please select a sport before submitting.');
       return;
     }
     setSubmitting(true);
@@ -102,9 +103,10 @@ export const useAthleteSubmitAchievement = ({
         description: achievementForm.description || undefined,
       });
       setIsAchievementModalOpen(false);
+      toast.success('Achievement submitted for coach review.');
       await refreshData();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to submit achievement for coach review');
+      toast.error(err.response?.data?.message || 'Failed to submit achievement for coach review');
     } finally {
       setSubmitting(false);
     }

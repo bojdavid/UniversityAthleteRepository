@@ -29,11 +29,10 @@ interface Sport {
 
 interface CoachRegistrationFormProps {
   onSubmit: (data: CoachForm) => Promise<void>;
-  serverError?: string;
   sports: Sport[];
 }
 
-export const CoachRegistrationForm: React.FC<CoachRegistrationFormProps> = ({ onSubmit, serverError, sports }) => {
+export const CoachRegistrationForm: React.FC<CoachRegistrationFormProps> = ({ onSubmit, sports }) => {
   const {
     register,
     handleSubmit,
@@ -44,11 +43,6 @@ export const CoachRegistrationForm: React.FC<CoachRegistrationFormProps> = ({ on
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-      {serverError && (
-        <div className="bg-rose-50 text-rose-700 p-3.5 rounded-xl text-xs font-semibold border border-rose-200">
-          {serverError}
-        </div>
-      )}
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Input label="First Name" placeholder="e.g. Coach Ade" {...register('firstName')} error={errors.firstName?.message} />

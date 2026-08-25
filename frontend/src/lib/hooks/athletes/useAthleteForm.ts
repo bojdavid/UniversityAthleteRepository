@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { apiClient } from '../../api/client';
+import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 
 export const useAthleteForm = (id: string | undefined) => {
@@ -7,7 +8,6 @@ export const useAthleteForm = (id: string | undefined) => {
   const [form, setForm] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState('');
   const [responses, setResponses] = useState<Record<string, any>>({});
   const [isUpdating, setIsUpdating] = useState(false);
 
@@ -27,7 +27,7 @@ export const useAthleteForm = (id: string | undefined) => {
         }
       } catch (err) {
         console.error('Error fetching form details:', err);
-        setError('Failed to load form details.');
+        toast.error('Failed to load form details.');
       } finally {
         setLoading(false);
       }
@@ -45,12 +45,11 @@ export const useAthleteForm = (id: string | undefined) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
-    setError('');
 
     if (form?.fields) {
       for (const field of form.fields) {
         if (field.isRequired && (responses[field.id] === undefined || responses[field.id] === '')) {
-          setError(`Field "${field.fieldLabel}" is required.`);
+          toast.error(`Field "${field.fieldLabel}" is required.`);
           setSubmitting(false);
           return;
         }
@@ -59,10 +58,11 @@ export const useAthleteForm = (id: string | undefined) => {
 
     try {
       await apiClient.post(`/forms/${id}/submit`, { responses });
+      toast.success('Form submitted successfully!');
       navigate('/dashboard/forms');
     } catch (err: any) {
       console.error('Error submitting form:', err);
-      setError(err.response?.data?.message || 'Failed to submit form.');
+      toast.error(err.response?.data?.message || 'Failed to submit form.');
     } finally {
       setSubmitting(false);
     }
@@ -72,7 +72,6 @@ export const useAthleteForm = (id: string | undefined) => {
     form,
     loading,
     submitting,
-    error,
     responses,
     isUpdating,
     handleChange,

@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { Toaster } from 'sonner';
 import { LoginPage } from './pages/auth/LoginPage';
 import { RegisterPage } from './pages/auth/RegisterPage/index';
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
@@ -52,6 +53,14 @@ const RoleBasedCompetitions = () => {
 function App() {
   return (
     <BrowserRouter>
+      <Toaster
+        position="top-right"
+        richColors
+        toastOptions={{
+          style: { fontFamily: 'inherit' },
+          duration: 4000,
+        }}
+      />
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/directory" element={<AthleteDirectory />} />

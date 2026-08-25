@@ -29,12 +29,11 @@ export type AthleteForm = z.infer<typeof athleteSchema>;
 
 interface AthleteRegistrationFormProps {
   onSubmit: (data: AthleteForm) => Promise<void>;
-  serverError?: string;
   faculties: any[];
   sports: any[];
 }
 
-export const AthleteRegistrationForm: React.FC<AthleteRegistrationFormProps> = ({ onSubmit, serverError, faculties, sports }) => {
+export const AthleteRegistrationForm: React.FC<AthleteRegistrationFormProps> = ({ onSubmit, faculties, sports }) => {
   const [pendingSportId, setPendingSportId] = React.useState('');
 
   const {
@@ -71,11 +70,6 @@ export const AthleteRegistrationForm: React.FC<AthleteRegistrationFormProps> = (
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-      {serverError && (
-        <div className="bg-rose-50 text-rose-700 p-3.5 rounded-xl text-xs font-semibold border border-rose-200">
-          {serverError}
-        </div>
-      )}
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Input label="First Name" placeholder="e.g. Tobi" {...register('firstName')} error={errors.firstName?.message} />

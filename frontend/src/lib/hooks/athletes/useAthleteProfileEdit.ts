@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { toast } from 'sonner';
 import { useAuthStore } from '../../stores/authStore';
 import { athletesApi } from '../../api/athletes';
 import { sportsApi } from '../../api/sports';
@@ -13,9 +14,6 @@ export const useAthleteProfileEdit = () => {
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [success, setSuccess] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
   const [defaultValues, setDefaultValues] = useState<any>(null);
 
   useEffect(() => {
@@ -47,7 +45,7 @@ export const useAthleteProfileEdit = () => {
           sportIds: (profileData.sports || []).map((s: any) => s.id),
         });
       } catch (err: any) {
-        setError(err.response?.data?.message || 'Failed to load profile data');
+        toast.error(err.response?.data?.message || 'Failed to load profile data');
       } finally {
         setLoading(false);
       }
@@ -58,18 +56,16 @@ export const useAthleteProfileEdit = () => {
   const onSubmit = async (data: any) => {
     if (!user?.athleteProfileId) return;
     setIsSubmitting(true);
-    setError(null);
-    setSuccess(false);
 
     try {
       await athletesApi.update(user.athleteProfileId, {
         ...data,
         level: Number(data.level),
       });
-      setSuccess(true);
+      toast.success('Athlete profile updated successfully.');
       setIsEditing(false);
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to update athlete profile');
+      toast.error(err.response?.data?.message || 'Failed to update athlete profile');
     } finally {
       setIsSubmitting(false);
     }
@@ -84,9 +80,6 @@ export const useAthleteProfileEdit = () => {
     setIsEditing,
     isSubmitting,
     saving: isSubmitting,
-    success,
-    error,
-    serverError: error,
     defaultValues,
     formData: defaultValues,
     setFormData: setDefaultValues,

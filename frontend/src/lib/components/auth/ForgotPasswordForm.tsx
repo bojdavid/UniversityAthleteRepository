@@ -7,7 +7,6 @@ import type { UseFormRegister, FieldErrors } from 'react-hook-form';
 
 interface ForgotPasswordFormProps {
   success: boolean;
-  apiError?: string;
   register: UseFormRegister<any>;
   handleSubmit: any;
   onSubmit: (data: any) => void;
@@ -17,7 +16,6 @@ interface ForgotPasswordFormProps {
 
 export const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({
   success,
-  apiError,
   register,
   handleSubmit,
   onSubmit,
@@ -42,11 +40,6 @@ export const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({
           </div>
         ) : (
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            {apiError && (
-              <div className="p-3 text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl font-semibold">
-                {apiError}
-              </div>
-            )}
 
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-[#002147] uppercase tracking-wider block">
