@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../stores/authStore';
 import { facultiesApi } from '../../api/faculties';
 import { sportsApi } from '../../api/sports';
@@ -14,6 +15,7 @@ export const useRegistration = () => {
   const [loading, setLoading] = useState(false);
 
   const { setAuth } = useAuthStore();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchMetadata = async () => {
@@ -36,25 +38,31 @@ export const useRegistration = () => {
     setLoading(true);
     try {
       const payload = {
-        email: data.email,
-        password: data.password,
-        role: 'athlete' as const,
-        firstName: data.firstName,
-        lastName: data.lastName,
-        phoneNumber: data.phoneNumber,
-        matricNumber: data.matricNumber,
-        facultyId: data.facultyId,
-        departmentId: data.departmentId,
-        level: data.level,
-        gender: data.gender,
-        dateOfBirth: data.dateOfBirth,
-        sportIds: data.sportIds || [],
+        user: {
+          email: data.email,
+          passwordHash: data.password,
+          role: 'athlete',
+        },
+        profile: {
+          firstName: data.firstName,
+          lastName: data.lastName,
+          phoneNumber: data.phoneNumber,
+          matricNumber: data.matricNumber,
+          yearOfEntry: data.yearOfEntry,
+          facultyId: data.facultyId,
+          departmentId: data.departmentId,
+          gender: data.gender,
+          dateOfBirth: data.dateOfBirth,
+          sportIds: data.sportIds || [],
+        },
       };
-      const response = await authApi.register(payload);
-      if (response?.accessToken || response?.token) {
-        setAuth(response.accessToken || response.token, response.user);
-      }
+      await authApi.registerAthlete(payload);
+
+      // Auto-login with the same credentials so the session is established
+      const loginResponse = await authApi.login({ email: data.email, password: data.password });
+      setAuth(loginResponse.accessToken || loginResponse.token!, loginResponse.user);
       setSuccess(true);
+      navigate('/dashboard');
     } catch (err: any) {
       setServerError(err.response?.data?.message || 'Failed to complete athlete registration');
     } finally {
@@ -67,22 +75,26 @@ export const useRegistration = () => {
     setLoading(true);
     try {
       const payload = {
-        email: data.email,
-        password: data.password,
-        role: 'coach' as const,
-        firstName: data.firstName,
-        lastName: data.lastName,
-        phoneNumber: data.phoneNumber,
-        sportId: data.sportId,
-        qualification: data.qualification,
-        coachingExperience: data.coachingExperience,
-        specialization: data.specialization,
+        user: {
+          email: data.email,
+          passwordHash: data.password,
+          role: 'coach',
+        },
+        profile: {
+          firstName: data.firstName,
+          lastName: data.lastName,
+          phoneNumber: data.phoneNumber,
+          staffId: data.staffId,
+          sportId: data.sportId,
+        },
       };
-      const response = await authApi.register(payload);
-      if (response?.accessToken || response?.token) {
-        setAuth(response.accessToken || response.token, response.user);
-      }
+      await authApi.registerCoach(payload);
+
+      // Auto-login with the same credentials so the session is established
+      const loginResponse = await authApi.login({ email: data.email, password: data.password });
+      setAuth(loginResponse.accessToken || loginResponse.token!, loginResponse.user);
       setSuccess(true);
+      navigate('/dashboard');
     } catch (err: any) {
       setServerError(err.response?.data?.message || 'Failed to complete coach registration');
     } finally {
