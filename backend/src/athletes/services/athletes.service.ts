@@ -211,10 +211,15 @@ export class AthletesService {
             }
 
             const { sportIds, facultyId, departmentId, verifiedById, ...safeFields } = updateDto as any;
+            for (const key of Object.keys(safeFields)) {
+                if (safeFields[key] === '') {
+                    safeFields[key] = null;
+                }
+            }
             Object.assign(profile, safeFields);
-            if (facultyId) profile.faculty = { id: facultyId } as any;
-            if (departmentId) profile.department = { id: departmentId } as any;
-            if (verifiedById) profile.verifiedBy = { id: verifiedById } as any;
+            if (facultyId !== undefined) profile.faculty = facultyId ? ({ id: facultyId } as any) : null;
+            if (departmentId !== undefined) profile.department = departmentId ? ({ id: departmentId } as any) : null;
+            if (verifiedById !== undefined) profile.verifiedBy = verifiedById ? ({ id: verifiedById } as any) : null;
             return athleteRepo.save(profile);
         });
     }

@@ -56,9 +56,15 @@ export const CoachProfileEdit: React.FC = () => {
     try {
       setIsSubmitting(true);
 
-      const payload = { ...data };
+      const payload: any = { ...data };
       if (!payload.sportId) payload.sportId = undefined;
       if (!payload.gender) payload.gender = undefined;
+      if (!payload.otherName) payload.otherName = undefined;
+      if (!payload.phoneNumber) payload.phoneNumber = undefined;
+      if (!payload.office) payload.office = undefined;
+      if (!payload.biography) payload.biography = undefined;
+      if (!payload.profilePhoto) payload.profilePhoto = undefined;
+      if (!payload.dateOfBirth) payload.dateOfBirth = undefined;
 
       await apiClient.patch(`/coaches/${user?.coachProfileId}`, payload);
       toast.success('Coaching profile updated successfully.');

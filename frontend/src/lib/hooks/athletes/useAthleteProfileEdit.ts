@@ -58,10 +58,20 @@ export const useAthleteProfileEdit = () => {
     setIsSubmitting(true);
 
     try {
-      await athletesApi.update(user.athleteProfileId, {
-        ...data,
-        level: Number(data.level),
-      });
+      const payload: any = { ...data };
+      if (payload.gender === '') payload.gender = undefined;
+      if (payload.dateOfBirth === '') payload.dateOfBirth = undefined;
+      if (payload.otherName === '') payload.otherName = undefined;
+      if (payload.biography === '') payload.biography = undefined;
+      if (payload.profilePhoto === '') payload.profilePhoto = undefined;
+      if (payload.phoneNumber === '') payload.phoneNumber = undefined;
+      if (payload.level) {
+        payload.level = Number(payload.level);
+      } else {
+        delete payload.level;
+      }
+
+      await athletesApi.update(user.athleteProfileId, payload);
       toast.success('Athlete profile updated successfully.');
       setIsEditing(false);
     } catch (err: any) {

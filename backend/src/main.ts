@@ -9,7 +9,7 @@ async function bootstrap() {
   // Enable CORS for frontend requests
   app.enableCors();
   
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
+  app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
 
   const config = new DocumentBuilder()
     .setTitle('Athlete Repository API')

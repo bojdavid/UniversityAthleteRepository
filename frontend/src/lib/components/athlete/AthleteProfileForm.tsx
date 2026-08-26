@@ -139,15 +139,15 @@ export const AthleteProfileForm: React.FC<AthleteProfileFormProps> = ({
               Personal Information
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <Input label="First Name" placeholder="e.g. Oluwaseun" {...register('firstName')} error={errors.firstName?.message} disabled={!isEditing} />
-              <Input label="Last Name" placeholder="e.g. Adebayo" {...register('lastName')} error={errors.lastName?.message} disabled={!isEditing} />
+              <Input label="First Name" placeholder="e.g. Oluwaseun" {...register('firstName')} error={errors.firstName?.message} disabled={!isEditing} required={isEditing} />
+              <Input label="Last Name" placeholder="e.g. Adebayo" {...register('lastName')} error={errors.lastName?.message} disabled={!isEditing} required={isEditing} />
               <Input label="Other Name" placeholder="Optional" {...register('otherName')} error={errors.otherName?.message} disabled={!isEditing} />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <Input label="Direct Phone Number" placeholder="+234 801..." {...register('phoneNumber')} error={errors.phoneNumber?.message} disabled={!isEditing} />
+              <Input label="Direct Phone Number" placeholder="+234 801..." {...register('phoneNumber')} error={errors.phoneNumber?.message} disabled={!isEditing} required={isEditing} />
               <Select label="Gender" {...register('gender')} error={errors.gender?.message} disabled={!isEditing}>
-                <option value="">Select Gender</option>
+                <option value="">Select Gender (Optional)</option>
                 <option value="male">Male</option>
                 <option value="female">Female</option>
                 <option value="other">Other</option>
@@ -163,12 +163,12 @@ export const AthleteProfileForm: React.FC<AthleteProfileFormProps> = ({
               Academic Standing & Division
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Select label="Faculty" {...register('facultyId')} error={errors.facultyId?.message} disabled={!isEditing}>
+              <Select label="Faculty" {...register('facultyId')} error={errors.facultyId?.message} disabled={!isEditing} required={isEditing}>
                 <option value="">Select Faculty</option>
                 {faculties.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
               </Select>
               
-              <Select label="Department" {...register('departmentId')} error={errors.departmentId?.message} disabled={!isEditing || !selectedFacultyId}>
+              <Select label="Department" {...register('departmentId')} error={errors.departmentId?.message} disabled={!isEditing || !selectedFacultyId} required={isEditing}>
                 <option value="">Select Department</option>
                 {availableDepartments.map((d: any) => <option key={d.id} value={d.id}>{d.name}</option>)}
               </Select>
@@ -179,7 +179,8 @@ export const AthleteProfileForm: React.FC<AthleteProfileFormProps> = ({
           <div className="space-y-4 pt-2">
             <h3 className="text-xs font-bold text-[#002147] uppercase tracking-wider border-b border-slate-100 pb-2 flex items-center gap-2">
               <Trophy className="w-4 h-4 text-[#FFD700]" />
-              Enrolled Varsity Sports Codes
+              <span>Enrolled Varsity Sports Codes</span>
+              <span className="text-rose-500 font-bold ml-0.5">*</span>
             </h3>
             
             {currentSportIds.length > 0 ? (

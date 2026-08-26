@@ -112,8 +112,8 @@ export const CoachProfileForm: React.FC<CoachProfileFormProps> = ({
               Personal Information
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Input label="First Name" placeholder="e.g. Ade" {...register('firstName')} error={errors.firstName?.message} disabled={!isEditing} />
-              <Input label="Last Name" placeholder="e.g. Ogunleye" {...register('lastName')} error={errors.lastName?.message} disabled={!isEditing} />
+              <Input label="First Name" placeholder="e.g. Ade" {...register('firstName')} error={errors.firstName?.message} disabled={!isEditing} required={isEditing} />
+              <Input label="Last Name" placeholder="e.g. Ogunleye" {...register('lastName')} error={errors.lastName?.message} disabled={!isEditing} required={isEditing} />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -124,7 +124,7 @@ export const CoachProfileForm: React.FC<CoachProfileFormProps> = ({
                 error={errors.gender?.message}
                 disabled={!isEditing}
                 options={[
-                  { value: '', label: 'Select Gender' },
+                  { value: '', label: 'Select Gender (Optional)' },
                   { value: 'male', label: 'Male' },
                   { value: 'female', label: 'Female' },
                   { value: 'other', label: 'Other' },
@@ -139,7 +139,7 @@ export const CoachProfileForm: React.FC<CoachProfileFormProps> = ({
               Institutional Credentials & Sport Division
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Input label="Staff Identification Number" placeholder="e.g. UI/STAFF/7821" {...register('staffId')} error={errors.staffId?.message} disabled={!isEditing} />
+              <Input label="Staff Identification Number" placeholder="e.g. UI/STAFF/7821" {...register('staffId')} error={errors.staffId?.message} disabled={!isEditing} required={isEditing} />
               <Input label="Direct Phone Number" placeholder="+234 801 234 5678" {...register('phoneNumber')} error={errors.phoneNumber?.message} disabled={!isEditing} />
             </div>
 

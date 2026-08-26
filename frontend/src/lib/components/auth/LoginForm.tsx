@@ -2,7 +2,7 @@ import * as React from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '../shared/Button';
 import { Card, CardContent, CardFooter } from '../shared/Card';
-import { Lock, Mail, ArrowRight } from 'lucide-react';
+import { Lock, Mail, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import type { UseFormRegister, FieldErrors } from 'react-hook-form';
 
 interface LoginFormProps {
@@ -20,6 +20,8 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   errors,
   isSubmitting,
 }) => {
+  const [showPassword, setShowPassword] = React.useState(false);
+
   return (
     <Card className="rounded-3xl border border-slate-200 shadow-xl bg-white overflow-hidden">
       <form onSubmit={handleSubmit(onSubmit)}>
@@ -57,11 +59,19 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             <div className="relative">
               <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 {...register('password')}
                 placeholder="••••••••"
-                className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#002147] focus:bg-white transition-all"
+                className="w-full pl-10 pr-11 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#002147] focus:bg-white transition-all"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#002147] transition-colors p-0.5 focus:outline-none"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
             </div>
             {errors.password && (
               <p className="text-xs text-rose-600 font-semibold">{errors.password.message as string}</p>

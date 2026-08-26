@@ -27,7 +27,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
             className="text-sm font-semibold text-on-surface"
           >
             {label}
-            {props.required && <span className="text-primary ml-1">*</span>}
+            {props.required && <span className="text-rose-500 font-bold ml-1">*</span>}
           </label>
         )}
         <div className="relative">

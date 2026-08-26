@@ -26,15 +26,17 @@ export const ProfileImageUpload: React.FC<ProfileImageUploadProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Validate size (5MB limit)
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Image must be less than 5MB');
+    // Validate size (7MB limit)
+    if (file.size > 7 * 1024 * 1024) {
+      toast.error('Image must be less than 7MB');
       return;
     }
 
-    // Validate type
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      toast.error('Only JPEG, PNG, or WebP images are allowed');
+    // Validate type (JPEG, PNG, WebP, HEIC/HEIF)
+    const validTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
+    const isHeicExtension = file.name.match(/\.(heic|heif)$/i);
+    if (!validTypes.includes(file.type) && !isHeicExtension) {
+      toast.error('Only JPEG, PNG, WebP, or HEIC images are allowed');
       return;
     }
 
@@ -131,7 +133,7 @@ export const ProfileImageUpload: React.FC<ProfileImageUploadProps> = ({
         type="file" 
         ref={fileInputRef}
         onChange={handleFileChange}
-        accept="image/jpeg, image/png, image/webp"
+        accept="image/jpeg, image/png, image/webp, image/heic, image/heif, .heic, .heif"
         className="hidden" 
         disabled={disabled || isUploading}
       />

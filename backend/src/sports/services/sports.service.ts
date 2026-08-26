@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
-import { DataSource, EntityManager } from 'typeorm';
+import { DataSource, EntityManager, ILike } from 'typeorm';
 import { SportRepository } from '../repositories/sport.repository';
 import { CreateSportDto } from '../dto/create-sport.dto';
 import { UpdateSportDto } from '../dto/update-sport.dto';
@@ -18,7 +18,7 @@ export class SportsService {
     }
 
     async findAll(paginationDto: PaginationDto): Promise<PaginatedResultDto<Sport>> {
-        const { limit = 10, offset = 0, search } = paginationDto;
+        const { limit = 50, offset = 0, search } = paginationDto;
         const repo = this.sportRepository.getRepository();
         const query = repo.createQueryBuilder('sport')
             .where('sport.deletedAt IS NULL');
@@ -50,10 +50,24 @@ export class SportsService {
     async createSport(dto: CreateSportDto) {
         return this.dataSource.transaction(async (manager: EntityManager) => {
             const repo = this.sportRepository.getRepository(manager);
-            const existing = await repo.findOne({ where: { name: dto.name } });
-            if (existing) throw new ConflictException('Sport already exists');
-            const slug = this.generateSlug(dto.name);
-            const sport = repo.create({ ...dto, slug });
+            const trimmedName = dto.name.trim();
+            const slug = this.generateSlug(trimmedName);
+
+            const existing = await repo.findOne({
+                where: [{ name: ILike(trimmedName) }, { slug }],
+                withDeleted: true,
+            });
+
+            if (existing) {
+                if (existing.deletedAt) {
+                    await repo.restore(existing.id);
+                    Object.assign(existing, dto, { name: trimmedName, slug, isActive: true, deletedAt: null });
+                    return repo.save(existing);
+                }
+                throw new ConflictException(`Sport "${existing.name}" already exists`);
+            }
+
+            const sport = repo.create({ ...dto, name: trimmedName, slug });
             return repo.save(sport);
         });
     }
@@ -64,10 +78,18 @@ export class SportsService {
             const sport = await repo.findOne({ where: { id } });
             if (!sport) throw new NotFoundException('Sport not found');
             
-            if (dto.name && dto.name !== sport.name) {
-                const existing = await repo.findOne({ where: { name: dto.name } });
-                if (existing) throw new ConflictException('Sport with this name already exists');
-                sport.slug = this.generateSlug(dto.name);
+            if (dto.name && dto.name.trim() !== sport.name) {
+                const trimmedName = dto.name.trim();
+                const slug = this.generateSlug(trimmedName);
+                const existing = await repo.findOne({
+                    where: [{ name: ILike(trimmedName) }, { slug }],
+                    withDeleted: true,
+                });
+                if (existing && existing.id !== id) {
+                    throw new ConflictException(`Sport "${existing.name}" already exists`);
+                }
+                sport.slug = slug;
+                sport.name = trimmedName;
             }
             Object.assign(sport, dto);
             return repo.save(sport);

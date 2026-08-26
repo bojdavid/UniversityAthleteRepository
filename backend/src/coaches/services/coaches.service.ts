@@ -279,7 +279,13 @@ export class CoachesService {
                 }
             }
 
-            Object.assign(profile, updateDto);
+            const { sportId, ...safeFields } = updateDto as any;
+            for (const key of Object.keys(safeFields)) {
+                if (safeFields[key] === '') {
+                    safeFields[key] = null;
+                }
+            }
+            Object.assign(profile, safeFields);
             return coachRepo.save(profile);
         });
     }

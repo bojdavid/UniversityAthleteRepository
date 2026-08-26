@@ -46,10 +46,14 @@ export class AthleteRegistrationService {
 
             const savedUser = await userRepo.save(user);
 
+            const { facultyId, departmentId, sportIds, ...profileFields } = dto.profile;
+
             const athleteProfile = athleteRepo.create({
-                ...dto.profile,
+                ...profileFields,
                 user: savedUser,
                 verificationStatus: VerificationStatus.PENDING,
+                faculty: facultyId ? ({ id: facultyId } as any) : null,
+                department: departmentId ? ({ id: departmentId } as any) : null,
             });
 
             await athleteRepo.save(athleteProfile);
@@ -106,13 +110,17 @@ export class AthleteRegistrationService {
 
             const savedUser = await userRepo.save(user);
 
+            const { facultyId, departmentId, sportIds, ...profileFields } = dto.profile;
+
             const athleteProfile = athleteRepo.create({
-                ...dto.profile,
+                ...profileFields,
                 user: savedUser,
                 verificationStatus: VerificationStatus.APPROVED,
                 verifiedBy: adminProfile,
                 verifiedAt: new Date(),
                 verificationNotes: 'Legacy athlete registered by administrator',
+                faculty: facultyId ? ({ id: facultyId } as any) : null,
+                department: departmentId ? ({ id: departmentId } as any) : null,
             });
 
             await athleteRepo.save(athleteProfile);
