@@ -19,6 +19,7 @@ import { FacultiesModule } from './faculties/faculties.module';
 import { DepartmentsModule } from './departments/departments.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { CloudinaryModule } from './cloudinary/cloudinary.module';
+import { LandingPageModule } from './landing-page/landing-page.module';
 
 @Module({
   imports: [
@@ -54,6 +55,7 @@ import { CloudinaryModule } from './cloudinary/cloudinary.module';
     FacultiesModule,
     DepartmentsModule,
     CloudinaryModule,
+    LandingPageModule,
   ],
   providers: [
     {

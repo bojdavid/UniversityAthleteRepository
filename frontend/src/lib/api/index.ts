@@ -8,3 +8,4 @@ export * from './faculties';
 export * from './users';
 export * from './competitions';
 export * from './achievements';
+export * from './landing';
