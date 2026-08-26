@@ -163,13 +163,29 @@ export const AthleteProfileForm: React.FC<AthleteProfileFormProps> = ({
               Academic Standing & Division
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Select label="Faculty" {...register('facultyId')} error={errors.facultyId?.message} disabled={!isEditing} required={isEditing}>
-                <option value="">Select Faculty</option>
+              <Select 
+                label="Faculty" 
+                {...register('facultyId')} 
+                error={errors.facultyId?.message} 
+                disabled={!isEditing} 
+                required={isEditing}
+                isLoading={faculties.length === 0}
+              >
+                <option value="">{faculties.length === 0 ? 'Fetching faculties...' : 'Select Faculty'}</option>
                 {faculties.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
               </Select>
               
-              <Select label="Department" {...register('departmentId')} error={errors.departmentId?.message} disabled={!isEditing || !selectedFacultyId} required={isEditing}>
-                <option value="">Select Department</option>
+              <Select 
+                label="Department" 
+                {...register('departmentId')} 
+                error={errors.departmentId?.message} 
+                disabled={!isEditing || !selectedFacultyId} 
+                required={isEditing}
+                isLoading={Boolean(selectedFacultyId && availableDepartments.length === 0 && faculties.length === 0)}
+              >
+                <option value="">
+                  {!selectedFacultyId ? 'Select faculty first' : availableDepartments.length === 0 ? 'No departments found' : 'Select Department'}
+                </option>
                 {availableDepartments.map((d: any) => <option key={d.id} value={d.id}>{d.name}</option>)}
               </Select>
             </div>
@@ -217,10 +233,15 @@ export const AthleteProfileForm: React.FC<AthleteProfileFormProps> = ({
                     label="Add Another Sport Division"
                     value={pendingSportId} 
                     onChange={(e) => setPendingSportId(e.target.value)}
-                    disabled={availableSports.length === 0}
+                    disabled={availableSports.length === 0 || sports.length === 0}
+                    isLoading={sports.length === 0}
                   >
                     <option value="">
-                      {availableSports.length === 0 ? 'All sports codes added' : 'Select another sport...'}
+                      {sports.length === 0 
+                        ? 'Fetching sports...' 
+                        : availableSports.length === 0 
+                          ? 'All sports codes added' 
+                          : 'Select another sport...'}
                     </option>
                     {availableSports.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
                   </Select>

@@ -12,6 +12,7 @@ export const useRegistration = () => {
   const [faculties, setFaculties] = useState<Faculty[]>([]);
   const [sports, setSports] = useState<Sport[]>([]);
   const [loading, setLoading] = useState(false);
+  const [loadingMetadata, setLoadingMetadata] = useState(true);
 
   const { setAuth } = useAuthStore();
   const navigate = useNavigate();
@@ -19,6 +20,7 @@ export const useRegistration = () => {
   useEffect(() => {
     const fetchMetadata = async () => {
       try {
+        setLoadingMetadata(true);
         const [facultiesData, sportsData] = await Promise.all([
           facultiesApi.getAll(),
           sportsApi.getAll(),
@@ -27,6 +29,8 @@ export const useRegistration = () => {
         setSports(sportsData);
       } catch (err) {
         console.error('Failed to load faculties/sports metadata', err);
+      } finally {
+        setLoadingMetadata(false);
       }
     };
     fetchMetadata();
@@ -114,6 +118,7 @@ export const useRegistration = () => {
     faculties,
     sports,
     loading,
+    loadingMetadata,
     handleAthleteSubmit,
     handleCoachSubmit,
     onAthleteSubmit: handleAthleteSubmit,

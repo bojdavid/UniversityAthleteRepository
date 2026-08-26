@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { Search } from 'lucide-react';
+import { Select } from '../../shared/Select';
 
 interface DirectoryFilterBarProps {
   search: string;
@@ -41,35 +42,32 @@ export const DirectoryFilterBar: React.FC<DirectoryFilterBarProps> = ({
 
       {/* Sport Filter */}
       <div className="md:col-span-3">
-        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
-          Sport Division
-        </label>
-        <select
+        <Select
+          label="Sport Division"
           value={selectedSport}
           onChange={(e) => onSportChange(e.target.value)}
-          className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:border-[#002147] focus:ring-1 focus:ring-[#002147] transition-all font-medium"
+          isLoading={availableSports.length === 0}
         >
-          <option value="all">All Sports ({availableSports.length})</option>
+          <option value="all">
+            {availableSports.length === 0 ? 'Fetching sports...' : `All Sports (${availableSports.length})`}
+          </option>
           {availableSports.map((sport) => (
             <option key={sport} value={sport}>{sport}</option>
           ))}
-        </select>
+        </Select>
       </div>
 
       {/* Status Filter */}
       <div className="md:col-span-3">
-        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
-          Verification Status
-        </label>
-        <select
+        <Select
+          label="Verification Status"
           value={selectedStatus}
           onChange={(e) => onStatusChange(e.target.value)}
-          className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:border-[#002147] focus:ring-1 focus:ring-[#002147] transition-all font-medium"
         >
           <option value="all">All Statuses</option>
           <option value="approved">Verified / Approved Only</option>
           <option value="pending">Pending Verification</option>
-        </select>
+        </Select>
       </div>
     </div>
   );

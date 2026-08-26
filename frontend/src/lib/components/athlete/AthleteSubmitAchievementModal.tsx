@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Button } from '../shared/Button';
 import { Input } from '../shared/Input';
+import { Select } from '../shared/Select';
 import { Textarea } from '../shared/Textarea';
 import { Award, Search, X } from 'lucide-react';
 import type { CompetitionCriteria, Sport, MedalResultType } from '../../types';
@@ -80,20 +81,20 @@ export const AthleteSubmitAchievementModal: React.FC<AthleteSubmitAchievementMod
 
         <form onSubmit={onSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">Sport Division *</label>
-            <select
+            <Select
+              label="Sport Division"
               required
               value={selectedSportId}
               onChange={(e) => setSelectedSportId(e.target.value)}
-              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white font-medium text-slate-700 focus:outline-none focus:ring-1 focus:ring-[#002147]"
+              isLoading={sports.length === 0}
             >
-              <option value="">-- Select Sport --</option>
+              <option value="">{sports.length === 0 ? 'Fetching sports...' : '-- Select Sport --'}</option>
               {sports.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
 
           <div className="space-y-2 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">

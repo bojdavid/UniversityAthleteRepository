@@ -31,9 +31,15 @@ interface AthleteRegistrationFormProps {
   onSubmit: (data: AthleteForm) => Promise<void>;
   faculties: any[];
   sports: any[];
+  loadingMetadata?: boolean;
 }
 
-export const AthleteRegistrationForm: React.FC<AthleteRegistrationFormProps> = ({ onSubmit, faculties, sports }) => {
+export const AthleteRegistrationForm: React.FC<AthleteRegistrationFormProps> = ({ 
+  onSubmit, 
+  faculties, 
+  sports,
+  loadingMetadata = false,
+}) => {
   const [pendingSportId, setPendingSportId] = React.useState('');
 
   const {
@@ -87,8 +93,13 @@ export const AthleteRegistrationForm: React.FC<AthleteRegistrationFormProps> = (
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Select label="Academic Faculty" {...register('facultyId')} error={errors.facultyId?.message}>
-          <option value="">Select Faculty...</option>
+        <Select 
+          label="Academic Faculty" 
+          {...register('facultyId')} 
+          error={errors.facultyId?.message}
+          isLoading={loadingMetadata}
+        >
+          <option value="">{loadingMetadata ? 'Fetching faculties...' : 'Select Faculty...'}</option>
           {faculties.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
         </Select>
         
@@ -131,10 +142,15 @@ export const AthleteRegistrationForm: React.FC<AthleteRegistrationFormProps> = (
             <Select 
               value={pendingSportId} 
               onChange={(e) => setPendingSportId(e.target.value)}
-              disabled={availableSports.length === 0}
+              disabled={availableSports.length === 0 || loadingMetadata}
+              isLoading={loadingMetadata}
             >
               <option value="">
-                {availableSports.length === 0 ? 'All sports added' : 'Select a sporting code...'}
+                {loadingMetadata 
+                  ? 'Fetching sporting divisions...' 
+                  : availableSports.length === 0 
+                    ? 'All sports added' 
+                    : 'Select a sporting code...'}
               </option>
               {availableSports.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
             </Select>

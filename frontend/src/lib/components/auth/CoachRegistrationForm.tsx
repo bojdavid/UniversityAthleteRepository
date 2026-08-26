@@ -22,6 +22,8 @@ export const coachSchema = z.object({
 
 export type CoachForm = z.infer<typeof coachSchema>;
 
+import { Select } from '../shared/Select';
+
 interface Sport {
   id: string;
   name: string;
@@ -30,9 +32,14 @@ interface Sport {
 interface CoachRegistrationFormProps {
   onSubmit: (data: CoachForm) => Promise<void>;
   sports: Sport[];
+  loadingMetadata?: boolean;
 }
 
-export const CoachRegistrationForm: React.FC<CoachRegistrationFormProps> = ({ onSubmit, sports }) => {
+export const CoachRegistrationForm: React.FC<CoachRegistrationFormProps> = ({ 
+  onSubmit, 
+  sports,
+  loadingMetadata = false,
+}) => {
   const {
     register,
     handleSubmit,
@@ -45,33 +52,31 @@ export const CoachRegistrationForm: React.FC<CoachRegistrationFormProps> = ({ on
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Input label="First Name" placeholder="e.g. Coach Ade" {...register('firstName')} error={errors.firstName?.message} />
-        <Input label="Last Name" placeholder="e.g. Ogunleye" {...register('lastName')} error={errors.lastName?.message} />
+        <Input label="First Name" placeholder="e.g. Coach Ade" {...register('firstName')} error={errors.firstName?.message} required />
+        <Input label="Last Name" placeholder="e.g. Ogunleye" {...register('lastName')} error={errors.lastName?.message} required />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Input label="Staff Email" type="email" placeholder="coach.ade@ui.edu.ng" {...register('email')} error={errors.email?.message} />
+        <Input label="Staff Email" type="email" placeholder="coach.ade@ui.edu.ng" {...register('email')} error={errors.email?.message} required />
         <Input label="Phone Number" placeholder="+234 802 345 6789" {...register('phoneNumber')} error={errors.phoneNumber?.message} />
       </div>
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Input label="University Staff ID" placeholder="e.g. UI/STAFF/7821" {...register('staffId')} error={errors.staffId?.message} />
-        <div className="space-y-1.5">
-          <label className="text-xs font-bold text-[#002147] uppercase tracking-wider block">Assigned Varsity Sport</label>
-          <select
-            {...register('sportId')}
-            className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:border-[#002147] focus:bg-white transition-all cursor-pointer"
-          >
-            <option value="">Select sporting division...</option>
-            {sports.map((s) => (
-              <option key={s.id} value={s.id}>{s.name}</option>
-            ))}
-          </select>
-          {errors.sportId && <p className="text-xs text-rose-600 font-semibold">{errors.sportId.message}</p>}
-        </div>
+        <Input label="University Staff ID" placeholder="e.g. UI/STAFF/7821" {...register('staffId')} error={errors.staffId?.message} required />
+        <Select 
+          label="Assigned Varsity Sport" 
+          {...register('sportId')} 
+          error={errors.sportId?.message}
+          isLoading={loadingMetadata}
+        >
+          <option value="">{loadingMetadata ? 'Fetching sports divisions...' : 'Select sporting division...'}</option>
+          {sports.map((s) => (
+            <option key={s.id} value={s.id}>{s.name}</option>
+          ))}
+        </Select>
       </div>
 
-      <Input label="Create Secure Password" type="password" placeholder="At least 5 characters" {...register('password')} error={errors.password?.message} />
+      <Input label="Create Secure Password" type="password" placeholder="At least 5 characters" {...register('password')} error={errors.password?.message} required />
 
       <div className="pt-4 border-t border-slate-100 flex flex-col gap-3">
         <Button type="submit" variant="accent" size="lg" className="w-full text-sm font-bold shadow-md" isLoading={isSubmitting}>

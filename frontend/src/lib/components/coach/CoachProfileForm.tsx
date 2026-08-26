@@ -149,8 +149,9 @@ export const CoachProfileForm: React.FC<CoachProfileFormProps> = ({
                 {...register('sportId')} 
                 error={errors.sportId?.message}
                 disabled={true}
+                isLoading={sports.length === 0}
                 options={[
-                  { value: '', label: 'No Sport Assigned' },
+                  { value: '', label: sports.length === 0 ? 'Fetching sports...' : 'No Sport Assigned' },
                   ...sports.map(sport => ({ value: sport.id, label: sport.name }))
                 ]}
               />

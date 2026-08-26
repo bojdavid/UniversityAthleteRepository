@@ -14,6 +14,7 @@ export const RegisterPage: React.FC = () => {
     activeTab,
     faculties,
     sports,
+    loadingMetadata,
     handleTabSwitch,
     onAthleteSubmit,
     onCoachSubmit
@@ -89,11 +90,13 @@ export const RegisterPage: React.FC = () => {
                 onSubmit={onAthleteSubmit} 
                 faculties={faculties} 
                 sports={sports} 
+                loadingMetadata={loadingMetadata}
               />
             ) : (
               <CoachRegistrationForm 
                 onSubmit={onCoachSubmit} 
                 sports={sports} 
+                loadingMetadata={loadingMetadata}
               />
             )}
           </div>
