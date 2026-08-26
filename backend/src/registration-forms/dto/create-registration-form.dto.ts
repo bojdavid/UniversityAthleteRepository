@@ -1,14 +1,14 @@
 import { IsUUID, IsString, IsOptional, IsBoolean, IsDateString, IsEnum, MaxLength, IsNotEmpty, IsArray, ValidateNested } from 'class-validator';
-import { Type } from 'class-transformer';
+import { Type, Transform } from 'class-transformer';
 import { CreateFormFieldDto } from './create-form-field.dto';
 import { RegistrationFormStatus } from '../../common/entities/base.entity';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateRegistrationFormDto {
-    @ApiProperty({ description: 'ID of the coach creating the form', example: 'uuid-coach-123' })
+    @ApiPropertyOptional({ description: 'ID of the coach creating the form', example: 'uuid-coach-123' })
     @IsUUID()
-    @IsNotEmpty()
-    coachProfileId: string;
+    @IsOptional()
+    coachProfileId?: string;
 
     @ApiPropertyOptional({ description: 'Optional ID of the sport this form relates to', example: 'uuid-sport-456' })
     @IsUUID()
@@ -55,6 +55,7 @@ export class CreateRegistrationFormDto {
     fields?: CreateFormFieldDto[];
 
     @ApiPropertyOptional({ description: 'Status of the form', enum: RegistrationFormStatus, example: RegistrationFormStatus.DRAFT })
+    @Transform(({ value }) => typeof value === 'string' ? value.toLowerCase() : value)
     @IsEnum(RegistrationFormStatus)
     @IsOptional()
     status?: RegistrationFormStatus;

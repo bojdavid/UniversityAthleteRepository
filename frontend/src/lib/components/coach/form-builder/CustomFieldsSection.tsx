@@ -87,27 +87,30 @@ export const CustomFieldsSection: React.FC<CustomFieldsSectionProps> = ({
                       Response Type <span className="text-red-500">*</span>
                     </label>
                     <select
-                      value={field.fieldType}
+                      value={(field.fieldType || 'TEXT').toUpperCase()}
                       onChange={(e) => updateField(idx, 'fieldType', e.target.value)}
                       className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white font-medium text-slate-700 focus:outline-none focus:ring-1 focus:ring-[#002147]"
                     >
-                      <option value="text">Short Text Answer</option>
-                      <option value="textarea">Long Text / Paragraph</option>
-                      <option value="select">Dropdown Select Menu</option>
-                      <option value="checkbox">Checkbox (Yes / No Confirmation)</option>
+                      <option value="TEXT">Short Text Answer</option>
+                      <option value="NUMBER">Number / Numerical Value</option>
+                      <option value="DATE">Date Selection</option>
+                      <option value="SELECT">Dropdown Select Menu</option>
+                      <option value="CHECKBOX">Checkbox (Yes / No Confirmation)</option>
+                      <option value="RADIO">Radio Buttons (Single Choice)</option>
                     </select>
                   </div>
                 </div>
 
-                {field.fieldType === 'select' && (
+                {(['SELECT', 'RADIO'].includes((field.fieldType || '').toUpperCase())) && (
                   <div>
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                      Dropdown Options (comma separated)
+                      Options (comma separated) <span className="text-rose-500">*</span>
                     </label>
                     <Input
                       placeholder="e.g. Forward, Midfielder, Defender, Goalkeeper"
                       value={field.options || ''}
                       onChange={(e) => updateField(idx, 'options', e.target.value)}
+                      required
                     />
                   </div>
                 )}

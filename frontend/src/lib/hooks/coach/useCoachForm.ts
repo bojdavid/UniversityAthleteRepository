@@ -138,28 +138,41 @@ export const useCoachForm = (editFormId?: string) => {
     setFields(newFields);
   };
 
-  const handleSubmit = async (e: React.FormEvent, status: 'DRAFT' | 'PUBLISHED' = 'PUBLISHED') => {
+  const handleSubmit = async (e: React.FormEvent, status: 'DRAFT' | 'PUBLISHED' | 'draft' | 'published' = 'published') => {
     e.preventDefault();
     setSubmitting(true);
 
     try {
       const payload: any = {
-        title,
-        description,
-        status,
+        title: title.trim(),
+        description: description?.trim() || undefined,
+        status: (status || 'published').toLowerCase(),
         submissionDeadline: submissionDeadline ? new Date(submissionDeadline).toISOString() : undefined,
-        sportId: targetType === 'SPECIFIC_SPORT' ? selectedSportId : undefined,
+        sportId: targetType === 'SPECIFIC_SPORT' && selectedSportId ? selectedSportId : undefined,
         isForAllAthletes: athleteSelectionType === 'ALL_ATHLETES',
         targetedAthleteIds: athleteSelectionType === 'SPECIFIC_ATHLETES' ? selectedAthleteIds : [],
-        fields: fields.map((f, index) => ({
-          fieldName: f.fieldName.toLowerCase().replace(/\s+/g, '_') || `field_${index}`,
-          fieldLabel: f.fieldLabel,
-          fieldType: f.fieldType,
-          isRequired: f.isRequired,
-          placeholder: f.placeholder,
-          options: f.options ? { choices: f.options.split(',').map((s) => s.trim()) } : undefined,
-          displayOrder: index,
-        })),
+        fields: fields.map((f, index) => {
+          const generatedName = (f.fieldName || f.fieldLabel || `field_${index}`)
+            .toLowerCase()
+            .replace(/[^a-z0-9_]/g, '_')
+            .replace(/_+/g, '_')
+            .replace(/^_|_$/g, '') || `field_${index}`;
+
+          const rawType = (f.fieldType || 'TEXT').toUpperCase();
+          const normalizedType = rawType === 'TEXTAREA' ? 'TEXT' : rawType;
+
+          return {
+            fieldName: generatedName,
+            fieldLabel: f.fieldLabel?.trim() || `Field ${index + 1}`,
+            fieldType: normalizedType,
+            isRequired: Boolean(f.isRequired),
+            placeholder: f.placeholder?.trim() || undefined,
+            options: (normalizedType === 'SELECT' || normalizedType === 'RADIO' || normalizedType === 'CHECKBOX') && f.options
+              ? { choices: f.options.split(',').map((s: string) => s.trim()).filter(Boolean) }
+              : undefined,
+            displayOrder: index,
+          };
+        }),
       };
 
       if (editFormId) {
@@ -170,9 +183,16 @@ export const useCoachForm = (editFormId?: string) => {
         toast.success('Form published successfully.');
       }
       navigate('/dashboard/registrations');
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error saving form', err);
-      toast.error('Failed to save form. Please try again.');
+      const errMsg = err?.response?.data?.message;
+      if (Array.isArray(errMsg)) {
+        toast.error(errMsg.join(', '));
+      } else if (typeof errMsg === 'string') {
+        toast.error(errMsg);
+      } else {
+        toast.error('Failed to save form. Please try again.');
+      }
     } finally {
       setSubmitting(false);
     }
