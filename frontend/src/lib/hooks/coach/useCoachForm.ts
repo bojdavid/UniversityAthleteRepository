@@ -162,6 +162,7 @@ export const useCoachForm = (editFormId?: string) => {
           const normalizedType = rawType === 'TEXTAREA' ? 'TEXT' : rawType;
 
           return {
+            id: f.id?.includes('.') ? undefined : f.id, // Math.random() returns "0.something"
             fieldName: generatedName,
             fieldLabel: f.fieldLabel?.trim() || `Field ${index + 1}`,
             fieldType: normalizedType,

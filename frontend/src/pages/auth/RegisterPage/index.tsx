@@ -99,6 +99,14 @@ export const RegisterPage: React.FC = () => {
                 loadingMetadata={loadingMetadata}
               />
             )}
+
+            {/* Cache Notice */}
+            <div className="mt-6 p-3 bg-blue-50 border border-blue-100 rounded-xl text-center">
+              <p className="text-xs text-blue-700 font-medium flex items-center justify-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
+                Note: To ensure platform performance, public directories and rosters are cached. Please allow up to 5 minutes for your profile to appear publicly after registration.
+              </p>
+            </div>
           </div>
         </Card>
       </div>

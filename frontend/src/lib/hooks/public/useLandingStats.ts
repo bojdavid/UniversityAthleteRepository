@@ -18,6 +18,10 @@ export const FALLBACK_STATS: LandingPageStats = {
   ],
 };
 
+let cachedStats: LandingPageStats | null = null;
+let lastFetchTime = 0;
+const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+
 export const useLandingStats = () => {
   const [stats, setStats] = useState<LandingPageStats>(FALLBACK_STATS);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -28,9 +32,22 @@ export const useLandingStats = () => {
     let isMounted = true;
 
     const fetchStats = async () => {
+      const now = Date.now();
+      if (cachedStats && now - lastFetchTime < CACHE_TTL) {
+        if (isMounted) {
+          setStats(cachedStats);
+          setIsLoading(false);
+          setIsFallback(false);
+        }
+        return;
+      }
+
       try {
         setIsLoading(true);
         const data = await landingApi.getStats();
+        cachedStats = data;
+        lastFetchTime = Date.now();
+        
         if (isMounted) {
           setStats(data);
           setIsFallback(false);

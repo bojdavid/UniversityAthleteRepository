@@ -79,6 +79,12 @@ export const AdminSportModal: React.FC<AdminSportModalProps> = ({
             </label>
           </div>
 
+          <div className="mt-4 p-3 bg-amber-50 border border-amber-100 rounded-xl">
+            <p className="text-xs text-amber-700 font-medium">
+              Note: The master sports list is heavily cached for performance. Any changes or new sports added here may take up to 5 minutes to appear across the platform (e.g. in registration forms or coach dashboards).
+            </p>
+          </div>
+
           <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
             <Button type="button" variant="outline" size="sm" onClick={onClose}>
               Cancel

@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
 import { DataSource, EntityManager, In, Brackets } from 'typeorm';
 import { RegistrationFormRepository } from '../repositories/registration-form.repository';
 import { FormResponseRepository } from '../repositories/form-response.repository';
@@ -273,29 +273,43 @@ export class RegistrationFormsService {
             form.updatedBy = user || null;
             await repo.save(form);
 
-            if (dto.fields && dto.fields.length > 0) {
+            if (dto.fields) {
                 const fieldRepo = manager.getRepository(FormField);
+                const existingFields = await fieldRepo.find({ where: { form: { id: form.id } } });
+                const updatedFieldIds = new Set<string>();
 
                 for (const [index, fieldDto] of dto.fields.entries()) {
-                    if (fieldDto.id) {
-                        const existingField = await fieldRepo.findOne({ where: { id: fieldDto.id, form: { id: form.id } } });
-                        if (existingField) {
-                            existingField.fieldName = fieldDto.fieldName;
-                            existingField.fieldLabel = fieldDto.fieldLabel;
-                            existingField.fieldType = fieldDto.fieldType;
-                            existingField.isRequired = fieldDto.isRequired !== undefined ? fieldDto.isRequired : existingField.isRequired;
-                            existingField.displayOrder = index;
-                            if (fieldDto.options) existingField.options = fieldDto.options;
-                            if (fieldDto.placeholder) existingField.placeholder = fieldDto.placeholder;
-                            await fieldRepo.save(existingField);
-                        }
+                    if (fieldDto.id && existingFields.some(f => f.id === fieldDto.id)) {
+                        const existingField = existingFields.find(f => f.id === fieldDto.id)!;
+                        existingField.fieldName = fieldDto.fieldName;
+                        existingField.fieldLabel = fieldDto.fieldLabel;
+                        existingField.fieldType = fieldDto.fieldType;
+                        existingField.isRequired = fieldDto.isRequired !== undefined ? fieldDto.isRequired : existingField.isRequired;
+                        existingField.displayOrder = index;
+                        if (fieldDto.options) existingField.options = fieldDto.options;
+                        if (fieldDto.placeholder) existingField.placeholder = fieldDto.placeholder;
+                        await fieldRepo.save(existingField);
+                        updatedFieldIds.add(existingField.id);
                     } else {
                         const newField = fieldRepo.create({
                             ...fieldDto,
                             displayOrder: index,
                             form: form,
                         });
-                        await fieldRepo.save(newField);
+                        const savedNewField = await fieldRepo.save(newField);
+                        updatedFieldIds.add(savedNewField.id);
+                    }
+                }
+
+                const fieldsToDelete = existingFields.filter(f => !updatedFieldIds.has(f.id));
+                if (fieldsToDelete.length > 0) {
+                    try {
+                        await fieldRepo.remove(fieldsToDelete);
+                    } catch (error: any) {
+                        if (error.code === '23503') {
+                            throw new BadRequestException('Cannot delete fields that have already been answered by athletes.');
+                        }
+                        throw error;
                     }
                 }
             }
