@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 import { landingApi } from '../../api/landing';
 import type { LandingPageStats } from '../../api/landing';
+import { getSessionCache, setSessionCache } from '../../utils/cache';
 
 export const FALLBACK_STATS: LandingPageStats = {
   athletes: 100,
@@ -18,9 +19,8 @@ export const FALLBACK_STATS: LandingPageStats = {
   ],
 };
 
-let cachedStats: LandingPageStats | null = null;
-let lastFetchTime = 0;
 const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+const CACHE_KEY = 'landing_stats_cache';
 
 export const useLandingStats = () => {
   const [stats, setStats] = useState<LandingPageStats>(FALLBACK_STATS);
@@ -32,8 +32,8 @@ export const useLandingStats = () => {
     let isMounted = true;
 
     const fetchStats = async () => {
-      const now = Date.now();
-      if (cachedStats && now - lastFetchTime < CACHE_TTL) {
+      const cachedStats = getSessionCache<LandingPageStats>(CACHE_KEY, CACHE_TTL);
+      if (cachedStats) {
         if (isMounted) {
           setStats(cachedStats);
           setIsLoading(false);
@@ -45,8 +45,7 @@ export const useLandingStats = () => {
       try {
         setIsLoading(true);
         const data = await landingApi.getStats();
-        cachedStats = data;
-        lastFetchTime = Date.now();
+        setSessionCache(CACHE_KEY, data);
         
         if (isMounted) {
           setStats(data);
