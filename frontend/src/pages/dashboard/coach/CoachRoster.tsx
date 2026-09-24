@@ -29,7 +29,13 @@ export const CoachRoster: React.FC = () => {
     actionError: captainError,
   } = useCaptainManagement({ sportId });
 
-  // Derive past captains from athletes list (isCurrent = false)
+  // Derive current and past captains from athletes list
+  const derivedCurrentCaptains = athletes
+    .flatMap((a: any) => (a.captainHistories ?? []).filter((h: any) => h.isCurrent).map((h: any) => ({
+      ...h,
+      athleteProfile: { id: a.id, firstName: a.firstName, lastName: a.lastName, profilePhoto: a.profilePhoto },
+    })));
+
   const pastCaptains = athletes
     .flatMap((a: any) => (a.captainHistories ?? []).filter((h: any) => !h.isCurrent).map((h: any) => ({
       ...h,
@@ -73,10 +79,10 @@ export const CoachRoster: React.FC = () => {
       {/* Captain management section */}
       {sportId && (
         <CaptainRosterSection
-          currentCaptains={currentCaptains}
+          currentCaptains={derivedCurrentCaptains.length > 0 ? derivedCurrentCaptains : currentCaptains}
           pastCaptains={pastCaptains}
-          loading={captainLoading}
-          canManage
+          loading={captainLoading && derivedCurrentCaptains.length === 0}
+          canManage={!profile?.isCaptainView} // Only coaches can manage captains
           onRevoke={revokeCapt}
           revoking={captainSubmitting}
           actionError={captainError}
