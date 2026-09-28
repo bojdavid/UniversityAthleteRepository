@@ -81,7 +81,7 @@ export const AdminSportModal: React.FC<AdminSportModalProps> = ({
 
           <div className="mt-4 p-3 bg-amber-50 border border-amber-100 rounded-xl">
             <p className="text-xs text-amber-700 font-medium">
-              Note: The master sports list is heavily cached for performance. Any changes or new sports added here may take up to 5 minutes to appear across the platform (e.g. in registration forms or coach dashboards).
+              Note: Any changes or new sports added here may take up to 5 minutes to appear across the platform (e.g. in registration forms or coach dashboards).
             </p>
           </div>
 

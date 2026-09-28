@@ -61,8 +61,8 @@ export const RegisterPage: React.FC = () => {
               onClick={() => handleTabSwitch('ATHLETE')}
               className={cn(
                 'flex-1 py-2.5 px-4 text-xs font-bold rounded-2xl transition-all flex items-center justify-center gap-2',
-                activeTab === 'ATHLETE' 
-                  ? 'bg-[#002147] text-white shadow-sm' 
+                activeTab === 'ATHLETE'
+                  ? 'bg-[#002147] text-white shadow-sm'
                   : 'text-slate-600 hover:bg-slate-100'
               )}
             >
@@ -74,8 +74,8 @@ export const RegisterPage: React.FC = () => {
               onClick={() => handleTabSwitch('COACH')}
               className={cn(
                 'flex-1 py-2.5 px-4 text-xs font-bold rounded-2xl transition-all flex items-center justify-center gap-2',
-                activeTab === 'COACH' 
-                  ? 'bg-[#002147] text-white shadow-sm' 
+                activeTab === 'COACH'
+                  ? 'bg-[#002147] text-white shadow-sm'
                   : 'text-slate-600 hover:bg-slate-100'
               )}
             >
@@ -86,16 +86,16 @@ export const RegisterPage: React.FC = () => {
 
           <div className="p-6 sm:p-8">
             {activeTab === 'ATHLETE' ? (
-              <AthleteRegistrationForm 
-                onSubmit={onAthleteSubmit} 
-                faculties={faculties} 
-                sports={sports} 
+              <AthleteRegistrationForm
+                onSubmit={onAthleteSubmit}
+                faculties={faculties}
+                sports={sports}
                 loadingMetadata={loadingMetadata}
               />
             ) : (
-              <CoachRegistrationForm 
-                onSubmit={onCoachSubmit} 
-                sports={sports} 
+              <CoachRegistrationForm
+                onSubmit={onCoachSubmit}
+                sports={sports}
                 loadingMetadata={loadingMetadata}
               />
             )}
@@ -104,7 +104,7 @@ export const RegisterPage: React.FC = () => {
             <div className="mt-6 p-3 bg-blue-50 border border-blue-100 rounded-xl text-center">
               <p className="text-xs text-blue-700 font-medium flex items-center justify-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
-                Note: To ensure platform performance, public directories and rosters are cached. Please allow up to 5 minutes for your profile to appear publicly after registration.
+                Note: Please allow up to 5 minutes for your profile to appear publicly after registration.
               </p>
             </div>
           </div>
