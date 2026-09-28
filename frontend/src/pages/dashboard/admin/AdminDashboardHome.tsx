@@ -2,11 +2,16 @@ import * as React from 'react';
 import { useAuthStore } from '../../../lib/stores/authStore';
 import { AdminDashboardStats } from '../../../lib/components/admin/AdminDashboardStats';
 import { AdminQuickActions } from '../../../lib/components/admin/AdminQuickActions';
+import { useAdminUserManagement } from '../../../lib/hooks/admin/useAdminUserManagement';
+import { useAdminSportsManagement } from '../../../lib/hooks/admin/useAdminSportsManagement';
 
 import { AdminPendingCoaches } from '../../../lib/components/admin/AdminPendingCoaches';
 
 export const AdminDashboardHome: React.FC = () => {
   useAuthStore();
+  
+  const { users } = useAdminUserManagement();
+  const { sports } = useAdminSportsManagement();
 
   return (
     <div className="flex flex-col gap-s4">
@@ -17,7 +22,10 @@ export const AdminDashboardHome: React.FC = () => {
 
       <AdminPendingCoaches />
 
-      <AdminDashboardStats />
+      <AdminDashboardStats 
+        totalUsers={users.length} 
+        totalSports={sports.length} 
+      />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-s4 mt-s2">
         <AdminQuickActions />

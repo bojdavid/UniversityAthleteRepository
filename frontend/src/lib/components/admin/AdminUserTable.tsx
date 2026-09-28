@@ -33,7 +33,7 @@ export const AdminUserTable: React.FC<AdminUserTableProps> = ({ users }) => {
           </TableHeader>
           <TableBody>
             {users.map((user, i) => {
-              const isActive = user.status === 'Active';
+              const isActive = user.status?.toLowerCase() === 'active';
               
               return (
                 <TableRow key={i} className="hover:bg-slate-50/80 transition-colors">
@@ -81,7 +81,7 @@ export const AdminUserTable: React.FC<AdminUserTableProps> = ({ users }) => {
       {/* Mobile Card View */}
       <div className="flex flex-col gap-4 md:hidden p-4">
         {users.map((user, i) => {
-          const isActive = user.status === 'Active';
+          const isActive = user.status?.toLowerCase() === 'active';
 
           return (
             <Card key={i} className="bg-white border border-slate-200 shadow-xs rounded-xl overflow-hidden">
@@ -105,8 +105,8 @@ export const AdminUserTable: React.FC<AdminUserTableProps> = ({ users }) => {
                   <span className="px-2 py-0.5 rounded-full bg-[#E4F1FF] text-[#002147] font-bold capitalize">
                     {user.role.replace('_', ' ')}
                   </span>
-                  <Badge variant={isActive ? 'verified' : 'pending'}>
-                    {user.status}
+                  <Badge variant={isActive ? 'verified' : 'pending'} className="capitalize">
+                    {user.status?.replace(/_/g, ' ')}
                   </Badge>
                 </div>
               </CardContent>

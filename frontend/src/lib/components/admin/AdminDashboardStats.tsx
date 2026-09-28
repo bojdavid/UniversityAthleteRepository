@@ -3,7 +3,12 @@ import { Card, CardHeader, CardTitle, CardContent } from '../shared/Card';
 import { Users, ShieldCheck, Trophy, UserCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-export const AdminDashboardStats: React.FC = () => {
+interface AdminDashboardStatsProps {
+  totalUsers: number;
+  totalSports: number;
+}
+
+export const AdminDashboardStats: React.FC<AdminDashboardStatsProps> = ({ totalUsers, totalSports }) => {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
       {/* Total Athletes / Users */}
@@ -17,7 +22,7 @@ export const AdminDashboardStats: React.FC = () => {
           </CardTitle>
         </CardHeader>
         <CardContent className="p-5 pt-3">
-          <p className="text-3xl font-extrabold text-[#002147]">1,200+</p>
+          <p className="text-3xl font-extrabold text-[#002147]">{totalUsers}</p>
           <p className="text-xs text-slate-500 mt-1">Total registered accounts</p>
           <div className="mt-4 pt-3 border-t border-slate-100">
             <Link to="/dashboard/users" className="text-xs font-bold text-[#002147] hover:underline">
@@ -38,7 +43,7 @@ export const AdminDashboardStats: React.FC = () => {
           </CardTitle>
         </CardHeader>
         <CardContent className="p-5 pt-3">
-          <p className="text-3xl font-extrabold text-[#002147]">18</p>
+          <p className="text-3xl font-extrabold text-[#002147]">{totalSports}</p>
           <p className="text-xs text-slate-500 mt-1">Varsity sports & teams catalog</p>
           <div className="mt-4 pt-3 border-t border-slate-100">
             <Link to="/dashboard/sports" className="text-xs font-bold text-[#002147] hover:underline">
