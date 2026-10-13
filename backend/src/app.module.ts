@@ -28,17 +28,32 @@ import { LandingPageModule } from './landing-page/landing-page.module';
     // Async setup — waits for ConfigService before connecting
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (cfg: ConfigService) => ({
-        type: 'postgres',
-        url: cfg.get('DB_URI'),
-        //host: cfg.get('DB_HOST'),
-        //port: cfg.get<number>('DB_PORT'),
-        //username: cfg.get('DB_USER'),
-        //password: cfg.get('DB_PASS'),
-        //database: cfg.get('DB_NAME'),
-        autoLoadEntities: true,
-        synchronize: cfg.get('DB_SYNC') === 'true' || cfg.get('NODE_ENV') !== 'production', // Auto-creates tables on new databases in dev
-      }),
+      useFactory: (cfg: ConfigService) => {
+        const dbUri = cfg.get<string>('DB_URI');
+        const isSsl = cfg.get('DB_SSL') === 'true' || dbUri?.includes('supabase.co');
+        return {
+          type: 'postgres',
+          ...(dbUri
+            ? {
+                url: dbUri,
+                ssl: isSsl ? { rejectUnauthorized: false } : undefined,
+              }
+            : {
+                host: cfg.get<string>('DB_HOST'),
+                port: cfg.get<number>('DB_PORT'),
+                username: cfg.get<string>('DB_USER'),
+                password: cfg.get<string>('DB_PASS'),
+                database: cfg.get<string>('DB_NAME'),
+                ssl: isSsl ? { rejectUnauthorized: false } : undefined,
+              }),
+          autoLoadEntities: true,
+          synchronize: cfg.get('DB_SYNC') === 'true' || cfg.get('NODE_ENV') !== 'production',
+          extra: {
+            // Keep alive connection settings to prevent idle socket terminations
+            keepAlive: true,
+          },
+        };
+      },
     }),
     UsersModule,
     AthletesModule,

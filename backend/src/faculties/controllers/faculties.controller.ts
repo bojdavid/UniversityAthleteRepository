@@ -2,6 +2,7 @@ import { Controller, Get, Param, Query } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiOkResponse, ApiNotFoundResponse } from '@nestjs/swagger';
 import { FacultiesService } from '../services/faculties.service';
 import { Public } from '../../common/decorators/public.decorator';
+import { PaginationDto } from '../../common/utils/helpers.util';
 import { FacultyWithDepartmentsResponseDto } from '../dto/faculty-with-departments.dto';
 
 @ApiTags('Faculties')
@@ -21,7 +22,7 @@ export class FacultiesController {
     @Public()
     @ApiOperation({ summary: 'Get all faculties', description: '[Public] Retrieve a list of all faculties.' })
     @ApiOkResponse({ description: 'Returns a list of faculties' })
-    async findAll(@Query() query: any) {
+    async findAll(@Query() query: PaginationDto) {
         return this.facultiesService.findAll(query || {});
     }
 

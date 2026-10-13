@@ -23,12 +23,27 @@ export class UsersService {
         const { limit = 10, offset = 0, search } = paginationDto;
         const repo = this.userRepository.getRepository();
         const query = repo.createQueryBuilder('user')
+            .leftJoinAndSelect('user.athleteProfile', 'athleteProfile')
+            .leftJoinAndSelect('user.coachProfile', 'coachProfile')
+            .leftJoinAndSelect('user.adminProfile', 'adminProfile')
             .where('user.deletedAt IS NULL');
 
         if (search) {
             query.andWhere(
-                '(user.firstName ILIKE :search OR user.lastName ILIKE :search OR user.email ILIKE :search)',
-                { search: `%${search}%` }
+                `(user.email ILIKE :search
+                  OR athleteProfile.firstName ILIKE :search
+                  OR athleteProfile.lastName ILIKE :search
+                  OR CONCAT(athleteProfile.firstName, ' ', athleteProfile.lastName) ILIKE :search
+                  OR coachProfile.firstName ILIKE :search
+                  OR coachProfile.lastName ILIKE :search
+                  OR CONCAT(coachProfile.firstName, ' ', coachProfile.lastName) ILIKE :search
+                  OR adminProfile.firstName ILIKE :search
+                  OR adminProfile.lastName ILIKE :search
+                  OR CONCAT(adminProfile.firstName, ' ', adminProfile.lastName) ILIKE :search
+                  OR CAST(user.role AS text) ILIKE :roleSearch
+                  OR CAST(user.accountStatus AS text) ILIKE :search
+                  OR (CASE WHEN user.accountStatus = 'pending_verification' THEN 'unverified pending_verification' ELSE CAST(user.accountStatus AS text) END) ILIKE :search)`,
+                { search: `%${search}%`, roleSearch: `%${search.trim().replace(/\s+/g, '_')}%` }
             );
         }
 
@@ -37,6 +52,11 @@ export class UsersService {
             .take(limit)
             .orderBy('user.createdAt', 'DESC')
             .getManyAndCount();
+
+        // Omit sensitive password hashes before returning
+        data.forEach(u => {
+            delete (u as any).passwordHash;
+        });
 
         return {
             data,

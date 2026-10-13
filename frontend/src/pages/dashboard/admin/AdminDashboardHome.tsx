@@ -10,7 +10,8 @@ import { AdminPendingCoaches } from '../../../lib/components/admin/AdminPendingC
 export const AdminDashboardHome: React.FC = () => {
   useAuthStore();
   
-  const { users } = useAdminUserManagement();
+  // Only the count is needed here, so request a single row and read meta.total
+  const { total: totalUsers } = useAdminUserManagement(1);
   const { sports } = useAdminSportsManagement();
 
   return (
@@ -23,7 +24,7 @@ export const AdminDashboardHome: React.FC = () => {
       <AdminPendingCoaches />
 
       <AdminDashboardStats 
-        totalUsers={users.length} 
+        totalUsers={totalUsers} 
         totalSports={sports.length} 
       />
 

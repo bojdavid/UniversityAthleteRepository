@@ -1,5 +1,5 @@
 import { Controller, Post, Get, Patch, Delete, Param, Body, UseGuards, Query } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiBearerAuth, ApiOkResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiBadRequestResponse, ApiUnauthorizedResponse } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiBearerAuth, ApiOkResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiBadRequestResponse, ApiUnauthorizedResponse, ApiQuery } from '@nestjs/swagger';
 import { CoachesService } from '../services/coaches.service';
 import { CreateCoachRequestDto } from '../dto/create-coach-request.dto';
 import { UpdateCoachProfileDto } from '../dto/update-coach-profile.dto';
@@ -31,8 +31,9 @@ export class CoachesController {
     @Public()
     @ApiOperation({ summary: 'Get all coaches', description: '[Public] Retrieve a paginated list of coaches. Sensitive data (phone, email, DOB) is not included.' })
     @ApiOkResponse({ description: 'Returns a list of coaches' })
-    async findAll(@Query() query: PaginationDto) {
-        return this.coachesService.findAllPublic(query);
+    @ApiQuery({ name: 'status', required: false, description: 'Comma-separated verification statuses (pending, approved, rejected)' })
+    async findAll(@Query() query: PaginationDto, @Query('status') status?: string) {
+        return this.coachesService.findAllPublic(query, { status });
     }
 
     @Get(':id')

@@ -47,7 +47,8 @@ export class DepartmentsService {
     }
 
     async findByFaculty(facultyId: string, paginationDto: PaginationDto): Promise<PaginatedResultDto<DepartmentResponseDto>> {
-        const { limit = 10, offset = 0 } = paginationDto;
+        // Reference list: return the whole faculty by default (capped by MAX_LIMIT)
+        const { limit = 100, offset = 0 } = paginationDto;
         const repo = this.departmentRepository.getRepository();
         
         const [items, total] = await repo.findAndCount({

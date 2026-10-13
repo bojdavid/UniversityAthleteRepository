@@ -4,12 +4,14 @@ import { Search, UserPlus, Users } from 'lucide-react';
 import { AdminUserTable } from '../../../lib/components/admin/AdminUserTable';
 import { Spinner } from '../../../lib/components/shared/Spinner';
 import { useAdminUserManagement } from '../../../lib/hooks/admin/useAdminUserManagement';
+import { Pagination } from '../../../lib/components/shared/Pagination';
 
 export const AdminUserManagement: React.FC = () => {
-  const { users, loading } = useAdminUserManagement();
-  const [search, setSearch] = React.useState('');
+  const { users, total, page, setPage, pageSize, search, setSearch, loading, initialLoad } =
+    useAdminUserManagement();
 
-  if (loading) {
+  // Only block the whole page on the very first load; later fetches keep the search box mounted
+  if (initialLoad) {
     return (
       <div className="flex flex-col justify-center items-center py-20 gap-3">
         <Spinner size="lg" />
@@ -17,12 +19,6 @@ export const AdminUserManagement: React.FC = () => {
       </div>
     );
   }
-
-  const filteredUsers = (users || []).filter((u: any) => 
-    u.name?.toLowerCase().includes(search.toLowerCase()) || 
-    u.email?.toLowerCase().includes(search.toLowerCase()) ||
-    u.role?.toLowerCase().includes(search.toLowerCase())
-  );
 
   return (
     <div className="space-y-6">
@@ -45,6 +41,7 @@ export const AdminUserManagement: React.FC = () => {
           <div className="relative w-full md:w-64">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <input 
+              id="admin-user-search"
               className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#002147] focus:ring-1 focus:ring-[#002147] transition-all shadow-xs" 
               placeholder="Search by name, email, role..." 
               value={search}
@@ -57,8 +54,26 @@ export const AdminUserManagement: React.FC = () => {
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <AdminUserTable users={filteredUsers} />
+      <div className="relative bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        {loading && (
+          <div className="absolute inset-0 z-10 bg-white/60 backdrop-blur-[1px] flex items-center justify-center">
+            <Spinner size="md" />
+          </div>
+        )}
+        {users.length === 0 ? (
+          <p className="py-12 text-center text-sm text-slate-500">
+            {search ? 'No users match your search.' : 'No users registered yet.'}
+          </p>
+        ) : (
+          <AdminUserTable users={users} />
+        )}
+        <Pagination
+          page={page}
+          pageSize={pageSize}
+          total={total}
+          onPageChange={setPage}
+          disabled={loading}
+        />
       </div>
     </div>
   );

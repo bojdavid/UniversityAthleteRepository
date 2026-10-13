@@ -1,4 +1,5 @@
 import { apiClient } from './client';
+import { fetchAllPages } from './pagination';
 import type {
   CompetitionType,
   CompetitionCriteria,
@@ -100,9 +101,10 @@ export const competitionsApi = {
     return data;
   },
 
-  getMyCompetitions: async (): Promise<Competition[]> => {
-    const { data } = await apiClient.get('/competitions');
-    return Array.isArray(data) ? data : data.data || [];
+  getMyCompetitions: async (athleteProfileId?: string): Promise<Competition[]> => {
+    // Scope to the athlete; without it this endpoint would page through every competition in the system
+    if (!athleteProfileId) return [];
+    return (await fetchAllPages<Competition>('/competitions', { athleteProfileId })).data;
   },
 
   getPendingCompetitions: async (): Promise<Competition[]> => {
@@ -116,12 +118,11 @@ export const competitionsApi = {
   },
 
   getSportRecords: async (sportId: string): Promise<Competition[]> => {
-    const { data } = await apiClient.get('/competitions', { params: { sportId } });
-    return Array.isArray(data) ? data : data.data || [];
+    return (await fetchAllPages<Competition>('/competitions', { sportId })).data;
   },
 
   getAthleteCompetitions: async (athleteProfileId: string): Promise<{ data: Competition[]; meta: any }> => {
-    const { data } = await apiClient.get(`/competitions/athlete/${athleteProfileId}`);
+    const data = await fetchAllPages<Competition>(`/competitions/athlete/${athleteProfileId}`);
     return data;
   },
 

@@ -1,5 +1,7 @@
 import * as React from 'react';
-import { Compass } from 'lucide-react';
+import { ChevronDown, Compass } from 'lucide-react';
+import { Button } from '../../lib/components/shared/Button';
+import { Spinner } from '../../lib/components/shared/Spinner';
 import { useAthleteDirectory } from '../../lib/hooks/athletes/useAthleteDirectory';
 import { DirectoryHeader } from '../../lib/components/public/directory/DirectoryHeader';
 import { DirectoryFilterBar } from '../../lib/components/public/directory/DirectoryFilterBar';
@@ -10,7 +12,11 @@ export const AthleteDirectory: React.FC = () => {
   const {
     filteredAthletes,
     availableSports,
+    total,
+    hasMore,
+    loadMore,
     loading,
+    loadingMore,
     search,
     setSearch,
     selectedSport,
@@ -40,7 +46,8 @@ export const AthleteDirectory: React.FC = () => {
             </p>
           </div>
           <div className="text-xs font-bold text-slate-500 bg-white px-4 py-2 rounded-lg border border-slate-200 shadow-xs shrink-0">
-            Showing <span className="text-[#002147] font-extrabold">{filteredAthletes.length}</span> Athletes
+            Showing <span className="text-[#002147] font-extrabold">{filteredAthletes.length}</span>
+            {' '}of <span className="text-[#002147] font-extrabold">{total}</span> Athletes
           </div>
         </div>
 
@@ -61,6 +68,26 @@ export const AthleteDirectory: React.FC = () => {
           athletes={filteredAthletes}
           onReset={resetFilters}
         />
+
+        {/* Load More */}
+        {!loading && hasMore && (
+          <div className="flex flex-col items-center gap-2 pt-2">
+            <Button
+              id="directory-load-more"
+              variant="outline"
+              size="md"
+              onClick={loadMore}
+              disabled={loadingMore}
+              leftIcon={loadingMore ? <Spinner size="sm" /> : <ChevronDown className="w-4 h-4" />}
+              className="min-w-48 font-bold"
+            >
+              {loadingMore ? 'Loading…' : 'Load more athletes'}
+            </Button>
+            <p className="text-xs text-slate-500">
+              {total - filteredAthletes.length} more to show
+            </p>
+          </div>
+        )}
       </main>
 
       <LandingFooter />

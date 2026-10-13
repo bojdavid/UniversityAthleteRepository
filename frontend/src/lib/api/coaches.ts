@@ -1,13 +1,19 @@
 import { apiClient } from './client';
+import { fetchAllPages, type PaginatedResponse } from './pagination';
 
 export const coachesApi = {
   getProfile: async (id: string) => {
     const { data } = await apiClient.get(`/coaches/${id}`);
     return data;
   },
-  getAll: async (limit: number = 100) => {
-    const { data } = await apiClient.get(`/coaches?limit=${limit}`);
+  /** Single page of coaches. Returns { data, meta }. */
+  getPage: async (params?: { limit?: number; offset?: number; search?: string; status?: string }): Promise<PaginatedResponse<any>> => {
+    const { data } = await apiClient.get('/coaches', { params });
     return data;
+  },
+  /** Every coach across all pages (optionally filtered by comma-separated status). */
+  getAll: async (params?: { search?: string; status?: string }): Promise<PaginatedResponse<any>> => {
+    return fetchAllPages('/coaches', params);
   },
   updateProfile: async (id: string, payload: any) => {
     const { data } = await apiClient.patch(`/coaches/${id}`, payload);

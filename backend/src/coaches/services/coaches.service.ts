@@ -97,7 +97,7 @@ export class CoachesService {
         return this.mapCoachProfile(profile);
     }
 
-    async findAllPublic(paginationDto: PaginationDto) {
+    async findAllPublic(paginationDto: PaginationDto, filters?: { status?: string }) {
         const { limit = 10, offset = 0, search } = paginationDto;
         const repo = this.coachProfileRepository.getRepository();
         const query = repo.createQueryBuilder('coach')
@@ -105,6 +105,16 @@ export class CoachesService {
             .leftJoinAndSelect('coachSports.sport', 'sport')
             .leftJoinAndSelect('coach.user', 'user')
             .where('coach.deletedAt IS NULL');
+
+        // Optional comma-separated verification status filter, e.g. status=pending,rejected
+        const validStatuses = Object.values(VerificationStatus) as string[];
+        const statuses = (filters?.status || '')
+            .split(',')
+            .map(s => s.trim())
+            .filter(s => validStatuses.includes(s));
+        if (statuses.length) {
+            query.andWhere('coach.verificationStatus IN (:...statuses)', { statuses });
+        }
 
         if (search) {
             query.andWhere(

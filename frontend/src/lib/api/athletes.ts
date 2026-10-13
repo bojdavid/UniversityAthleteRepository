@@ -1,4 +1,5 @@
 import { apiClient } from './client';
+import { fetchAllPages, type PaginatedResponse } from './pagination';
 import { getSessionCache, setSessionCache, clearSessionCache } from '../utils/cache';
 
 const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
@@ -17,9 +18,20 @@ export const athletesApi = {
     const { data } = await apiClient.get(`/athletes/${id}/public`);
     return data;
   },
-  getAll: async (params?: { limit?: number; offset?: number; search?: string }) => {
+  /** Single page of athletes (server-side search & filters). Returns { data, meta }. */
+  getAll: async (params?: {
+    limit?: number;
+    offset?: number;
+    search?: string;
+    sport?: string;
+    status?: string;
+  }): Promise<PaginatedResponse<any>> => {
     const { data } = await apiClient.get('/athletes', { params });
     return data;
+  },
+  /** Every athlete across all pages — only for pickers that need the full list. */
+  getAllAthletes: async (params?: { search?: string; sport?: string; status?: string }): Promise<any[]> => {
+    return (await fetchAllPages('/athletes', params)).data;
   },
   getSportAthletes: async (sportId: string) => {
     const cacheKey = `${CACHE_PREFIX}${sportId}`;

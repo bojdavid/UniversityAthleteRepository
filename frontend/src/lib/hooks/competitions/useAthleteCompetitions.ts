@@ -31,8 +31,8 @@ export const useAthleteCompetitions = () => {
       const [sportsData, criteriaData, achievementsData, competitionsData, performanceData] = await Promise.all([
         sportsApi.getAll(),
         competitionsApi.getAllCriteria(),
-        achievementsApi.getMyAchievements(),
-        competitionsApi.getMyCompetitions(),
+        achievementsApi.getMyAchievements(user?.athleteProfileId),
+        competitionsApi.getMyCompetitions(user?.athleteProfileId),
         user?.athleteProfileId ? achievementsApi.getMyPerformance(user.athleteProfileId) : Promise.resolve(null),
       ]);
 

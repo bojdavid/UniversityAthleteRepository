@@ -1,5 +1,5 @@
 import { Controller, Post, Get, Patch, Delete, Param, Body, UseGuards, Query, ForbiddenException } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiBearerAuth, ApiOkResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiBadRequestResponse, ApiUnauthorizedResponse, ApiBody } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiBearerAuth, ApiOkResponse, ApiCreatedResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiBadRequestResponse, ApiUnauthorizedResponse, ApiBody, ApiQuery } from '@nestjs/swagger';
 import { AthletesService } from '../services/athletes.service';
 import { VerificationService } from '../services/verification.service';
 import { CreateAthleteRequestDto } from '../dto/create-athlete-request.dto';
@@ -45,8 +45,14 @@ export class AthletesController {
     @Public()
     @ApiOperation({ summary: 'Get all athletes', description: '[Public] Retrieve a paginated list of athletes. Sensitive fields (email, phone) are omitted.' })
     @ApiOkResponse({ description: 'Returns a list of athletes' })
-    async findAll(@Query() query: PaginationDto) {
-        return this.athletesService.findAll(query);
+    @ApiQuery({ name: 'sport', required: false, description: 'Filter by sport name or sport ID' })
+    @ApiQuery({ name: 'status', required: false, enum: ['pending', 'approved', 'rejected'] })
+    async findAll(
+        @Query() query: PaginationDto,
+        @Query('sport') sport?: string,
+        @Query('status') status?: string,
+    ) {
+        return this.athletesService.findAll(query, { sport, status });
     }
 
     @Get('sport/:sportId')

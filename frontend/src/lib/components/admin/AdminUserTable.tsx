@@ -17,6 +17,54 @@ interface AdminUserTableProps {
   users: User[];
 }
 
+interface StatusBadgeConfig {
+  variant: 'verified' | 'pending' | 'suspended' | 'default';
+  label: string;
+  icon?: React.ReactNode;
+}
+
+const getUserStatusBadge = (status?: string): StatusBadgeConfig => {
+  const normalized = (status || '').toLowerCase().trim();
+
+  if (normalized === 'active') {
+    return {
+      variant: 'verified',
+      label: 'Active',
+      icon: <CheckCircle2 className="w-3 h-3 mr-1 text-emerald-600" />,
+    };
+  }
+
+  if (
+    normalized === 'pending_verification' ||
+    normalized === 'pending' ||
+    normalized === 'unverified'
+  ) {
+    return {
+      variant: 'pending',
+      label: 'Unverified',
+    };
+  }
+
+  if (normalized === 'suspended') {
+    return {
+      variant: 'suspended',
+      label: 'Suspended',
+    };
+  }
+
+  if (normalized === 'inactive') {
+    return {
+      variant: 'default',
+      label: 'Inactive',
+    };
+  }
+
+  return {
+    variant: 'default',
+    label: (status || 'Unknown').replace(/_/g, ' '),
+  };
+};
+
 export const AdminUserTable: React.FC<AdminUserTableProps> = ({ users }) => {
   return (
     <>
@@ -33,7 +81,7 @@ export const AdminUserTable: React.FC<AdminUserTableProps> = ({ users }) => {
           </TableHeader>
           <TableBody>
             {users.map((user, i) => {
-              const isActive = user.status?.toLowerCase() === 'active';
+              const statusBadge = getUserStatusBadge(user.status);
               
               return (
                 <TableRow key={i} className="hover:bg-slate-50/80 transition-colors">
@@ -54,15 +102,9 @@ export const AdminUserTable: React.FC<AdminUserTableProps> = ({ users }) => {
                     </span>
                   </TableCell>
                   <TableCell>
-                    <Badge variant={isActive ? 'verified' : 'pending'} className="text-[11px] font-bold">
-                      {isActive ? (
-                        <>
-                          <CheckCircle2 className="w-3 h-3 mr-1 text-emerald-600" />
-                          Active
-                        </>
-                      ) : (
-                        'Suspended'
-                      )}
+                    <Badge variant={statusBadge.variant} className="text-[11px] font-bold">
+                      {statusBadge.icon}
+                      {statusBadge.label}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-xs font-medium text-slate-600">{user.date}</TableCell>
@@ -81,7 +123,7 @@ export const AdminUserTable: React.FC<AdminUserTableProps> = ({ users }) => {
       {/* Mobile Card View */}
       <div className="flex flex-col gap-4 md:hidden p-4">
         {users.map((user, i) => {
-          const isActive = user.status?.toLowerCase() === 'active';
+          const statusBadge = getUserStatusBadge(user.status);
 
           return (
             <Card key={i} className="bg-white border border-slate-200 shadow-xs rounded-xl overflow-hidden">
@@ -105,8 +147,9 @@ export const AdminUserTable: React.FC<AdminUserTableProps> = ({ users }) => {
                   <span className="px-2 py-0.5 rounded-full bg-[#E4F1FF] text-[#002147] font-bold capitalize">
                     {user.role.replace('_', ' ')}
                   </span>
-                  <Badge variant={isActive ? 'verified' : 'pending'} className="capitalize">
-                    {user.status?.replace(/_/g, ' ')}
+                  <Badge variant={statusBadge.variant} className="text-[11px] font-bold">
+                    {statusBadge.icon}
+                    {statusBadge.label}
                   </Badge>
                 </div>
               </CardContent>

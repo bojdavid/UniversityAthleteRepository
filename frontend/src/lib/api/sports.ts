@@ -1,4 +1,5 @@
 import { apiClient } from './client';
+import { fetchAllPages } from './pagination';
 import type { Sport } from '../types';
 import { getSessionCache, setSessionCache, clearSessionCache } from '../utils/cache';
 
@@ -15,8 +16,10 @@ export const sportsApi = {
       if (cached) return cached;
     }
     
-    const { data } = await apiClient.get('/sports', { params: { limit: 100, ...params } });
-    const result = data.data || (Array.isArray(data) ? data : []);
+    // Explicit limit => single page; otherwise walk every page so no sport is dropped
+    const result: Sport[] = params?.limit
+      ? await apiClient.get('/sports', { params }).then(({ data }) => data.data || (Array.isArray(data) ? data : []))
+      : (await fetchAllPages<Sport>('/sports', params)).data;
     
     if (noParams) {
       setSessionCache(CACHE_KEY, result);

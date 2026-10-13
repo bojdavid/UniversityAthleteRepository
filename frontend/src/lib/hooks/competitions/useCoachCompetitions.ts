@@ -85,7 +85,7 @@ export const useCoachCompetitions = () => {
         const [pendingAch, pendingComp, allAthletes] = await Promise.all([
           achievementsApi.getPending(),
           competitionsApi.getPending(),
-          athletesApi.getAll(),
+          athletesApi.getAllAthletes(),
         ]);
         setPendingAchievements(pendingAch || []);
         setPendingCompetitions(pendingComp || []);

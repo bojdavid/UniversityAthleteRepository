@@ -1,4 +1,5 @@
 import { apiClient } from './client';
+import { fetchAllPages } from './pagination';
 import type {
   Achievement,
   AchievementType,
@@ -40,9 +41,10 @@ export const achievementsApi = {
     return data;
   },
 
-  getMyAchievements: async (): Promise<Achievement[]> => {
-    const { data } = await apiClient.get('/achievements');
-    return Array.isArray(data) ? data : data.data || [];
+  getMyAchievements: async (athleteProfileId?: string): Promise<Achievement[]> => {
+    // Scope to the athlete; without it this endpoint would page through every achievement in the system
+    if (!athleteProfileId) return [];
+    return (await fetchAllPages<Achievement>('/achievements', { athleteProfileId })).data;
   },
 
   getPendingAchievements: async (): Promise<Achievement[]> => {
@@ -56,12 +58,11 @@ export const achievementsApi = {
   },
 
   getSportAchievements: async (sportId: string): Promise<Achievement[]> => {
-    const { data } = await apiClient.get('/achievements', { params: { sportId } });
-    return Array.isArray(data) ? data : data.data || [];
+    return (await fetchAllPages<Achievement>('/achievements', { sportId })).data;
   },
 
   getAthleteAchievements: async (athleteProfileId: string): Promise<{ data: Achievement[]; meta: any }> => {
-    const { data } = await apiClient.get(`/achievements/athlete/${athleteProfileId}`);
+    const data = await fetchAllPages<Achievement>(`/achievements/athlete/${athleteProfileId}`);
     return data;
   },
 

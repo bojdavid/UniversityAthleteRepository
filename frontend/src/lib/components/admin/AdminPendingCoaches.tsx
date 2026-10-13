@@ -4,6 +4,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '../shared/Card';
 import { Button } from '../shared/Button';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../shared/Table';
 import { apiClient } from '../../api/client';
+import { coachesApi } from '../../api/coaches';
 import { Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 import { Spinner } from '../shared/Spinner';
 
@@ -14,10 +15,9 @@ export const AdminPendingCoaches: React.FC = () => {
 
   const fetchCoaches = async () => {
     try {
-      const res = await apiClient.get('/coaches?limit=100');
-      const allCoaches = res.data.data || [];
-      const pendingCoaches = allCoaches.filter((c: any) => c.verificationStatus !== 'approved');
-      setCoaches(pendingCoaches);
+      // Filter server-side and walk every page so no unapproved coach is missed
+      const res = await coachesApi.getAll({ status: 'pending,rejected' });
+      setCoaches(res.data);
     } catch (err) {
       console.error('Failed to fetch coaches', err);
     } finally {
