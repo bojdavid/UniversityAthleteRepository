@@ -17,8 +17,8 @@
 ## 🌐 Live Deployment
 
 * 🚀 **Web Application (Frontend)**: [https://university-athlete-repository.vercel.app](https://university-athlete-repository.vercel.app)
-* 📡 **REST API (Backend)**: [https://university-athlete-repository.onrender.com](https://university-athlete-repository.onrender.com)
-* 📑 **Interactive API Docs (Swagger)**: [https://university-athlete-repository.onrender.com/api/docs](https://university-athlete-repository.onrender.com/api/docs)
+* 📡 **REST API (Backend)**: [https://universityathleterepository.onrender.com](https://universityathleterepository.onrender.com)
+* 📑 **Interactive API Docs (Swagger)**: [https://universityathleterepository.onrender.com/api-docs](https://universityathleterepository.onrender.com/api-docs)
 
 ---
 

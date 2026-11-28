@@ -120,7 +120,7 @@ Defined in `src/index.css` using CSS custom properties matching the University o
 Create a `.env` file in the `frontend/` directory (see `.env.example`):
 
 ```env
-VITE_API_URL=https://university-athlete-repository.onrender.com
+VITE_API_URL=https://universityathleterepository.onrender.com
 ```
 
 *For local backend development, set `VITE_API_URL=http://localhost:3000`.*

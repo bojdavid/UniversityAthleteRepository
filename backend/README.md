@@ -211,6 +211,6 @@ When the database seeder is executed (`npm run seed`), the following test accoun
 ## 7. Interactive API Documentation
 
 Once the server is running, explore the complete interactive Swagger UI documentation at:
-* **Local**: `http://localhost:3000/api/docs`
+* **Local**: `http://localhost:3000/api-docs`
 * **OpenAPI 3.0 Specs**: [openapi.json](./openapi.json) | [openapi.yaml](./openapi.yaml)
 * **Postman Collection**: [postman_collection.json](./postman_collection.json)
